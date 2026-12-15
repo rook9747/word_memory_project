@@ -2,6 +2,7 @@
 
 import { cn } from "cn";
 import {
+  Award,
   AudioLines,
   Brain,
   FileQuestion,
@@ -13,6 +14,8 @@ import {
   Puzzle,
   Repeat2,
   Settings,
+  Share2,
+  ShieldCheck,
   Store,
   Trophy,
   UserRound,
@@ -33,6 +36,7 @@ function NavItem({
   label,
   active,
   count,
+  badge,
   compact,
   iconClassName,
   onNavigate,
@@ -42,6 +46,8 @@ function NavItem({
   label: string;
   active?: boolean;
   count?: number;
+  /** 할 일 수 (0이면 숨김) — 받을 수 있는 업적 등 */
+  badge?: number;
   compact?: boolean;
   iconClassName?: string;
   onNavigate?: () => void;
@@ -66,12 +72,18 @@ function NavItem({
           {count}
         </span>
       )}
+      {!!badge && (
+        <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-streak px-1.5 text-[11px] font-bold text-white tabular-nums">
+          {badge}
+          <span className="sr-only">개 받을 수 있음</span>
+        </span>
+      )}
     </Link>
   );
 }
 
 function SidebarContent({ pathname, onNavigate }: { pathname: string | null; onNavigate?: () => void }) {
-  const { profile } = useAuth();
+  const { profile, isAdmin, claimableAchievements } = useAuth();
   const { folders, decks } = useLibrary();
   const [folderDialogOpen, setFolderDialogOpen] = useState(false);
   const retention = Math.round((profile?.desired_retention ?? 0.9) * 100);
@@ -84,6 +96,8 @@ function SidebarContent({ pathname, onNavigate }: { pathname: string | null; onN
       <div className="flex flex-col gap-6">
         <nav className="flex flex-col gap-1" aria-label="주 메뉴">
           <NavItem href="/" icon={Home} label="홈" active={isActive("/")} onNavigate={onNavigate} />
+          <NavItem href="/shop" icon={Store} label="상점" active={isActive("/shop")} onNavigate={onNavigate} />
+          <NavItem href="/me" icon={UserRound} label="내 프로필" active={isActive("/me")} onNavigate={onNavigate} />
           <NavItem
             href="/decks"
             icon={Layers}
@@ -92,8 +106,15 @@ function SidebarContent({ pathname, onNavigate }: { pathname: string | null; onN
             count={decks.length}
             onNavigate={onNavigate}
           />
-          <NavItem href="/shop" icon={Store} label="상점" active={isActive("/shop")} onNavigate={onNavigate} />
-          <NavItem href="/me" icon={UserRound} label="내 프로필" active={isActive("/me")} onNavigate={onNavigate} />
+          <NavItem href="/share" icon={Share2} label="덱 공유" active={isActive("/share")} onNavigate={onNavigate} />
+          <NavItem
+            href="/achievements"
+            icon={Award}
+            label="업적"
+            active={isActive("/achievements")}
+            badge={claimableAchievements}
+            onNavigate={onNavigate}
+          />
           <NavItem href="/rank" icon={Trophy} label="XP 랭크" active={isActive("/rank")} onNavigate={onNavigate} />
         </nav>
 
@@ -177,13 +198,18 @@ function SidebarContent({ pathname, onNavigate }: { pathname: string | null; onN
         </div>
       </div>
 
-      <NavItem
-        href="/settings"
-        icon={Settings}
-        label={`학습 설정 (기억률 ${retention}%)`}
-        active={isActive("/settings")}
-        onNavigate={onNavigate}
-      />
+      <div className="flex flex-col gap-1">
+        {isAdmin && (
+          <NavItem href="/admin" icon={ShieldCheck} label="관리자" active={isActive("/admin")} onNavigate={onNavigate} />
+        )}
+        <NavItem
+          href="/settings"
+          icon={Settings}
+          label={`학습 설정 (기억률 ${retention}%)`}
+          active={isActive("/settings")}
+          onNavigate={onNavigate}
+        />
+      </div>
       <FolderFormDialog open={folderDialogOpen} onOpenChange={setFolderDialogOpen} />
     </div>
   );

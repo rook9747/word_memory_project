@@ -114,7 +114,7 @@ export function DeckCard({
                   </DropdownMenuSub>
                   <DropdownMenuItem onClick={onPublish}>
                     <Store />
-                    {listed ? "상점 판매 정보" : "상점에 올리기"}
+                    {listed ? "내가 올린 덱 수정" : "덱 공유에 올리기"}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem variant="destructive" onClick={onDelete}>

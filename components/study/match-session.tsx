@@ -149,7 +149,7 @@ function SaveMessage({ save, onRetry }: { save: Save; onRetry: () => void }) {
 }
 
 function MatchGame({ deck, cards, states }: { deck: Deck; cards: CardRow[]; states: Map<string, CardStateRow> }) {
-  const { refreshProfile } = useAuth();
+  const { refreshProfile, checkAchievements } = useAuth();
   const [scope, setScope] = useState<WriteScope>("all");
   // 핸들러는 ref로 최신 판을 읽는다 (빠르게 연달아 눌러도 한 번씩 처리)
   const [game, setGameState] = useState<Game | null>(null);
@@ -232,6 +232,7 @@ function MatchGame({ deck, cards, states }: { deck: Deck; cards: CardRow[]; stat
       const result = await saveMatchResult({ deckId: deck.id, pairs: done.pairs, durationMs: done.finalMs });
       // 헤더의 코인·XP를 최신으로
       if (result.coins > 0 || result.xp > 0) void refreshProfile();
+      else checkAchievements();
       if (gameRef.current === done) setSave({ state: "saved", result });
     } catch (err) {
       if (gameRef.current === done) setSave({ state: "failed", result: null });

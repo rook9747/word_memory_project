@@ -5,6 +5,7 @@ import { Crown } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { BackgroundArt } from "@/components/avatar/background-art";
 import { Character3D } from "@/components/character3d";
+import { TitleBadge } from "@/components/achievements/title-badge";
 import { ProfileIcon } from "@/components/profile/profile-icon";
 import { NICKNAME_FALLBACK, PODIUM_CONFETTI, PODIUM_ENTRANCE_GAP, PODIUM_SIZE } from "@/lib/constants";
 import { formatNumber } from "@/lib/format";
@@ -120,6 +121,7 @@ function PodiumSeat({
               </div>
             )}
           </div>
+          {row.title_key && <TitleBadge titleKey={row.title_key} className="mt-1.5 max-w-full" />}
           <span className="mt-1 flex w-full min-w-0 items-center justify-center gap-1">
             <span className="truncate text-xs font-bold text-on-primary sm:text-sm">{nickname}</span>
             {row.is_me && (

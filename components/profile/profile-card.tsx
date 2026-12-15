@@ -3,6 +3,7 @@
 import { cn } from "cn";
 import { Pencil } from "lucide-react";
 import { useState } from "react";
+import { TitlePicker } from "@/components/achievements/title-picker";
 import { IconPickerDialog } from "@/components/profile/icon-picker-dialog";
 import { NicknameForm } from "@/components/profile/nickname-form";
 import { ProfileIcon } from "@/components/profile/profile-icon";
@@ -47,7 +48,8 @@ export function ProfileCard({ profile }: { profile: Profile }) {
             />
           </div>
         ) : (
-          <div className="flex min-w-0 items-center gap-1">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <TitlePicker />
             <span className={cn("truncate text-xl font-extrabold", nickname ? "text-ink" : "text-ink-subtle")}>
               {nickname || NICKNAME_FALLBACK}
             </span>
@@ -68,7 +70,7 @@ export function ProfileCard({ profile }: { profile: Profile }) {
           <span className="text-sm font-bold text-ink-muted tabular-nums">{formatNumber(profile.xp)} XP</span>
         </div>
         {!nickname && !editing && (
-          <p className="text-xs text-ink-muted">닉네임을 정하면 XP 랭크 순위표와 덱 상점에 이름이 보여요.</p>
+          <p className="text-xs text-ink-muted">닉네임을 정하면 XP 랭크 순위표와 덱 공유에 이름이 보여요.</p>
         )}
       </div>
       <IconPickerDialog open={pickerOpen} onOpenChange={setPickerOpen} current={profile.icon} />

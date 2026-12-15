@@ -40,7 +40,7 @@ function parsePrice(value: string): number | null {
 
 /** 상점에 올릴 수 없는 이유 (publish_deck 함수와 같은 조건, 올릴 수 있으면 null) */
 function blockedReason(deck: Deck, cardCount: number): string | null {
-  if (deck.source === "clone") return "다른 사람에게서 받은 덱은 상점에 올릴 수 없어요.";
+  if (deck.source === "clone") return "다른 사람에게서 받은 덱은 덱 공유에 올릴 수 없어요.";
   const now = `지금 ${formatNumber(cardCount)}장`;
   if (cardCount < DECK_LISTING_MIN_CARDS) return `카드가 ${DECK_LISTING_MIN_CARDS}장 이상이어야 올릴 수 있어요. (${now})`;
   if (cardCount > DECK_LISTING_MAX_CARDS) {
@@ -88,10 +88,10 @@ function PublishForm({
     try {
       const saved = await publishDeck(deck.id, parsedPrice, description);
       onChanged(deck.id, saved);
-      toast.success(editing ? "판매 정보를 저장했어요." : "덱 상점에 올렸어요.");
+      toast.success(editing ? "올린 덱 정보를 저장했어요." : "덱 공유에 올렸어요.");
       onClose();
     } catch (error) {
-      toast.error(toUserMessage(error, editing ? "판매 정보를 저장하지 못했어요." : "덱 상점에 올리지 못했어요."));
+      toast.error(toUserMessage(error, editing ? "올린 덱 정보를 저장하지 못했어요." : "덱 공유에 올리지 못했어요."));
     } finally {
       setBusy(null);
     }
@@ -103,10 +103,10 @@ function PublishForm({
     try {
       await unpublishDeck(deck.id);
       onChanged(deck.id, null);
-      toast.success("덱 상점에서 내렸어요.");
+      toast.success("덱 공유에서 내렸어요.");
       onClose();
     } catch (error) {
-      toast.error(toUserMessage(error, "덱 상점에서 내리지 못했어요."));
+      toast.error(toUserMessage(error, "덱 공유에서 내리지 못했어요."));
     } finally {
       setBusy(null);
     }
@@ -115,11 +115,11 @@ function PublishForm({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <DialogHeader>
-        <DialogTitle>{editing ? "상점 판매 정보" : "덱 상점에 올리기"}</DialogTitle>
+        <DialogTitle>{editing ? "내가 올린 덱 수정" : "덱 공유에 올리기"}</DialogTitle>
         <DialogDescription>
           {editing
-            ? `'${deck.title}' 덱을 덱 상점에서 팔고 있어요.`
-            : `'${deck.title}' 덱을 덱 상점에 올려요. 산 사람의 내 덱에 복사본이 생겨요.`}
+            ? `'${deck.title}' 덱을 덱 공유에 올려 두었어요.`
+            : `'${deck.title}' 덱을 덱 공유에 올려요. 받은 사람의 내 덱에 복사본이 생겨요.`}
         </DialogDescription>
       </DialogHeader>
       {blocked && <p className="text-sm font-semibold text-destructive">{blocked}</p>}
@@ -157,7 +157,7 @@ function PublishForm({
       <DialogFooter>
         {editing && (
           <Button type="button" variant="destructive" onClick={() => void handleRemove()} disabled={busy !== null}>
-            {busy === "remove" ? "내리는 중…" : "상점에서 내리기"}
+            {busy === "remove" ? "내리는 중…" : "덱 공유에서 내리기"}
           </Button>
         )}
         <Button type="submit" disabled={busy !== null || parsedPrice === null || blocked !== null}>

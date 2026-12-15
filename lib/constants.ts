@@ -104,9 +104,112 @@ export const RATING_LABELS: Record<1 | 2 | 3 | 4, string> = {
   4: "쉬움",
 };
 
-// wallet_transactions.currency · reason (purchase = 보물상자, deck_buy · deck_sale = 덱 상점 구매 · 판매 수익)
+// wallet_transactions.currency · reason (purchase = 보물상자, deck_buy · deck_sale = 덱 공유 구매 · 판매 수익, bug_report = 오류 제보 보상)
 export const CURRENCIES = ["coin", "xp"] as const;
-export const WALLET_REASONS = ["review", "daily_goal", "streak_7", "test", "match", "purchase", "deck_buy", "deck_sale"] as const;
+export const WALLET_REASONS = ["review", "daily_goal", "streak_7", "test", "match", "purchase", "deck_buy", "deck_sale", "bug_report", "mission", "achievement"] as const;
+
+// 오류 제보 (submit_bug_report · bug_reports check와 같은 값). 보낼 때마다 코인을 준다(사용자 결정: 중복 제보도 지급)
+export const BUG_REPORT_MAX = 1000;
+export const BUG_REPORT_REWARD = 100;
+// 일일 미션 (mission_pool() · get_daily_missions와 같은 값). 사용자 · 날짜(서울)로 섞어 매일 3개
+export const DAILY_MISSION_COUNT = 3;
+export const DAILY_MISSIONS = {
+  review_20: { label: "FSRS 간격 반복학습 20회", mode: "review", target: 20, coin: 30, xp: 40 },
+  review_50: { label: "FSRS 간격 반복학습 50회", mode: "review", target: 50, coin: 60, xp: 90 },
+  write_1: { label: "쓰기 퀴즈 1회 완료", mode: "write", target: 1, coin: 15, xp: 25 },
+  spell_1: { label: "받아쓰기 1회 완료", mode: "spell", target: 1, coin: 15, xp: 25 },
+  test_1: { label: "Test 1회 완료", mode: "test", target: 1, coin: 15, xp: 25 },
+  match_1: { label: "Match 1회 완료", mode: "match", target: 1, coin: 15, xp: 25 },
+} as const satisfies Record<string, { label: string; mode: StudyMode; target: number; coin: number; xp: number }>;
+export type DailyMissionKey = keyof typeof DAILY_MISSIONS;
+
+// 업적 · 칭호 (achievement_defs()와 같은 키, 목표 · 보상은 DB 함수가 돌려준다). 칭호 키 = 업적 키
+// 화면 순서는 이 목록 순서. 도전은 시간 · 날짜 → 학습 기록 → 학습 모드 → 미션 → 덱 · 코인 · 수집 → 제보
+export const ACHIEVEMENT_CATEGORIES = [
+  { key: "start", label: "시작" },
+  { key: "study", label: "학습" },
+  { key: "streak", label: "연속 학습" },
+  { key: "deck", label: "덱 · 단어" },
+  { key: "mode", label: "학습 모드" },
+  { key: "mission", label: "미션" },
+  { key: "collect", label: "수집" },
+  { key: "rank", label: "랭크" },
+  { key: "fun", label: "도전" },
+] as const;
+export type AchievementCategory = (typeof ACHIEVEMENT_CATEGORIES)[number]["key"];
+export const ACHIEVEMENTS: Record<string, { label: string; category: AchievementCategory; title?: string }> = {
+  first_login: { label: "첫 로그인 (구글)", category: "start" },
+  nickname: { label: "닉네임 정하기", category: "start" },
+  icon: { label: "프로필 아이콘 바꾸기", category: "start" },
+  first_deck: { label: "첫 덱 만들기", category: "start" },
+  first_review: { label: "첫 복습", category: "start" },
+  first_character: { label: "첫 캐릭터 뽑기", category: "start" },
+  first_mission: { label: "오늘의 미션 첫 완료", category: "start" },
+  first_report: { label: "오류·피드백 제보 1회", category: "start" },
+  review_100: { label: "누적 복습 100회", category: "study" },
+  review_500: { label: "누적 복습 500회", category: "study" },
+  review_2000: { label: "누적 복습 2,000회", category: "study", title: "복습의 신" },
+  streak_2: { label: "2일 연속 학습", category: "streak" },
+  streak_3: { label: "3일 연속 학습", category: "streak" },
+  streak_7: { label: "7일 연속 학습", category: "streak" },
+  streak_14: { label: "14일 연속 학습", category: "streak", title: "성실한 청년" },
+  cards_50: { label: "단어 50장 모으기", category: "deck" },
+  cards_300: { label: "단어 300장 모으기", category: "deck" },
+  cards_1000: { label: "단어 1,000장 모으기", category: "deck", title: "사전" },
+  decks_3: { label: "덱 3개 만들기", category: "deck" },
+  deck_share: { label: "덱 공유 1회", category: "deck" },
+  deck_fans_3: { label: "내 공유 덱을 3명이 받아 가기", category: "deck", title: "인싸" },
+  all_modes: { label: "학습 모드 5개 모두 해 보기", category: "mode" },
+  write_5: { label: "쓰기 퀴즈 5회", category: "mode" },
+  spell_5: { label: "받아쓰기 5회", category: "mode" },
+  match_5: { label: "Match 5회", category: "mode" },
+  test_perfect: { label: "Test 만점 (10문제 이상)", category: "mode", title: "범생이" },
+  missions_10: { label: "오늘의 미션 10개 완료", category: "mission" },
+  missions_30: { label: "오늘의 미션 30개 완료", category: "mission", title: "성실한" },
+  characters_3: { label: "캐릭터 3개 모으기", category: "collect" },
+  characters_10: { label: "캐릭터 10개 모으기", category: "collect" },
+  epic_character: { label: "에픽 캐릭터 얻기", category: "collect", title: "행운아" },
+  legendary_character: { label: "전설 캐릭터 얻기", category: "collect", title: "전설" },
+  decor_1: { label: "배경이나 춤 얻기", category: "collect" },
+  tier_silver: { label: "실버 티어 달성", category: "rank" },
+  tier_gold: { label: "골드 티어 달성", category: "rank" },
+  xp_top3: { label: "XP 랭크 3위 안에 들기", category: "rank", title: "시상대" },
+  monthly_top3: { label: "월간 XP 3위 안에 들기", category: "rank", title: "이달의 강자" },
+  monthly_first: { label: "월간 XP 1등", category: "rank", title: "1황" },
+  night_owl: { label: "새벽 2~5시에 복습 20회", category: "fun", title: "올빼미" },
+  early_bird: { label: "아침 5~7시에 복습 20회", category: "fun", title: "아침형 인간" },
+  monday_morning: { label: "월요일 아침 6~9시에 학습", category: "fun", title: "월요병 극복" },
+  friday_night: { label: "금요일 밤 9~12시에 학습", category: "fun", title: "불금 반납" },
+  cinderella: { label: "밤 11시 50분 ~ 0시 10분에 학습", category: "fun", title: "신데렐라" },
+  weekend: { label: "토 · 일 이틀 모두 학습", category: "fun", title: "주말 반납" },
+  christmas: { label: "12월 25일에 학습", category: "fun", title: "크리스마스의 기적" },
+  new_year: { label: "1월 1일에 학습", category: "fun", title: "새해 결심" },
+  daily_review_300: { label: "하루에 복습 300회", category: "fun", title: "공부 중독" },
+  easy_100: { label: "하루에 '쉬움' 100번", category: "fun", title: "허세왕" },
+  reflex_50: { label: "하루에 1초 안에 답한 복습 50회", category: "fun", title: "반사신경" },
+  goldfish: { label: "한 카드에 '다시' 10번", category: "fun", title: "금붕어" },
+  obsession: { label: "한 카드를 10번 복습", category: "fun", title: "집착" },
+  multitasker: { label: "하루에 학습 모드 5개 모두 하기", category: "fun", title: "멀티태스커" },
+  same_deck_5: { label: "하루에 같은 덱 5번 학습", category: "fun", title: "한 우물" },
+  fast_match: { label: "Match를 15초 안에 끝내기", category: "fun", title: "번개손" },
+  slow_match: { label: "Match가 60초 넘게 걸리기", category: "fun", title: "거북이" },
+  write_10_day: { label: "하루에 쓰기 퀴즈 10회", category: "fun", title: "손목 보호대" },
+  spell_perfect: { label: "받아쓰기 만점 (20문제 이상)", category: "fun", title: "절대음감" },
+  test_zero: { label: "Test에서 하나도 못 맞히기 (10문제 이상)", category: "fun", title: "창의적 오답러" },
+  perfect_day: { label: "하루에 오늘의 미션 3개 모두 완료", category: "fun", title: "완벽주의자" },
+  decks_10: { label: "덱 10개 만들기", category: "fun", title: "덱 부자" },
+  shopper_3: { label: "덱 공유에서 덱 3개 받아 오기", category: "fun", title: "쇼핑왕" },
+  deck_sales_1000: { label: "덱 공유로 코인 1,000개 벌기", category: "fun", title: "사업가" },
+  rich_3000: { label: "코인 3,000개 모으기", category: "fun", title: "재벌" },
+  broke: { label: "코인 500개 이상 있다가 0개 되기", category: "fun", title: "탕진잼" },
+  box_50: { label: "보물상자 50번 열기", category: "fun", title: "뽑기 중독" },
+  dancer_3: { label: "춤 3개 모으기", category: "fun", title: "댄싱머신" },
+  reports_3_day: { label: "하루에 오류·피드백 제보 3회", category: "fun", title: "프로 불편러" },
+  reports_10: { label: "오류·피드백 제보 10회", category: "fun", title: "악성 민원인" },
+};
+
+/** 푸터에 보일 만든 사람 이름 */
+export const FOOTER_OWNER = "김경록";
 
 // 일일 목표: 오늘 FSRS 복습 횟수 (reward_config.daily_goal_cards와 같은 값, 홈 링 표시용)
 export const DAILY_GOAL_REVIEWS = 50;
@@ -170,6 +273,8 @@ export const REVEAL_BY_RARITY: Record<
 };
 /** 효과음 켜기 · 끄기를 기기에 기억하는 localStorage 키 (처음에는 켜짐) */
 export const SOUND_EFFECTS_STORAGE_KEY = "vocaquest:sound-effects";
+/** 구글 로그인으로 페이지를 떠나기 직전 '받을 수 있던 업적' (돌아와서 새로 달성한 업적만 알리려고) */
+export const LOGIN_ACHIEVEMENTS_STORAGE_KEY = "vocaquest:login-achievements";
 /** 효과음 크기(%)를 기기에 기억하는 localStorage 키 */
 export const SOUND_VOLUME_STORAGE_KEY = "vocaquest:sound-volume";
 /** 효과음 크기(%): 100이면 가장 큰 소리가 겨우 깨지지 않는 정도, 처음 값 50 */
@@ -228,6 +333,26 @@ export const LANGUAGES: readonly { code: string; label: string; tts: string }[] 
 
 // 가져오기
 export const IMPORT_MAX_ROWS = 5000;
+
+/** 도움말 'AI로 단어 덱 만들기' 프롬프트 설정 */
+export const AI_PROMPT_LEVELS = [
+  { value: "elementary", label: "초등" },
+  { value: "middle", label: "중학" },
+  { value: "high", label: "고등" },
+  { value: "suneung", label: "수능" },
+  { value: "toeic", label: "토익" },
+  { value: "advanced", label: "고급 (대학 이상)" },
+] as const;
+export const AI_PROMPT_COUNT = { min: 5, max: 200, default: 50 } as const;
+export const AI_PROMPT_CONDITION_MAX = 300;
+/** 조건 칸 아래 눌러서 덧붙이는 예시 */
+export const AI_PROMPT_CONDITION_CHIPS = [
+  "품사를 메모에",
+  "발음기호를 메모에",
+  "숙어·구동사 포함",
+  "너무 쉬운 단어 제외",
+  "시험 빈출 단어 위주",
+] as const;
 /** 가져오기에 쓸 수 있는 파일 (CSV·엑셀·Anki) */
 export const IMPORT_FILE_EXTENSIONS = [".csv", ".tsv", ".txt", ".xlsx", ".xls", ".apkg"] as const;
 export const IMPORT_FILE_ACCEPT = IMPORT_FILE_EXTENSIONS.join(",");
@@ -299,6 +424,10 @@ export const XP_TIERS = [
 export type XpTier = (typeof XP_TIERS)[number]["key"];
 /** 순위표에 보여 줄 위쪽 인원 (get_xp_leaderboard와 같은 값) */
 export const LEADERBOARD_SIZE = 50;
+
+/** 업적 달성 알림만 오른쪽 위에 따로 띄우는 Toaster id · 한 번에 하나씩 보여 줄 최대 개수(넘으면 'N개 달성' 하나로) */
+export const ACHIEVEMENT_TOASTER_ID = "achievement";
+export const ACHIEVEMENT_TOAST_MAX = 3;
 /** XP 랭크 맨 위 시상대에 세울 인원 (1 · 2 · 3등) */
 export const PODIUM_SIZE = 3;
 /** 시상대 등장 간격(초): 3등 → 2등 → 1등 순서로 한 칸씩 */
@@ -328,22 +457,18 @@ export type ProfileIconKey = (typeof PROFILE_ICONS)[number]["key"];
 /** 새 계정 아이콘 (profiles.icon 기본값과 같은 값) */
 export const DEFAULT_PROFILE_ICON: ProfileIconKey = "robot-blue";
 
-/** 상점 위쪽 고르기 */
-export const SHOP_TABS = [
-  { href: "/shop", label: "보물상자 상점" },
-  { href: "/shop/decks", label: "덱 상점" },
-] as const;
-
 /** 페이지 맨 위 브레드크럼의 단계 이름 (맨 앞 집 아이콘이 홈) */
 export const BREADCRUMB_LABELS = {
   decks: "덱",
   addCards: "단어 추가",
   shop: "상점",
-  deckShop: "덱 상점",
+  deckShare: "덱 공유",
   collection: "도감",
   me: "내 프로필",
   rank: "XP 랭크",
   settings: "학습 설정",
+  admin: "관리자",
+  achievements: "업적",
 } as const;
 
 // 목록·조회
@@ -352,4 +477,4 @@ export const CARD_PAGE_SIZE = 50;
 export const SUPABASE_PAGE_SIZE = 1000;
 
 // 로그인이 필요한 경로 (비로그인 접근 시 메인으로)
-export const PROTECTED_PATHS = ["/decks", "/study", "/settings", "/me", "/shop", "/rank"] as const;
+export const PROTECTED_PATHS = ["/decks", "/study", "/settings", "/me", "/shop", "/share", "/rank", "/achievements", "/admin"] as const;

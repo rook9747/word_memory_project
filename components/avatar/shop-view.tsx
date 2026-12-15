@@ -9,7 +9,6 @@ import { CharacterThumb } from "@/components/avatar/character-thumb";
 import { ChestCard } from "@/components/avatar/chest-card";
 import { DrawOverlay, useCharacterDraw } from "@/components/avatar/draw-overlay";
 import { EmptyState, ErrorState, LoadingState } from "@/components/common/page-state";
-import { ShopSwitch } from "@/components/shop/shop-switch";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAvatarCatalog } from "@/hooks/use-avatar-catalog";
@@ -37,8 +36,6 @@ function ShopBar({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex flex-wrap items-center gap-3">
-        <ShopSwitch />
-        <span aria-hidden className="h-5 w-px bg-border" />
         <div className="flex items-center gap-1.5">
           {SHOP_SLOTS.map((slot) => (
             <button

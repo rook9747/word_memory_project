@@ -2,6 +2,7 @@
 
 import { PageBreadcrumb } from "@/components/layout/page-breadcrumb";
 import { CircleDollarSign, SearchX, Store } from "lucide-react";
+import { TitleBadge } from "@/components/achievements/title-badge";
 import { useEffect, useState } from "react";
 import { EmptyState, ErrorState, LoadingState } from "@/components/common/page-state";
 import { DeckPublishDialog } from "@/components/deck/deck-publish-dialog";
@@ -38,7 +39,8 @@ function ShopDeckCard({ deck, action, onOpen }: { deck: ShopDeck; action: string
         </div>
         <h2 className="mt-1 text-base font-extrabold break-words text-ink">{deck.title}</h2>
         <p className="text-xs text-ink-muted tabular-nums">
-          카드 {formatNumber(deck.card_count)}장 · {deck.seller_name || NICKNAME_FALLBACK} ·{" "}
+          카드 {formatNumber(deck.card_count)}장 · <TitleBadge titleKey={deck.seller_title} className="mr-1 align-middle" />
+          {deck.seller_name || NICKNAME_FALLBACK} ·{" "}
           {formatNumber(deck.sales_count)}명이 받았어요
         </p>
         {deck.mine && (
@@ -168,7 +170,7 @@ export function DeckShopView() {
             <ShopDeckCard
               key={deck.id}
               deck={deck}
-              action={tab === "mine" ? "판매 정보 →" : "자세히 →"}
+              action={tab === "mine" ? "내가 올린 덱 수정 →" : "자세히 →"}
               onOpen={() => {
                 if (tab === "mine") {
                   setPublishTarget({ deckId: deck.deck_id, cardCount: deck.card_count });
@@ -189,7 +191,7 @@ export function DeckShopView() {
         <EmptyState
           icon={Store}
           title="아직 올린 덱이 없어요"
-          description="내 덱 화면의 덱 메뉴에서 '상점에 올리기'로 올릴 수 있어요."
+          description="내 덱 화면의 덱 메뉴에서 '덱 공유에 올리기'로 올릴 수 있어요."
         />
       );
     } else {
@@ -197,7 +199,7 @@ export function DeckShopView() {
         <EmptyState
           icon={Store}
           title="아직 올라온 덱이 없어요"
-          description="내 덱 화면의 덱 메뉴에서 '상점에 올리기'로 첫 덱을 올려 보세요."
+          description="내 덱 화면의 덱 메뉴에서 '덱 공유에 올리기'로 첫 덱을 올려 보세요."
         />
       );
     }
@@ -205,8 +207,8 @@ export function DeckShopView() {
 
   return (
     <>
-      <PageBreadcrumb items={[{ label: BREADCRUMB_LABELS.shop, href: "/shop" }, { label: BREADCRUMB_LABELS.deckShop }]} />
-      <h1 className="sr-only">덱 상점</h1>
+      <PageBreadcrumb items={[{ label: BREADCRUMB_LABELS.deckShare }]} />
+      <h1 className="sr-only">덱 공유</h1>
       <div className="flex flex-col gap-6">
         <DeckShopToolbar
           tab={tab}

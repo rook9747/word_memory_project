@@ -1,10 +1,13 @@
 "use client";
 
+import { TitleBadge } from "@/components/achievements/title-badge";
 import { PageBreadcrumb } from "@/components/layout/page-breadcrumb";
 import { cn } from "cn";
-import { Trophy } from "lucide-react";
+import { ChevronDown, Loader2, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState, LoadingState } from "@/components/common/page-state";
 import { ProfileIcon } from "@/components/profile/profile-icon";
 import { Podium } from "@/components/rank/podium";
@@ -12,7 +15,7 @@ import { RankProfileDialog } from "@/components/rank/profile-dialog";
 import { TierBadge } from "@/components/rank/tier-badge";
 import { useAuth } from "@/contexts/AuthContext";
 import { BREADCRUMB_LABELS, LEADERBOARD_SIZE, NICKNAME_FALLBACK, XP_TIERS } from "@/lib/constants";
-import { loadLeaderboard } from "@/lib/data";
+import { loadLeaderboard, loadLeaderboardPage, loadMonthlyLeaderboard, toUserMessage } from "@/lib/data";
 import { formatNumber } from "@/lib/format";
 import { tierOf } from "@/lib/rank";
 import type { LeaderboardRow } from "@/lib/types";
@@ -91,6 +94,7 @@ function LeaderboardItem({ row, onOpen }: { row: LeaderboardRow; onOpen: (row: L
         {/* 휴대폰에서는 이름이 잘리지 않게 티어를 이름 아래로 */}
         <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:gap-3">
           <span className="flex w-full min-w-0 items-center gap-1.5 sm:flex-1">
+            <TitleBadge titleKey={row.title_key} />
             <span className="truncate text-sm font-bold text-ink">{row.nickname || NICKNAME_FALLBACK}</span>
             {row.is_me && (
               <span className="shrink-0 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold text-on-primary">
@@ -109,10 +113,20 @@ function LeaderboardItem({ row, onOpen }: { row: LeaderboardRow; onOpen: (row: L
   );
 }
 
-/** XP 랭크: 내 티어 · 전체 XP 순위표(위 50명, 50위 밖이면 내 줄을 아래에) */
+const BOARDS = [
+  { key: "all", label: "전체" },
+  { key: "month", label: "이번 달" },
+] as const;
+type Board = (typeof BOARDS)[number]["key"];
+
+/** XP 랭크: 전체(쌓인 XP) · 이번 달(이번 달에 얻은 XP) 탭, 내 티어 · 순위표(위 50명, 50위 밖이면 내 줄을 아래에) */
 export function RankView() {
   const { profile } = useAuth();
+  const [board, setBoard] = useState<Board>("all");
   const [rows, setRows] = useState<LeaderboardRow[] | null>(null);
+  // 전체 순위 '더보기'로 이어 붙인 줄 (51위부터)
+  const [more, setMore] = useState<LeaderboardRow[]>([]);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [selected, setSelected] = useState<LeaderboardRow | null>(null);
@@ -120,20 +134,46 @@ export function RankView() {
 
   useEffect(() => {
     let active = true;
-    loadLeaderboard().then(
+    (board === "month" ? loadMonthlyLeaderboard() : loadLeaderboard()).then(
       (data) => active && setRows(data),
       () => active && setFailed(true),
     );
     return () => {
       active = false;
     };
-  }, [attempt]);
+  }, [attempt, board]);
 
   if (!profile) return null;
   const heading = (
     <>
       <PageBreadcrumb items={[{ label: BREADCRUMB_LABELS.rank }]} />
-      <h1 className="text-2xl font-extrabold tracking-tight text-ink">XP 랭크</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink">XP 랭크</h1>
+        <div className="flex items-center gap-1.5" role="group" aria-label="순위 기간">
+          {BOARDS.map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              aria-pressed={board === item.key}
+              onClick={() => {
+                if (board === item.key) return;
+                setBoard(item.key);
+                setRows(null);
+                setMore([]);
+                setFailed(false);
+              }}
+              className={cn(
+                "rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors",
+                board === item.key
+                  ? "border-primary bg-primary text-on-primary"
+                  : "border-border bg-surface text-ink-muted hover:text-ink",
+              )}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </div>
     </>
   );
   if (failed) {
@@ -160,8 +200,26 @@ export function RankView() {
 
   const me = rows.find((row) => row.is_me) ?? null;
   const top = rows.slice(0, LEADERBOARD_SIZE);
-  // 50위 밖이면 함수가 내 줄을 맨 뒤에 하나 더 준다
-  const outside = rows.length > LEADERBOARD_SIZE ? rows[rows.length - 1] : null;
+  const list = [...top, ...more];
+  // 50위 밖이면 함수가 내 줄을 맨 뒤에 하나 더 준다 (더보기로 내 줄이 나오면 따로 안 보임)
+  const lastRow = rows.length > LEADERBOARD_SIZE ? rows[rows.length - 1] : null;
+  const outside = lastRow && !more.some((row) => row.is_me) ? lastRow : null;
+  const total = rows[0]?.total ?? 0;
+  const canLoadMore = board === "all" && list.length < total;
+
+  async function handleLoadMore() {
+    if (loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const next = await loadLeaderboardPage(list.length, LEADERBOARD_SIZE);
+      setMore((prev) => [...prev, ...next]);
+    } catch (error) {
+      toast.error(toUserMessage(error, "순위를 더 불러오지 못했어요."));
+    } finally {
+      setLoadingMore(false);
+    }
+  }
+
   function openProfile(row: LeaderboardRow) {
     setSelected(row);
     setProfileOpen(true);
@@ -171,9 +229,23 @@ export function RankView() {
     <div className="flex flex-col gap-6">
       {heading}
       {top.length > 0 && <Podium rows={top} paused={profileOpen} onOpen={openProfile} />}
-      <MyTierCard xp={me?.xp ?? profile.xp} me={me} nickname={profile.nickname} />
+      {board === "all" ? (
+        <MyTierCard xp={me?.xp ?? profile.xp} me={me} nickname={profile.nickname} />
+      ) : (
+        <p className="rounded-2xl border border-border bg-surface px-5 py-4 text-sm text-ink-muted">
+          {me ? (
+            <>
+              이번 달 <span className="font-bold text-primary tabular-nums">{formatNumber(me.rank)}위</span> ·{" "}
+              <span className="tabular-nums">{formatNumber(me.xp)} XP</span>
+            </>
+          ) : (
+            "이번 달에는 아직 얻은 XP가 없어요."
+          )}{" "}
+          달이 끝나면 1~3등은 업적 &lsquo;월간 XP 3위 안에 들기&rsquo;, 1등은 &lsquo;월간 XP 1등&rsquo;을 받을 수 있어요.
+        </p>
+      )}
       <section className="flex flex-col gap-3">
-        <h2 className="text-base font-extrabold text-ink">전체 순위</h2>
+        <h2 className="text-base font-extrabold text-ink">{board === "month" ? "이번 달 순위" : "전체 순위"}</h2>
         {top.length === 0 ? (
           <EmptyState
             icon={Trophy}
@@ -182,7 +254,7 @@ export function RankView() {
           />
         ) : (
           <ol className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
-            {top.map((row, index) => (
+            {list.map((row, index) => (
               <LeaderboardItem key={index} row={row} onOpen={openProfile} />
             ))}
             {outside && (
@@ -194,6 +266,15 @@ export function RankView() {
               </>
             )}
           </ol>
+        )}
+        {canLoadMore && (
+          <Button variant="outline" className="w-full rounded-xl" disabled={loadingMore} onClick={() => void handleLoadMore()}>
+            {loadingMore ? <Loader2 className="animate-spin" aria-hidden /> : <ChevronDown aria-hidden />}
+            더보기
+            <span className="text-ink-muted tabular-nums">
+              ({formatNumber(list.length)} / {formatNumber(total)}명)
+            </span>
+          </Button>
         )}
       </section>
       <RankProfileDialog row={selected} open={profileOpen} onOpenChange={setProfileOpen} />

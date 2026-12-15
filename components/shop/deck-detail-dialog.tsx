@@ -1,6 +1,7 @@
 "use client";
 
 import { CircleDollarSign, Download, LoaderCircle } from "lucide-react";
+import { TitleBadge } from "@/components/achievements/title-badge";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -178,6 +179,7 @@ export function DeckDetailDialog({
               <DialogTitle className="pr-6 break-words">{deck.title}</DialogTitle>
               <DialogDescription>
                 {deckLanguages(deck.lang_front, deck.lang_back)} · 카드 {formatNumber(deck.card_count)}장 ·{" "}
+                <TitleBadge titleKey={deck.seller_title} className="mr-1 align-middle" />
                 {deck.seller_name || NICKNAME_FALLBACK} · {formatNumber(deck.sales_count)}명이 받았어요
               </DialogDescription>
             </DialogHeader>

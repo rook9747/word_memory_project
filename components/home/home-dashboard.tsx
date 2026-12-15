@@ -6,7 +6,9 @@ import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useState } from "react";
 import { ErrorState, LoadingState } from "@/components/common/page-state";
 import { DeckFormDialog } from "@/components/deck/deck-form-dialog";
-import { StudyShortcuts } from "@/components/home/study-shortcuts";
+import { DailyMissions } from "@/components/home/daily-missions";
+import { HomeFooter } from "@/components/home/home-footer";
+import { HomeRanking } from "@/components/home/home-ranking";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLibrary } from "@/contexts/LibraryContext";
@@ -188,7 +190,10 @@ export function HomeDashboard() {
       </section>
       {/* 본문 간격(gap-8) 안에 선을 넣어 위아래 간격은 예전과 같게 */}
       <hr className="-my-4 border-border" />
-      <StudyShortcuts />
+      <DailyMissions />
+      <hr className="-my-4 border-border" />
+      <HomeRanking />
+      <HomeFooter />
       <DeckFormDialog
         open={deckDialogOpen}
         onOpenChange={setDeckDialogOpen}

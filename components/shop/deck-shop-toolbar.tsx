@@ -3,7 +3,6 @@
 import { cn } from "cn";
 import { Search, X } from "lucide-react";
 import { SimpleSelect } from "@/components/common/simple-select";
-import { ShopSwitch } from "@/components/shop/shop-switch";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DECK_SHOP_SORTS, DECK_SHOP_TABS, type DeckShopSort, type DeckShopTab } from "@/lib/constants";
@@ -11,7 +10,7 @@ import { formatNumber } from "@/lib/format";
 
 const SORT_OPTIONS = DECK_SHOP_SORTS.map((sort) => ({ value: sort.key, label: sort.label }));
 
-/** 덱 상점 위쪽 줄: 상점 고르기 · 전체/내가 올린 덱 탭 · 검색 · 정렬 */
+/** 덱 공유 위쪽 줄: 전체/내가 올린 덱 탭 · 검색 · 정렬 */
 export function DeckShopToolbar({
   tab,
   onTab,
@@ -33,8 +32,6 @@ export function DeckShopToolbar({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex flex-wrap items-center gap-3">
-        <ShopSwitch />
-        <span aria-hidden className="h-5 w-px bg-border" />
         <div className="flex items-center gap-1.5">
           {DECK_SHOP_TABS.map((item) => (
             <button
@@ -72,7 +69,7 @@ export function DeckShopToolbar({
               if (event.key === "Escape" && !event.nativeEvent.isComposing) onQuery("");
             }}
             placeholder="덱 · 판매자 검색"
-            aria-label="덱 상점에서 제목 · 설명 · 판매자 검색"
+            aria-label="덱 공유에서 제목 · 설명 · 판매자 검색"
             className="h-9 rounded-full bg-surface pr-9 pl-9"
           />
           {query && (

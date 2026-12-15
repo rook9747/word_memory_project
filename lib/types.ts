@@ -15,6 +15,8 @@ export type Profile = {
   tts_voice: string | null;
   /** 간격 반복학습·플래시카드에서 단어가 나올 때 자동 발음 */
   tts_autoplay: boolean;
+  /** 단 칭호 (업적 키, null = 없음). set_title로만 바꾼다 */
+  title_key: string | null;
   age_confirmed_at: string | null;
   /** 확정 상자 마일리지 (open_box만 바꾼다) */
   box_mileage: number;
@@ -118,6 +120,8 @@ export type ShopDeck = {
   card_count: number;
   /** 판매자 닉네임 ('' = 없음) */
   seller_name: string;
+  /** 판매자가 단 칭호 (업적 키, null = 없음) */
+  seller_title: string | null;
   price: number;
   description: string;
   sales_count: number;
@@ -149,12 +153,62 @@ export type LeaderboardRow = {
   background_key: string | null;
   /** 춤 asset_key (null = 대기 동작) */
   dance_key: string | null;
+  /** 단 칭호 (업적 키, null = 없음) */
+  title_key: string | null;
   is_me: boolean;
   /** XP가 1 이상인 전체 인원 */
   total: number;
 };
 
 /** buy_deck 결과 */
+/** 관리자 화면 오류 제보 한 줄 (list_bug_reports) */
+export type BugReport = {
+  id: string;
+  content: string;
+  /** 보낸 화면 주소 */
+  page: string;
+  created_at: string;
+  /** 보낸 사람 닉네임 (없으면 '') */
+  nickname: string;
+  /** 게스트(구글 로그인 전)가 보냈는지 */
+  is_anonymous: boolean;
+};
+
+/** 업적 한 줄 (get_achievements) */
+export type Achievement = {
+  key: string;
+  target: number;
+  coin: number;
+  xp: number;
+  /** 받으면 칭호도 생기는지 */
+  has_title: boolean;
+  /** 지금까지 (target까지) */
+  progress: number;
+  claimed: boolean;
+};
+
+/** 오늘의 미션 한 줄 (get_daily_missions) */
+export type DailyMission = {
+  key: string;
+  mode: string;
+  target: number;
+  coin: number;
+  xp: number;
+  /** 오늘 한 횟수 (target까지) */
+  progress: number;
+  /** 보상을 받았는지 */
+  claimed: boolean;
+};
+
+/** 오류 제보 보내기 결과 (submit_bug_report) */
+export type SubmitBugReportResult = {
+  id: string;
+  /** 받은 코인 */
+  reward: number;
+  /** 받은 뒤 코인 */
+  coins: number;
+};
+
 export type BuyDeckResult = {
   /** 내 덱에 새로 생긴 복사본 */
   deck_id: string;

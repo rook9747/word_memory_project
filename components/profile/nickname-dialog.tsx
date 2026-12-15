@@ -15,7 +15,7 @@ export function NicknameDialog() {
         <DialogHeader>
           <DialogTitle>닉네임을 정해 주세요</DialogTitle>
           <DialogDescription>
-            XP 랭크 순위표와 덱 상점에 보이는 이름이에요. 나중에 내 프로필에서 바꿀 수 있어요.
+            XP 랭크 순위표와 덱 공유에 보이는 이름이에요. 나중에 내 프로필에서 바꿀 수 있어요.
           </DialogDescription>
         </DialogHeader>
         <NicknameForm initial="" submitLabel="시작하기" successMessage="닉네임을 정했어요." />

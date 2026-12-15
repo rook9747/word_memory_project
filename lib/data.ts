@@ -1,5 +1,6 @@
 // 화면에서 Supabase를 직접 호출하는 함수 모음 (브라우저 클라이언트 사용)
 import {
+  ACHIEVEMENTS,
   DECK_DESCRIPTION_MAX,
   DECK_LISTING_MAX_CARDS,
   DECK_LISTING_MIN_CARDS,
@@ -13,11 +14,14 @@ import { formatNumber } from "@/lib/format";
 import type { NextState } from "@/lib/fsrs";
 import { createClient } from "@/lib/supabase/client";
 import type {
+  Achievement,
   AvatarConfigUpdate,
   Box,
+  BugReport,
   BuyDeckResult,
   CardRow,
   CardStateRow,
+  DailyMission,
   Deck,
   DeckListing,
   DeckPreviewCard,
@@ -28,6 +32,7 @@ import type {
   OpenBoxResult,
   Profile,
   ShopDeck,
+  SubmitBugReportResult,
   SubmitReviewResult,
   TestResult,
   TodayLog,
@@ -548,11 +553,100 @@ export async function buyDeck(listingId: string): Promise<BuyDeckResult> {
   return data as BuyDeckResult;
 }
 
+// ---------- 업적 · 칭호 ----------
+
+/** 내 업적 전체와 진행도 (지난달 월간 순위 정산도 함께) */
+export async function loadAchievements(): Promise<Achievement[]> {
+  const { data, error } = await supabase().rpc("get_achievements");
+  check(error);
+  return (data ?? []) as Achievement[];
+}
+
+/** 업적 보상 받기: 달성 확인 · 코인 · XP 지급을 DB 함수 한 번에 (칭호는 받은 업적에서 생긴다) */
+export async function claimAchievement(key: string): Promise<{ coin: number; xp: number; has_title: boolean }> {
+  const { data, error } = await supabase().rpc("claim_achievement", { p_key: key });
+  check(error);
+  return data as { coin: number; xp: number; has_title: boolean };
+}
+
+/** 달성했지만 안 받은 업적을 모두 받기 (DB 함수 한 번에) */
+export async function claimAllAchievements(): Promise<{ count: number; coin: number; xp: number; titles: string[] }> {
+  const { data, error } = await supabase().rpc("claim_all_achievements");
+  check(error);
+  return data as { count: number; coin: number; xp: number; titles: string[] };
+}
+
+/** 가진 칭호 = 받은 업적 중 칭호가 있는 것 */
+export async function loadOwnedTitles(userId: string): Promise<string[]> {
+  const { data, error } = await supabase().from("achievement_claims").select("achievement_key").eq("user_id", userId);
+  check(error);
+  return (data ?? []).map((row) => row.achievement_key as string).filter((key) => ACHIEVEMENTS[key]?.title);
+}
+
+/** 칭호 달기 · 떼기 (null) */
+export async function setTitle(key: string | null): Promise<void> {
+  const { error } = await supabase().rpc("set_title", { p_key: key });
+  check(error);
+}
+
+// ---------- 일일 미션 ----------
+
+/** 오늘(서울) 내 미션 3개와 진행도. 고르기 · 세기는 DB 함수가 한다 */
+export async function loadDailyMissions(): Promise<DailyMission[]> {
+  const { data, error } = await supabase().rpc("get_daily_missions");
+  check(error);
+  return (data ?? []) as DailyMission[];
+}
+
+/** 미션 보상 받기: 달성 확인 · 코인 · XP 지급을 DB 함수 한 번에 */
+export async function claimMission(key: string): Promise<{ coin: number; xp: number }> {
+  const { data, error } = await supabase().rpc("claim_mission", { p_key: key });
+  check(error);
+  return data as { coin: number; xp: number };
+}
+
+// ---------- 오류 제보 · 관리자 ----------
+
+/** 오류 제보 보내기: 저장 · 코인 지급을 DB 함수 한 번에 */
+export async function submitBugReport(content: string, page: string): Promise<SubmitBugReportResult> {
+  const { data, error } = await supabase().rpc("submit_bug_report", { p_content: content, p_page: page });
+  check(error);
+  return data as SubmitBugReportResult;
+}
+
+/** 관리자인지 (관리자 목록은 DB에만 있다) */
+export async function checkIsAdmin(): Promise<boolean> {
+  const { data, error } = await supabase().rpc("is_admin");
+  check(error);
+  return data === true;
+}
+
+/** 관리자 화면: 오류 제보 최신순 (관리자가 아니면 DB 함수가 거절) */
+export async function loadBugReports(): Promise<BugReport[]> {
+  const { data, error } = await supabase().rpc("list_bug_reports");
+  check(error);
+  return (data ?? []) as BugReport[];
+}
+
 // ---------- XP 랭크 ----------
 
 /** 순위표: 위 50명 + 50위 밖이면 나. 다른 사람 프로필은 RLS로 막혀 있어 DB 함수로 읽는다 */
 export async function loadLeaderboard(): Promise<LeaderboardRow[]> {
   const { data, error } = await supabase().rpc("get_xp_leaderboard");
+  check(error);
+  return (data ?? []) as LeaderboardRow[];
+}
+
+/** 전체 순위 '더보기': offset 다음 순위부터 limit명 */
+export async function loadLeaderboardPage(offset: number, limit: number): Promise<LeaderboardRow[]> {
+  const { data, error } = await supabase().rpc("get_xp_leaderboard_page", { p_offset: offset, p_limit: limit });
+  check(error);
+  return (data ?? []) as LeaderboardRow[];
+}
+
+/** 이번 달(서울) 얻은 XP 순위표: 전체 순위표와 같은 모양 */
+export async function loadMonthlyLeaderboard(): Promise<LeaderboardRow[]> {
+  const { data, error } = await supabase().rpc("get_monthly_leaderboard");
   check(error);
   return (data ?? []) as LeaderboardRow[];
 }

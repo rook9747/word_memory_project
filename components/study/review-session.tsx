@@ -56,7 +56,7 @@ type Loaded = {
 
 /** 간격 반복 복습: 오늘의 큐, 4단계 평가(다음 복습 간격 미리보기), 단축키(스페이스·1~4), 바로 수정 */
 export function ReviewSession({ deckId }: { deckId: string | null }) {
-  const { profile, refreshProfile } = useAuth();
+  const { profile, refreshProfile, checkAchievements } = useAuth();
   const { decks, loading: libraryLoading } = useLibrary();
   const { supported, say, autoplay } = useTts();
 
@@ -219,6 +219,9 @@ export function ReviewSession({ deckId }: { deckId: string | null }) {
       if (goalCoins > 0 || goalXp > 0) {
         toast.success(`일일 목표 달성! 코인 +${formatNumber(goalCoins)} · XP +${formatNumber(goalXp)}`);
         void refreshProfile();
+      } else {
+        // 복습 중에 달성한 업적(누적 복습 · 하루 복습 등)을 바로 알린다
+        checkAchievements();
       }
 
       setStates((prev) => new Map(prev).set(id, nextStateToRow(id, nextState, currentState?.starred ?? false)));
@@ -232,7 +235,7 @@ export function ReviewSession({ deckId }: { deckId: string | null }) {
       setSubmitting(false);
       shownAtRef.current = performance.now();
     },
-    [session, current, currentState, revealed, submitting, scheduler, previews, refreshProfile],
+    [session, current, currentState, revealed, submitting, scheduler, previews, refreshProfile, checkAchievements],
   );
 
   useEffect(() => {

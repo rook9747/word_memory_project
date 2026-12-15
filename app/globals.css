@@ -114,6 +114,21 @@
   }
 }
 
+/* 칭호 캡슐: 빛이 지나가는 효과 (동작 줄이기면 쓰지 않음) */
+@theme {
+  --animate-title-shine: title-shine 3.2s ease-in-out infinite;
+
+  @keyframes title-shine {
+    0%,
+    55% {
+      translate: -120% 0;
+    }
+    100% {
+      translate: 120% 0;
+    }
+  }
+}
+
 /* XP 랭크 시상대: 칸이 올라옴 · 색종이 · 무대 조명 흔들림 (동작 줄이기면 쓰지 않음) */
 @theme {
   --animate-podium-rise: podium-rise 0.5s ease-out both;

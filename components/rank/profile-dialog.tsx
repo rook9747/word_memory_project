@@ -5,6 +5,7 @@ import { Character3D } from "@/components/character3d";
 import { ProfileIcon } from "@/components/profile/profile-icon";
 import { TierBadge } from "@/components/rank/tier-badge";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { TitleBadge } from "@/components/achievements/title-badge";
 import { NICKNAME_FALLBACK } from "@/lib/constants";
 import { formatNumber } from "@/lib/format";
 import type { LeaderboardRow } from "@/lib/types";
@@ -44,6 +45,7 @@ export function RankProfileDialog({
               <ProfileIcon icon={row.icon} className="size-14" />
               <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
                 <DialogTitle className="flex w-full min-w-0 items-center gap-1.5 text-lg font-extrabold text-ink">
+                  <TitleBadge titleKey={row.title_key} />
                   <span className="truncate">{nickname}</span>
                   {row.is_me && (
                     <span className="shrink-0 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold text-on-primary">

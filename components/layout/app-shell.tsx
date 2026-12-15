@@ -1,7 +1,8 @@
 "use client";
 
 import { cn } from "cn";
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { AchievementWatcher } from "@/components/achievements/achievement-watcher";
 import { AppHeader } from "@/components/layout/app-header";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AuthGate } from "@/components/layout/auth-gate";
@@ -51,6 +52,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </SheetContent>
       </Sheet>
       <NicknameDialog />
+      <Suspense fallback={null}>
+        <AchievementWatcher />
+      </Suspense>
     </AuthGate>
   );
 }

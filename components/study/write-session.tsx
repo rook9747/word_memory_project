@@ -456,7 +456,7 @@ function WriteQuiz({
   setStates: React.Dispatch<React.SetStateAction<Map<string, CardStateRow>>>;
 }) {
   const router = useRouter();
-  const { profile } = useAuth();
+  const { profile, checkAchievements } = useAuth();
   const { decks } = useLibrary();
   const settings = useWriteSettings();
   const { supported, voicesReady, voiceFor, say } = useTts();
@@ -666,6 +666,7 @@ function WriteQuiz({
         durationS: Math.min(((done.finishedAt ?? wallMs()) - done.startedAt) / 1000, STUDY_SESSION_MAX_SECONDS),
       });
       setSaveState("saved");
+      checkAchievements();
     } catch (err) {
       setSaveState("failed");
       toast.error(toUserMessage(err, "학습 기록을 저장하지 못했어요."));

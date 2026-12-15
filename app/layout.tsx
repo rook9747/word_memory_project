@@ -3,7 +3,7 @@ import { JetBrains_Mono, Noto_Sans_KR, Plus_Jakarta_Sans } from "next/font/googl
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { LibraryProvider } from "@/contexts/LibraryContext";
-import { APP_NAME } from "@/lib/constants";
+import { ACHIEVEMENT_TOASTER_ID, APP_NAME } from "@/lib/constants";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -40,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <LibraryProvider>{children}</LibraryProvider>
         </AuthProvider>
         <Toaster position="top-center" richColors={false} />
+        <Toaster id={ACHIEVEMENT_TOASTER_ID} position="top-right" offset={{ top: 72, right: 16 }} mobileOffset={{ top: 68, right: 12 }} />
       </body>
     </html>
   );

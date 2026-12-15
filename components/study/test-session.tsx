@@ -182,7 +182,7 @@ function TestExam({
   setStates: React.Dispatch<React.SetStateAction<Map<string, CardStateRow>>>;
 }) {
   const router = useRouter();
-  const { refreshProfile } = useAuth();
+  const { refreshProfile, checkAchievements } = useAuth();
   const [scope, setScope] = useState<WriteScope>("all");
   const [count, setCount] = useState<number | null>(TEST_DEFAULT_COUNT);
   // 핸들러는 ref로 최신 시험을 읽는다 (빠르게 연달아 눌러도 한 번씩 처리)
@@ -363,6 +363,7 @@ function TestExam({
       });
       // 헤더의 코인·XP를 최신으로
       if (result.coins > 0 || result.xp > 0) void refreshProfile();
+      else checkAchievements();
       if (examRef.current === done) setSave({ state: "saved", result });
     } catch (err) {
       if (examRef.current === done) setSave({ state: "failed", result: null });

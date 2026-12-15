@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "cn";
-import { ClipboardPaste, Download, FileSpreadsheet, PenLine, Upload } from "lucide-react";
+import { ClipboardPaste, FileSpreadsheet, PenLine, Upload } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { SimpleSelect } from "@/components/common/simple-select";
@@ -20,7 +20,7 @@ import { formatNumber } from "@/lib/format";
 import { APKG_ERROR_MESSAGES, isApkgFile, parseApkgFile } from "@/lib/import/apkg/client";
 import { APKG_GUIDE, APKG_ROW_MAPPING, apkgNotes, buildApkgRows, defaultSelection } from "@/lib/import/apkg/rows";
 import { ApkgError, type ApkgParsed, type ApkgProgress, type ApkgSelection } from "@/lib/import/apkg/types";
-import { downloadCsvTemplate, downloadXlsxTemplate, readImportFile } from "@/lib/import/files";
+import { readImportFile } from "@/lib/import/files";
 import { takePendingImport } from "@/lib/import/pending";
 import {
   buildPreview,
@@ -256,25 +256,6 @@ export function ImportPanel({
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-ink-muted">열 구성: 단어 | 뜻 | 예문(선택) | 메모(선택)</p>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" onClick={downloadCsvTemplate} data-icon="inline-start">
-            <Download />
-            CSV 템플릿
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void downloadXlsxTemplate().catch(() => toast.error("템플릿을 만들지 못했어요."))}
-            data-icon="inline-start"
-          >
-            <Download />
-            엑셀 템플릿
-          </Button>
-        </div>
-      </div>
-
       <Tabs
         value={tab}
         onValueChange={(value) => {
