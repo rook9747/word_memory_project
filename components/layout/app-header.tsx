@@ -24,6 +24,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/contexts/AuthContext";
+import { HEADER_COMPACT_FROM } from "@/lib/constants";
+import { formatCompact } from "@/lib/format";
 import { tierOf } from "@/lib/rank";
 
 const numberFormat = new Intl.NumberFormat("ko-KR");
@@ -65,9 +67,9 @@ export function AppHeader({ onMenuClick }: { onMenuClick: () => void }) {
   }
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border bg-surface px-3 sm:px-6">
-      <div className="flex min-w-0 items-center gap-2 sm:gap-4">
-        <Button variant="ghost" size="icon" onClick={onMenuClick} aria-label="메뉴" className="rounded-lg text-ink-muted">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-border bg-surface px-3 sm:gap-3 sm:px-6">
+      <div className="flex min-w-0 items-center gap-1 sm:gap-4">
+        <Button variant="ghost" size="icon" onClick={onMenuClick} aria-label="메뉴" className="size-9 rounded-lg text-ink-muted sm:size-10">
           <Menu className="size-6" />
         </Button>
         <Logo />
@@ -75,13 +77,15 @@ export function AppHeader({ onMenuClick }: { onMenuClick: () => void }) {
 
       <HeaderSearch />
 
-      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+      <div className="flex shrink-0 items-center gap-1 sm:gap-3">
         <div
-          className="flex items-center gap-1.5 rounded-full bg-coin-soft px-2.5 py-1.5 text-xs font-bold text-coin-ink tabular-nums sm:px-3"
+          className="flex items-center gap-1.5 rounded-full bg-coin-soft px-2 py-1.5 text-xs font-bold text-coin-ink tabular-nums sm:px-3"
           title="코인"
         >
           <CircleDollarSign className="size-4 text-coin" aria-hidden />
-          <span>{numberFormat.format(profile?.coins ?? 0)}</span>
+          {/* 휴대폰에서는 큰 수를 줄여 상단 바가 겹치지 않게 */}
+          <span className="sm:hidden">{formatCompact(profile?.coins ?? 0, HEADER_COMPACT_FROM)}</span>
+          <span className="hidden sm:inline">{numberFormat.format(profile?.coins ?? 0)}</span>
           <span className="sr-only">코인</span>
         </div>
         {/* 앞의 동그라미가 내 티어. 누르면 XP 랭크 */}
@@ -93,23 +97,16 @@ export function AppHeader({ onMenuClick }: { onMenuClick: () => void }) {
           <span className={cn("flex size-5 items-center justify-center rounded-full", tierTone)}>
             <TierIcon className="size-3" aria-hidden />
           </span>
-          <span>{numberFormat.format(xp)} XP</span>
+          <span className="sm:hidden">{formatCompact(xp, HEADER_COMPACT_FROM)} XP</span>
+          <span className="hidden sm:inline">{numberFormat.format(xp)} XP</span>
           <span className="sr-only">, {tier.label} 티어</span>
         </Link>
         <Button onClick={() => setDeckDialogOpen(true)} className="hidden md:inline-flex" data-icon="inline-start">
           <Plus className="size-[18px]" />
           덱 가져오기
         </Button>
-        <Button
-          onClick={() => setDeckDialogOpen(true)}
-          size="icon"
-          className="md:hidden"
-          aria-label="덱 가져오기"
-        >
-          <Plus className="size-5" />
-        </Button>
         {isGuest && (
-          <Button variant="ghost" onClick={() => setLoginOpen(true)} className="hidden md:inline-flex">
+          <Button variant="ghost" onClick={() => setLoginOpen(true)} className="px-1.5 md:px-3">
             로그인
           </Button>
         )}

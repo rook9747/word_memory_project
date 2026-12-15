@@ -32,7 +32,6 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-/** 구글에서 돌아올 주소. /auth/callback이 세션을 만든 뒤 메인으로 보낸다 */
 /** 구글 로그인 직전의 '받을 수 있던 업적'을 남긴다 (로그인은 페이지를 새로 불러와서 알림 기준이 사라지므로) */
 function saveLoginBaseline(userId: string | null, keys: Set<string> | null) {
   try {
@@ -54,6 +53,7 @@ function takeLoginBaseline(userId: string | null, ready: Achievement[]): Set<str
   return new Set(ready.map((item) => item.key).filter((key) => key !== "first_login"));
 }
 
+/** 구글에서 돌아올 주소. /auth/callback이 세션을 만든 뒤 메인으로 보낸다 */
 function googleOptions() {
   return { redirectTo: `${window.location.origin}/auth/callback` };
 }

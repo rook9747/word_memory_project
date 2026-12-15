@@ -424,6 +424,8 @@ export const XP_TIERS = [
 export type XpTier = (typeof XP_TIERS)[number]["key"];
 /** 순위표에 보여 줄 위쪽 인원 (get_xp_leaderboard와 같은 값) */
 export const LEADERBOARD_SIZE = 50;
+/** 휴대폰 상단 바의 코인 · XP는 이 값부터 '1.2만'처럼 줄여 보여 준다 */
+export const HEADER_COMPACT_FROM = 10000;
 
 /** 업적 달성 알림만 오른쪽 위에 따로 띄우는 Toaster id · 한 번에 하나씩 보여 줄 최대 개수(넘으면 'N개 달성' 하나로) */
 export const ACHIEVEMENT_TOASTER_ID = "achievement";
