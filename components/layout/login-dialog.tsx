@@ -1,6 +1,7 @@
 "use client";
 
 import { isAuthError } from "@supabase/supabase-js";
+import { Copy, ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { useAuth } from "@/contexts/AuthContext";
 import { APP_NAME } from "@/lib/constants";
 import { toUserMessage } from "@/lib/data";
+import { detectInAppBrowser, externalBrowserUrl } from "@/lib/in-app-browser";
 
 /** Supabase 설정이 빠져 실패했으면 무엇을 켜야 하는지 알려 준다 */
 function loginErrorMessage(error: unknown): string {
@@ -48,6 +50,18 @@ function GoogleLogo() {
 export function LoginDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const { signInWithGoogle } = useAuth();
   const [busy, setBusy] = useState(false);
+  // 창은 열린 뒤에만 그려지므로 브라우저에서만 계산된다
+  const inApp = open && typeof navigator !== "undefined" ? detectInAppBrowser(navigator.userAgent) : null;
+  const externalUrl = inApp ? externalBrowserUrl(window.location.href, inApp) : null;
+
+  async function handleCopyLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      toast.success("링크를 복사했어요. Safari에 붙여넣어 열어 주세요.");
+    } catch {
+      toast.error("복사하지 못했어요. 주소창의 주소를 직접 복사해 주세요.");
+    }
+  }
 
   async function handleGoogle() {
     setBusy(true);
@@ -72,17 +86,38 @@ export function LoginDialog({ open, onOpenChange }: { open: boolean; onOpenChang
           </span>
           <DialogTitle className="text-xl font-extrabold tracking-tight text-ink">{APP_NAME} 로그인</DialogTitle>
         </DialogHeader>
-        <Button
-          type="button"
-          variant="outline"
-          size="lg"
-          className="w-full"
-          disabled={busy}
-          onClick={() => void handleGoogle()}
-        >
-          <GoogleLogo />
-          {busy ? "구글로 이동 중…" : "Google로 계속하기"}
-        </Button>
+        {inApp ? (
+          // 구글이 앱 안의 브라우저 로그인을 막아서, 외부 브라우저로 넘긴다
+          <div className="flex flex-col gap-3 text-center">
+            <p className="text-sm text-ink-muted">
+              카카오톡 · 인스타그램 같은 앱 안에서는 구글 로그인이 막혀 있어요.{" "}
+              {externalUrl ? "외부 브라우저에서 로그인해 주세요." : "오른쪽 위 ··· 메뉴에서 '외부 브라우저로 열기'를 눌러 주세요."}
+            </p>
+            {externalUrl ? (
+              <Button type="button" size="lg" className="w-full" onClick={() => window.location.assign(externalUrl)} data-icon="inline-start">
+                <ExternalLink />
+                외부 브라우저로 열기
+              </Button>
+            ) : (
+              <Button type="button" variant="outline" size="lg" className="w-full" onClick={() => void handleCopyLink()} data-icon="inline-start">
+                <Copy />
+                링크 복사
+              </Button>
+            )}
+          </div>
+        ) : (
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            className="w-full"
+            disabled={busy}
+            onClick={() => void handleGoogle()}
+          >
+            <GoogleLogo />
+            {busy ? "구글로 이동 중…" : "Google로 계속하기"}
+          </Button>
+        )}
       </DialogContent>
     </Dialog>
   );
