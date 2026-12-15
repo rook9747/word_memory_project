@@ -1,0 +1,242 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* 다른 프로젝트로 옮길 게임 키트 폴더는 이 앱 CSS에 넣지 않는다 */
+@source not "../game-kit";
+
+@custom-variant dark (&:is(.dark *));
+
+/* 디자인 토큰: Design.MD(시안) tailwind.config 값을 그대로 옮김. 이 밖의 색은 쓰지 않는다. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-jakarta), var(--font-noto-kr), sans-serif;
+  --font-mono: var(--font-jetbrains), monospace;
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-hover: var(--surface-hover);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-on-primary: var(--on-primary);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-coin: var(--coin);
+  --color-coin-soft: var(--coin-soft);
+  --color-coin-ink: var(--coin-ink);
+  --color-xp: var(--xp);
+  --color-xp-soft: var(--xp-soft);
+  --color-xp-ink: var(--xp-ink);
+  --color-epic: var(--epic);
+  --color-epic-soft: var(--epic-soft);
+  --color-epic-ink: var(--epic-ink);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-ink: var(--success-ink);
+  --color-legendary-bg: var(--legendary-bg);
+  --color-legendary-card: var(--legendary-card);
+  --color-streak: var(--streak);
+  --color-streak-soft: var(--streak-soft);
+  --color-error: var(--error);
+  --color-error-soft: var(--error-soft);
+  --color-error-ink: var(--error-ink);
+
+  /* 시안이 쓰는 Tailwind 기본 반경 스케일 (rounded-xl 12px, rounded-2xl 16px) */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+  --radius-4xl: 2rem;
+}
+
+/* 뽑기 연출(에픽 · 전설): 화면 가장자리 번쩍임 · 캐릭터 뒤에서 천천히 도는 빛살 */
+@theme {
+  --animate-edge-flash: edge-flash 1.8s ease-out both;
+  --animate-rays-spin: rays-spin 24s linear infinite;
+
+  @keyframes edge-flash {
+    0% {
+      opacity: 0;
+    }
+    12% {
+      opacity: 1;
+    }
+    35% {
+      opacity: 0.3;
+    }
+    50% {
+      opacity: 0.85;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes rays-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+}
+
+/* XP 랭크 시상대: 칸이 올라옴 · 색종이 · 무대 조명 흔들림 (동작 줄이기면 쓰지 않음) */
+@theme {
+  --animate-podium-rise: podium-rise 0.5s ease-out both;
+  --animate-confetti-fall: confetti-fall 2.6s ease-in both;
+  --animate-spotlight-sway: spotlight-sway 3.6s ease-in-out infinite alternate;
+
+  @keyframes podium-rise {
+    from {
+      opacity: 0;
+      translate: 0 1.5rem;
+      scale: 0.96;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
+    }
+  }
+
+  @keyframes confetti-fall {
+    0% {
+      translate: 0 -2rem;
+      rotate: 0deg;
+      opacity: 1;
+    }
+    75% {
+      opacity: 1;
+    }
+    100% {
+      translate: var(--confetti-drift, 0) 32rem;
+      rotate: 600deg;
+      opacity: 0;
+    }
+  }
+
+  @keyframes spotlight-sway {
+    from {
+      rotate: -16deg;
+    }
+    to {
+      rotate: 16deg;
+    }
+  }
+}
+
+:root {
+  --canvas: #f6f7fb;
+  --surface: #ffffff;
+  --surface-subtle: #edeff7;
+  --surface-hover: #e5e9f5;
+  --primary: #3b4fe4;
+  --primary-hover: #2e3fd1;
+  --primary-soft: #eef0ff;
+  --on-primary: #ffffff;
+  --ink: #1a1d29;
+  --ink-muted: #4a5168;
+  --ink-subtle: #5a6178;
+  --border: #e2e6f0;
+  --coin: #f59e0b;
+  --coin-soft: #fef3c7;
+  --coin-ink: #92400e;
+  --xp: #0ea5e9;
+  --xp-soft: #e0f2fe;
+  --xp-ink: #075985;
+  /* 캐릭터 에픽 등급 (뱃지 · 받침대 빛) */
+  --epic: #8b5cf6;
+  --epic-soft: #ede9fe;
+  --epic-ink: #5b21b6;
+  --success: #10b981;
+  --success-soft: #d1fae5;
+  --success-ink: #065f46;
+  /* 상점 최고급 보물상자 카드 (시안 shopdes) */
+  --legendary-bg: #1e2540;
+  --legendary-card: #283154;
+  --streak: #f97316;
+  --streak-soft: #ffedd5;
+  /* 쓰기·받아쓰기 시안(wiki/stitch_fsrs)의 오답 색 */
+  --error: #dc2626;
+  --error-soft: #fee2e2;
+  --error-ink: #991b1b;
+
+  /* shadcn 의미 토큰 → 시안 토큰 매핑 */
+  --background: var(--canvas);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary-foreground: var(--on-primary);
+  --secondary: var(--surface-subtle);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface-subtle);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--surface-subtle);
+  --accent-foreground: var(--ink);
+  /* 삭제·오류는 streak(주황)으로 표시 (빨강 error는 쓰기·받아쓰기 오답에만 쓴다) */
+  --destructive: var(--streak);
+  --input: var(--border);
+  --ring: var(--primary);
+  --chart-1: var(--primary);
+  --chart-2: var(--xp);
+  --chart-3: var(--coin);
+  --chart-4: var(--success);
+  --chart-5: var(--streak);
+  --radius: 0.75rem;
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--ink-muted);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--on-primary);
+  --sidebar-accent: var(--primary-soft);
+  --sidebar-accent-foreground: var(--primary);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--primary);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}

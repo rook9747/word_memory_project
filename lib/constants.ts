@@ -1,0 +1,355 @@
+// 고정 값 모음. DB check 제약과 같은 값을 쓰는 항목은 마이그레이션 파일에 같은 목록이 있다.
+
+export const APP_NAME = "VocaQuest";
+
+/** 일일 한도·스트릭·일일 상한의 '하루' 기준 */
+export const APP_TIMEZONE = "Asia/Seoul";
+
+// decks.source
+export const DECK_SOURCES = ["paste", "csv", "xlsx", "apkg", "manual", "clone"] as const;
+export type DeckSource = (typeof DECK_SOURCES)[number];
+
+// review_logs.mode · study_sessions.mode
+export const STUDY_MODES = ["flashcards", "review", "write", "spell", "test", "match"] as const;
+export type StudyMode = (typeof STUDY_MODES)[number];
+export const STUDY_MODE_LABELS: Record<StudyMode, string> = {
+  flashcards: "플래시카드",
+  review: "FSRS 간격 반복학습",
+  write: "쓰기 퀴즈",
+  spell: "받아쓰기",
+  test: "Test",
+  match: "Match",
+};
+/** 이번 단계에서 화면이 있는 학습 모드 */
+export const READY_STUDY_MODES: readonly StudyMode[] = ["flashcards", "review", "write", "spell", "test", "match"];
+/** 간격 반복학습을 모든 덱 함께 할 때의 ?deck= 값 (없으면 덱 고르기 화면) */
+export const REVIEW_ALL_DECKS = "all";
+
+// 쓰기(뜻 보고 단어 입력) · 받아쓰기(발음 듣고 철자 입력)
+export const WRITE_MODES = ["write", "spell"] as const;
+export type WriteMode = (typeof WRITE_MODES)[number];
+/** 쓰기·받아쓰기 화면의 유형 탭 이름 */
+export const WRITE_MODE_LABELS: Record<WriteMode, string> = { write: "쓰기", spell: "받아쓰기" };
+export const WRITE_SCOPES = ["all", "starred", "chapter"] as const;
+export type WriteScope = (typeof WRITE_SCOPES)[number];
+export const WRITE_SCOPE_LABELS: Record<WriteScope, string> = { all: "전체", starred: "별표", chapter: "챕터" };
+/** 문제 수 (null = 전체) */
+export const WRITE_QUESTION_COUNTS = [10, 30, 50, null] as const;
+/** 문제 수 직접 입력 범위 */
+export const WRITE_CUSTOM_COUNT_MIN = 1;
+export const WRITE_CUSTOM_COUNT_MAX = 999;
+export const WRITE_ORDERS = ["shuffle", "deck"] as const;
+export type WriteOrder = (typeof WRITE_ORDERS)[number];
+export const WRITE_ORDER_LABELS: Record<WriteOrder, string> = { shuffle: "섞기", deck: "덱 순서" };
+export const WRITE_DEFAULT_SETTINGS = {
+  scope: "all" as WriteScope,
+  count: 30 as number | null,
+  order: "shuffle" as WriteOrder,
+  followTyping: true,
+};
+/** 설정을 기기에 기억하는 localStorage 키 */
+export const WRITE_SETTINGS_STORAGE_KEY = "vocaquest:write-settings";
+/** 덱마다 마지막으로 고른 챕터 (기기에 기억) */
+export const LAST_CHAPTER_STORAGE_KEY = "vocaquest:last-chapters";
+/** 느리게 듣기 속도 */
+export const SPELL_SLOW_RATE = 0.6;
+/** 철자 1글자 차이(almost)로 볼 정답 최소 길이 */
+export const ALMOST_MIN_LENGTH = 4;
+/** 이 시간 안에 발음이 시작되지 않으면 재생 실패로 본다(자동 재생 차단 등) */
+export const TTS_START_TIMEOUT_MS = 1500;
+/** 음성 목록을 기다리는 시간: 지나도 비어 있으면 '음성 없음' */
+export const TTS_VOICES_WAIT_MS = 2000;
+/** 제출·다음 직후 이 시간 안의 Enter·클릭은 무시한다 (두 번 눌러 피드백을 건너뛰지 않게) */
+export const WRITE_ACTION_LOCK_MS = 250;
+/** 결과 화면 '틀린 단어 별표'를 한 번에 보내는 개수 */
+export const STAR_BATCH_SIZE = 10;
+/** study_sessions.duration_s 상한 (save_study_session 함수와 같은 값) */
+export const STUDY_SESSION_MAX_SECONDS = 86_400;
+
+// Match(짝맞추기 타임어택). 쌍 수는 save_match_result 함수와 같은 값
+/** 한 판의 쌍 수. 이 수로 끝낸 판만 덱별 최고 기록과 비교한다 */
+export const MATCH_PAIRS = 6;
+/** 범위에 카드가 이보다 적으면 시작할 수 없다 */
+export const MATCH_MIN_PAIRS = 2;
+/** 틀린 짝을 고르면 더하는 시간 */
+export const MATCH_PENALTY_MS = 1000;
+/** 틀린 짝 표시를 지우는 시간 */
+export const MATCH_WRONG_FLASH_MS = 400;
+
+// Test(객관식 시험)
+/** 보기 수. 덱에 카드가 이보다 적으면 시작할 수 없다 */
+export const TEST_CHOICES = 4;
+/** 문제 방향: 뜻 보고 단어 고르기 · 단어 보고 뜻 고르기 (문제마다 무작위) */
+export const TEST_DIRECTIONS = ["meaning_to_word", "word_to_meaning"] as const;
+export type TestDirection = (typeof TEST_DIRECTIONS)[number];
+/** 보기를 고른 뒤 다음 문제로 넘어가기까지 (고른 표시를 잠깐 보여 준다) */
+export const TEST_ADVANCE_DELAY_MS = 250;
+/** 문제 수 기본값 */
+export const TEST_DEFAULT_COUNT = 10;
+
+// card_states.state (ts-fsrs State)
+export const CARD_STATES = { New: 0, Learning: 1, Review: 2, Relearning: 3 } as const;
+export const CARD_STATE_LABELS: Record<number, string> = {
+  0: "신규",
+  1: "학습 중",
+  2: "복습",
+  3: "재학습",
+};
+
+// review_logs.rating (ts-fsrs Rating)
+export const RATING_LABELS: Record<1 | 2 | 3 | 4, string> = {
+  1: "다시",
+  2: "어려움",
+  3: "알맞음",
+  4: "쉬움",
+};
+
+// wallet_transactions.currency · reason (purchase = 보물상자, deck_buy · deck_sale = 덱 상점 구매 · 판매 수익)
+export const CURRENCIES = ["coin", "xp"] as const;
+export const WALLET_REASONS = ["review", "daily_goal", "streak_7", "test", "match", "purchase", "deck_buy", "deck_sale"] as const;
+
+// 일일 목표: 오늘 FSRS 복습 횟수 (reward_config.daily_goal_cards와 같은 값, 홈 링 표시용)
+export const DAILY_GOAL_REVIEWS = 50;
+// 홈 '내 단어 덱'에 보여 줄 덱 수 (나머지는 내 덱 화면에서)
+export const HOME_DECK_COUNT = 3;
+// 숙련 카드: 복습 상태이면서 다음 복습까지 이 일수 이상 (Anki '익숙한 카드' 기준)
+export const MASTERED_INTERVAL_DAYS = 21;
+// 헤더 검색: 입력을 멈추고 단어(DB)를 찾기까지 기다리는 시간, 묶음마다 보여 줄 개수
+export const SEARCH_DEBOUNCE_MS = 300;
+export const SEARCH_WORD_LIMIT = 20;
+export const SEARCH_LIBRARY_LIMIT = 5;
+
+// 꾸미기 아이템: items.slot · items.rarity (DB 체크 제약과 같은 값)
+export const ITEM_SLOTS = ["character", "background", "dance"] as const;
+export type ItemSlot = (typeof ITEM_SLOTS)[number];
+export const ITEM_SLOT_LABELS: Record<ItemSlot, string> = { character: "캐릭터", background: "배경", dance: "춤" };
+// 옷장 탭 · 상점 분류로 연 칸 (새 종류는 단계마다 따로 연다)
+export const CLOSET_SLOTS = ["character", "background", "dance"] as const satisfies readonly ItemSlot[];
+export type ClosetSlot = (typeof CLOSET_SLOTS)[number];
+export const SHOP_SLOTS = ["character", "background", "dance"] as const satisfies readonly ItemSlot[];
+export type ShopSlot = (typeof SHOP_SLOTS)[number];
+// 대표 캐릭터가 없을 때 춤을 미리 보여 줄 캐릭터
+export const DANCE_PREVIEW_CHARACTER = "character-robot";
+// 배경을 고르지 않았을 때(avatar_config.background 없음)의 무대 배경 이름. 그림은 연보라 바탕색
+export const DEFAULT_BACKGROUND_NAME = "기본 연보라";
+// 춤을 고르지 않았을 때(avatar_config.dance 없음): 무대에서 대기 동작
+export const DEFAULT_DANCE_NAME = "춤 없음";
+// 내 프로필(옷장) 고르기 칸: 한 쪽에 3×3
+export const CLOSET_PAGE_SIZE = 9;
+// 도감 칸: 한 쪽에 12칸 (PC 6×2 · 태블릿 4×3 · 휴대폰 3×4)
+export const COLLECTION_PAGE_SIZE = 12;
+export const ITEM_RARITIES = ["common", "rare", "epic", "legendary"] as const;
+export type ItemRarity = (typeof ITEM_RARITIES)[number];
+export const ITEM_RARITY_LABELS: Record<ItemRarity, string> = {
+  common: "일반",
+  rare: "희귀",
+  epic: "에픽",
+  legendary: "전설",
+};
+// 등급별 등장 연출: 점프 꼭대기 높이(캐릭터 키 1 기준, 0.5가 화면 위 끝) · 공중 회전 바퀴 수
+// · 빛 색(받침대 빛 · 상자 틈 빛 · 반짝이, 등급 뱃지와 같은 색 토큰, 없으면 흰색) · 착지한 뒤 조명 아래 머무는 초
+// · 위에서 쏘는 조명 수(있으면 무대를 어둡게 하고 뒤에 빛살) · 뚜껑이 열릴 때 터지는 반짝이 수 · 화면 가장자리 번쩍임
+// · 튀어나올 때 팡파르(효과음)
+export const REVEAL_BY_RARITY: Record<
+  ItemRarity,
+  {
+    apex: number;
+    spins: number;
+    glow: string | null;
+    hold: number;
+    spotlights: number;
+    sparks: number;
+    edge: boolean;
+    fanfare: boolean;
+  }
+> = {
+  common: { apex: 0.42, spins: 1, glow: null, hold: 0, spotlights: 0, sparks: 24, edge: false, fanfare: false },
+  rare: { apex: 0.46, spins: 1, glow: "--xp", hold: 0, spotlights: 0, sparks: 40, edge: false, fanfare: false },
+  epic: { apex: 0.48, spins: 1, glow: "--epic", hold: 1.2, spotlights: 2, sparks: 70, edge: false, fanfare: false },
+  legendary: { apex: 0.5, spins: 2, glow: "--coin", hold: 1.8, spotlights: 3, sparks: 110, edge: true, fanfare: true },
+};
+/** 효과음 켜기 · 끄기를 기기에 기억하는 localStorage 키 (처음에는 켜짐) */
+export const SOUND_EFFECTS_STORAGE_KEY = "vocaquest:sound-effects";
+/** 효과음 크기(%)를 기기에 기억하는 localStorage 키 */
+export const SOUND_VOLUME_STORAGE_KEY = "vocaquest:sound-volume";
+/** 효과음 크기(%): 100이면 가장 큰 소리가 겨우 깨지지 않는 정도, 처음 값 50 */
+export const SOUND_VOLUME_RANGE = { min: 10, max: 100, step: 10, initial: 50 } as const;
+// 보물상자 단계 (boxes.tier, DB 체크 제약과 같은 값): 같은 캐릭터 묶음에서 등급 배수만 달리해 뽑는다
+export const BOX_TIERS = ["basic", "plus", "premium"] as const;
+export type BoxTier = (typeof BOX_TIERS)[number];
+export const BOX_TIER_LABELS: Record<BoxTier, string> = { basic: "기본", plus: "희귀 확률 UP", premium: "희귀 이상 100% 보장" };
+// 확정 상자: 코인으로 뽑을 때마다 1씩 쌓여 이만큼 모이면 최고급 상자를 한 번 무료로 (open_box와 같은 값)
+export const BOX_MILEAGE_GOAL = 10;
+// 상자 색 (상점 카드 그림 · 뽑기 화면 3D 상자 공통): 몸통 · 뚜껑 · 띠 · 자물쇠 · 보석(없으면 null)
+export const CHEST_COLORS: Record<
+  BoxTier,
+  { body: string; lid: string; band: string; lock: string; gem: string | null }
+> = {
+  basic: { body: "#d97706", lid: "#f59e0b", band: "#92400e", lock: "#fef3c7", gem: null },
+  plus: { body: "#2e3fd1", lid: "#3b4fe4", band: "#1e2540", lock: "#e0f2fe", gem: "#0ea5e9" },
+  premium: { body: "#0ea5e9", lid: "#38bdf8", band: "#fbbf24", lock: "#fef3c7", gem: "#f59e0b" },
+};
+// 3D 모델(asset_key.glb): character-* 사람(Kenney Mini Characters), animal-* 동물(Kenney Cube Pets)
+export const CHARACTER_MODEL_DIRS = { human: "/models/characters", animal: "/models/animals" } as const;
+export const CHARACTER_PREVIEW_DIR = "/avatar/previews";
+// 모델 종류별 클립: 대기 · 공중(없으면 대기 자세) · 착지 후 기쁨(times번 반복)
+export const CHARACTER_CLIPS = {
+  human: { idle: "idle", air: "jump", celebrate: "emote-yes", times: 1 },
+  animal: { idle: "idle", air: null, celebrate: "dance", times: 2 },
+} as const;
+
+// profiles 기본값 (DB default와 같은 값)
+export const DEFAULT_SETTINGS = {
+  desired_retention: 0.9,
+  daily_new_limit: 20,
+  daily_review_limit: 200,
+  learning_steps: ["1m", "10m"],
+} as const;
+export const RETENTION_RANGE = { min: 0.7, max: 0.99, step: 0.01 } as const;
+export const DAILY_LIMIT_MAX = 9999;
+
+/** 학습 중 카드를 기한 전에 미리 보여줄 수 있는 범위(분). 큐가 비었을 때만 쓴다. */
+export const LEARN_AHEAD_MINUTES = 20;
+
+// 덱 언어 (제한은 없고, 목록에 없으면 코드를 직접 입력)
+export const DEFAULT_LANG_FRONT = "en";
+export const DEFAULT_LANG_BACK = "ko";
+export const LANGUAGES: readonly { code: string; label: string; tts: string }[] = [
+  { code: "en", label: "영어", tts: "en-US" },
+  { code: "ko", label: "한국어", tts: "ko-KR" },
+  { code: "ja", label: "일본어", tts: "ja-JP" },
+  { code: "zh", label: "중국어", tts: "zh-CN" },
+  { code: "es", label: "스페인어", tts: "es-ES" },
+  { code: "fr", label: "프랑스어", tts: "fr-FR" },
+  { code: "de", label: "독일어", tts: "de-DE" },
+  { code: "vi", label: "베트남어", tts: "vi-VN" },
+  { code: "ru", label: "러시아어", tts: "ru-RU" },
+];
+
+// 가져오기
+export const IMPORT_MAX_ROWS = 5000;
+/** 가져오기에 쓸 수 있는 파일 (CSV·엑셀·Anki) */
+export const IMPORT_FILE_EXTENSIONS = [".csv", ".tsv", ".txt", ".xlsx", ".xls", ".apkg"] as const;
+export const IMPORT_FILE_ACCEPT = IMPORT_FILE_EXTENSIONS.join(",");
+/** Anki 덱(.apkg)은 노트 수가 많아 따로 둔다 */
+export const IMPORT_MAX_ROWS_APKG = 20000;
+/** .apkg 파일 크기 상한 (바이트) */
+export const APKG_MAX_BYTES = 100 * 1024 * 1024;
+/** .apkg 뜻 필드에서 뜻이 놓인 곳: 자동(덱에서 감지) · 맨 아래 · 맨 위 */
+export const MEANING_POSITIONS = ["auto", "end", "start"] as const;
+export type MeaningPosition = (typeof MEANING_POSITIONS)[number];
+export const MEANING_POSITION_LABELS: Record<MeaningPosition, string> = { auto: "자동", end: "맨 아래", start: "맨 위" };
+/** .apkg 카드당 남길 예문 수 (null = 전체) */
+export const APKG_EXAMPLE_LIMITS = [1, 2, 3, null] as const;
+export const APKG_DEFAULT_EXAMPLE_LIMIT = 2;
+/** 뜻 위치 감지에 쓸 노트 수 (큰 덱에서도 빠르게) */
+export const MEANING_DETECT_SAMPLE = 300;
+/** sql.js wasm 위치 (public/, postinstall이 node_modules에서 복사) */
+export const SQL_WASM_PATH = "/sql-wasm.wasm";
+export const INSERT_BATCH_SIZE = 500;
+export const TEMPLATE_FILE_NAME = "vocaquest-template";
+export const TEMPLATE_HEADER = ["단어", "뜻", "예문", "메모"] as const;
+export const TEMPLATE_ROWS: readonly (readonly string[])[] = [
+  ["apple", "사과", "I eat an apple every morning.", "과일"],
+  ["borrow", "빌리다", "Can I borrow your pen?", ""],
+  ["candid", "솔직한", "She gave a candid answer.", "형용사"],
+];
+
+// 챕터: 덱의 카드를 N개씩 묶어 보기. 범위는 DB(decks.chapter_size check, set_deck_chapters)와 같다
+export const CHAPTER_SIZE_MIN = 5;
+export const CHAPTER_SIZE_MAX = 500;
+export const CHAPTER_SIZE_DEFAULT = 30;
+export const CHAPTER_LABEL = "Chapter";
+
+// 덱 상점 (docs/deck-shop.md). 가격 · 장수 · 설명 길이는 publish_deck 함수 · deck_listings check와 같은 값
+/** 가격 상한(코인). 0이면 무료 */
+export const DECK_PRICE_MAX = 300;
+/** 팔릴 때 판매자가 받는 몫(%, buy_deck과 같은 값). 나머지는 사라진다 */
+export const DECK_SELLER_SHARE_PERCENT = 70;
+/** 상점에 올릴 수 있는 덱의 카드 수 */
+export const DECK_LISTING_MIN_CARDS = 20;
+export const DECK_LISTING_MAX_CARDS = 2000;
+export const DECK_DESCRIPTION_MAX = 200;
+/** 사기 전에 보여 주는 앞쪽 카드 수 (get_deck_preview와 같은 값) */
+export const DECK_PREVIEW_CARDS = 10;
+
+/** 덱 상점 안 탭 */
+export const DECK_SHOP_TABS = [
+  { key: "all", label: "전체" },
+  { key: "mine", label: "내가 올린 덱" },
+] as const;
+export type DeckShopTab = (typeof DECK_SHOP_TABS)[number]["key"];
+
+/** 덱 상점 정렬 (같으면 최신순) */
+export const DECK_SHOP_SORTS = [
+  { key: "latest", label: "최신순" },
+  { key: "popular", label: "인기순" },
+  { key: "price", label: "가격 낮은순" },
+] as const;
+export type DeckShopSort = (typeof DECK_SHOP_SORTS)[number]["key"];
+
+// XP 랭크 (wiki 2-4장). 티어는 쌓인 XP로만 정한다. 하루 목표를 채우면 약 130XP
+export const XP_TIERS = [
+  { key: "bronze", label: "브론즈", minXp: 0 },
+  { key: "silver", label: "실버", minXp: 300 },
+  { key: "gold", label: "골드", minXp: 1500 },
+  { key: "platinum", label: "플래티넘", minXp: 5000 },
+  { key: "diamond", label: "다이아", minXp: 15000 },
+] as const;
+export type XpTier = (typeof XP_TIERS)[number]["key"];
+/** 순위표에 보여 줄 위쪽 인원 (get_xp_leaderboard와 같은 값) */
+export const LEADERBOARD_SIZE = 50;
+/** XP 랭크 맨 위 시상대에 세울 인원 (1 · 2 · 3등) */
+export const PODIUM_SIZE = 3;
+/** 시상대 등장 간격(초): 3등 → 2등 → 1등 순서로 한 칸씩 */
+export const PODIUM_ENTRANCE_GAP = 0.9;
+/** 1등이 착지할 때 떨어지는 색종이 수 */
+export const PODIUM_CONFETTI = 40;
+/** 닉네임 길이 (profiles_nickname_check와 같은 값) */
+export const NICKNAME_MAX = 12;
+/** 닉네임이 없는 사람 표시 (순위표 · 덱 상점 판매자) */
+export const NICKNAME_FALLBACK = "익명 학습자";
+/** 2D 프로필 아이콘 (profiles_icon_check와 같은 키). 그림은 components/profile/profile-icon.tsx */
+export const PROFILE_ICONS = [
+  { key: "robot-blue", label: "파랑 로봇" },
+  { key: "robot-mint", label: "민트 로봇" },
+  { key: "robot-yellow", label: "노랑 로봇" },
+  { key: "robot-purple", label: "보라 로봇" },
+  { key: "cat", label: "고양이" },
+  { key: "penguin", label: "펭귄" },
+  { key: "bear", label: "곰" },
+  { key: "bunny", label: "토끼" },
+  { key: "puppy", label: "강아지" },
+  { key: "fox", label: "여우" },
+  { key: "panda", label: "판다" },
+  { key: "frog", label: "개구리" },
+] as const;
+export type ProfileIconKey = (typeof PROFILE_ICONS)[number]["key"];
+/** 새 계정 아이콘 (profiles.icon 기본값과 같은 값) */
+export const DEFAULT_PROFILE_ICON: ProfileIconKey = "robot-blue";
+
+/** 상점 위쪽 고르기 */
+export const SHOP_TABS = [
+  { href: "/shop", label: "보물상자 상점" },
+  { href: "/shop/decks", label: "덱 상점" },
+] as const;
+
+/** 페이지 맨 위 브레드크럼의 단계 이름 (맨 앞 집 아이콘이 홈) */
+export const BREADCRUMB_LABELS = {
+  decks: "덱",
+  addCards: "단어 추가",
+  shop: "상점",
+  deckShop: "덱 상점",
+  collection: "도감",
+  me: "내 프로필",
+  rank: "XP 랭크",
+  settings: "학습 설정",
+} as const;
+
+// 목록·조회
+export const CARD_PAGE_SIZE = 50;
+/** Supabase(PostgREST) 한 번에 돌려주는 최대 행 수 */
+export const SUPABASE_PAGE_SIZE = 1000;
+
+// 로그인이 필요한 경로 (비로그인 접근 시 메인으로)
+export const PROTECTED_PATHS = ["/decks", "/study", "/settings", "/me", "/shop", "/rank"] as const;

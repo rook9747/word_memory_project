@@ -1,0 +1,184 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study: 받아쓰기 모드 — VocaQuest</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#F6F7FB',
+            surface: '#FFFFFF',
+            'surface-subtle': '#EDEFF7',
+            'surface-hover': '#E5E9F5',
+            primary: '#3B4FE4',
+            'primary-hover': '#2E3FD1',
+            'primary-soft': '#EEF0FF',
+            'on-primary': '#FFFFFF',
+            ink: '#1A1D29',
+            'ink-muted': '#4A5168',
+            'ink-subtle': '#5A6178',
+            border: '#E2E6F0',
+            success: '#10B981',
+            'success-soft': '#D1FAE5',
+            'success-ink': '#065F46',
+            warn: '#D97706',
+            'warn-soft': '#FEF3C7',
+            'warn-ink': '#92400E'
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans KR"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&amp;family=Noto+Sans+KR:wght@400;500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    body { font-family: 'Plus Jakarta Sans', 'Noto Sans KR', sans-serif; }
+  </style>
+</head>
+<body class="bg-canvas text-ink antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Focused Study Header (Shell Parity with StudyWrite) -->
+    <header class="bg-surface border-b border-border sticky top-0 z-30">
+      <div class="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button type="button" class="w-9 h-9 rounded-full hover:bg-surface-subtle flex items-center justify-center text-ink-muted" aria-label="학습 나가기">
+            <span class="material-symbols-outlined text-xl">close</span>
+          </button>
+          <div>
+            <p class="text-xs font-bold text-ink-subtle">토익 900 필수 어휘</p>
+            <div class="flex items-center gap-2 mt-0.5">
+              <span class="text-xs font-mono font-bold text-ink tabular-nums">4 / 10</span>
+              <span class="text-xs font-bold text-success-ink bg-success-soft px-2 py-0.5 rounded-full tabular-nums">맞힘 3</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode Switcher Tabs (쓰기 / 받아쓰기 active) -->
+        <div class="flex items-center bg-surface-subtle p-1 rounded-full border border-border">
+          <button type="button" class="px-4 py-1.5 rounded-full text-ink-muted hover:text-ink text-xs font-bold">
+            쓰기
+          </button>
+          <button type="button" class="px-4 py-1.5 rounded-full bg-surface text-primary text-xs font-extrabold shadow-sm">
+            받아쓰기
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button type="button" class="w-9 h-9 rounded-full hover:bg-surface-subtle flex items-center justify-center text-ink-muted" aria-label="별표">
+            <span class="material-symbols-outlined text-xl">star</span>
+          </button>
+          <button type="button" class="h-9 px-3 rounded-full hover:bg-surface-subtle flex items-center gap-1.5 text-xs font-bold text-ink-muted">
+            <span class="material-symbols-outlined text-lg">tune</span>
+            <span>설정</span>
+          </button>
+        </div>
+      </div>
+      <div class="w-full h-1 bg-surface-subtle">
+        <div class="h-full bg-primary transition-all" style="width: 40%;"></div>
+      </div>
+    </header>
+
+    <!-- Main Spell Study Workspace -->
+    <main class="flex-1 max-w-2xl mx-auto w-full px-6 py-10 flex flex-col justify-between gap-6">
+      <!-- TTS Audio Stage Card -->
+      <section class="bg-surface border border-border rounded-2xl p-8 flex flex-col items-center text-center gap-6">
+        <div class="w-full flex items-center justify-between">
+          <span class="px-3 py-1 rounded-full bg-primary-soft text-primary text-xs font-bold">발음을 듣고 철자 입력</span>
+          <span class="text-xs font-medium text-ink-subtle">EN-US · 기본 음성</span>
+        </div>
+
+        <!-- Big Replay & Slow Speed Controls -->
+        <div class="py-4 flex flex-col items-center gap-4">
+          <button type="button" class="w-24 h-24 rounded-full bg-primary hover:bg-primary-hover text-on-primary flex items-center justify-center shadow-sm transition-colors" aria-label="발음 다시 듣기">
+            <span class="material-symbols-outlined text-4xl" style="font-variation-settings: &#39;FILL&#39; 1;">volume_up</span>
+          </button>
+          <div class="flex items-center gap-2.5">
+            <button type="button" class="h-9 px-4 rounded-full bg-primary-soft text-primary text-xs font-extrabold flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-base">replay</span>
+              <span>다시 듣기 (Alt+R)</span>
+            </button>
+            <button type="button" class="h-9 px-4 rounded-full border border-border bg-canvas hover:bg-surface-subtle text-ink text-xs font-bold flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-base text-ink-muted">slow_motion_video</span>
+              <span>느리게 0.6x</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Optional Meaning Reveal + Letter Hint -->
+        <div class="w-full border-t border-border pt-5 flex flex-col gap-3 text-left">
+          <div class="flex items-center justify-between gap-3">
+            <button type="button" onclick="toggleMeaning()" class="px-3.5 py-1.5 rounded-full border border-border bg-canvas hover:bg-surface-subtle text-xs font-bold text-ink flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-base text-primary">visibility</span>
+              <span id="meaning-btn-label">뜻 보기</span>
+            </button>
+            <button type="button" onclick="toggleSpellHint()" class="px-3.5 py-1.5 rounded-full border border-border bg-canvas hover:bg-surface-subtle text-xs font-bold text-ink flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-base text-primary">lightbulb</span>
+              <span>앞 글자 힌트 (1/7)</span>
+            </button>
+          </div>
+
+          <div id="meaning-box" class="bg-canvas border border-border rounded-xl px-4 py-3 flex items-center justify-between">
+            <span class="text-xs font-bold text-ink-subtle">뜻</span>
+            <span class="text-sm font-extrabold text-ink">비용, 지출, 경비</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Gentle Re-entry Notice (wrong_ime / other_word example) -->
+      <section class="bg-warn-soft border border-warn/30 rounded-2xl px-5 py-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="material-symbols-outlined text-xl text-warn-ink" style="font-variation-settings: &#39;FILL&#39; 1;">keyboard</span>
+          <p class="text-xs font-bold text-warn-ink">
+            한글이 입력되었어요. 한/영 키를 눌러 영문으로 바꾼 뒤 다시 입력해 주세요. (오답 처리 안 됨)
+          </p>
+        </div>
+      </section>
+
+      <!-- Persistent Bottom Input & Actions (Keyboard-safe) -->
+      <section class="bg-surface border border-border rounded-2xl p-5 flex flex-col gap-3">
+        <label for="spell-input" class="sr-only">철자 입력</label>
+        <input id="spell-input" type="text" lang="en" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="들린 단어의 철자를 입력하세요..." class="w-full h-12 px-4 rounded-xl border-border bg-canvas text-base font-semibold text-ink placeholder:text-ink-subtle focus:bg-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
+        <div class="flex items-center justify-between gap-3">
+          <button type="button" class="h-11 px-4 rounded-xl border border-border bg-surface hover:bg-surface-subtle text-xs font-bold text-ink-muted">
+            모르겠어요
+          </button>
+          <button type="button" class="flex-1 h-11 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-sm font-extrabold flex items-center justify-center gap-2 transition-colors">
+            <span>확인</span>
+            <span class="text-xs opacity-85 font-mono">Enter</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script>
+    function toggleMeaning() {
+      const box = document.getElementById('meaning-box');
+      const label = document.getElementById('meaning-btn-label');
+      if (box.classList.contains('hidden')) {
+        box.classList.remove('hidden');
+        label.textContent = '뜻 숨기기';
+      } else {
+        box.classList.add('hidden');
+        label.textContent = '뜻 보기';
+      }
+    }
+    function toggleSpellHint() {
+      const input = document.getElementById('spell-input');
+      input.placeholder = '힌트: e _ _ _ _ _ _';
+    }
+  </script>
+
+
+</body></html>
