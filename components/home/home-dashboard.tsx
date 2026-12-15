@@ -189,9 +189,10 @@ export function HomeDashboard() {
         <GoalRing done={summary.todayReviews} streakText={streakText} />
       </section>
       {/* 본문 간격(gap-8) 안에 선을 넣어 위아래 간격은 예전과 같게 */}
-      <hr className="-my-4 border-border" />
+      {/* 구분선 위아래 간격 32px (이전: -my-4 → 16px) */}
+      <hr className="border-border" />
       <DailyMissions />
-      <hr className="-my-4 border-border" />
+      <hr className="border-border" />
       <HomeRanking />
       <HomeFooter />
       <DeckFormDialog
