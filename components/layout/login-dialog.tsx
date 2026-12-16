@@ -14,9 +14,6 @@ import { detectInAppBrowser, externalBrowserUrl } from "@/lib/in-app-browser";
 /** Supabase 설정이 빠져 실패했으면 무엇을 켜야 하는지 알려 준다 */
 function loginErrorMessage(error: unknown): string {
   if (isAuthError(error)) {
-    if (error.code === "manual_linking_disabled") {
-      return "Supabase에서 'Allow manual linking'을 켜야 지금 계정에 구글을 연결할 수 있어요.";
-    }
     if (/provider is not enabled/i.test(error.message)) return "Supabase에서 Google 로그인을 켜 주세요.";
   }
   return toUserMessage(error, "구글 로그인을 시작하지 못했어요.");

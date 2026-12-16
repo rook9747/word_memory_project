@@ -5,7 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { toast } from "sonner";
 import { notifyAchievements } from "@/components/achievements/achievement-toast";
 import { LOGIN_ACHIEVEMENTS_STORAGE_KEY } from "@/lib/constants";
-import { checkIsAdmin, hasGuestData, loadAchievements, loadProfile } from "@/lib/data";
+import { checkIsAdmin, loadAchievements, loadProfile } from "@/lib/data";
 import { createClient } from "@/lib/supabase/client";
 import type { Achievement, Profile } from "@/lib/types";
 
@@ -150,15 +150,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!reason) return;
     url.searchParams.delete("auth_error");
     window.history.replaceState(null, "", url.pathname + url.search);
-    // 이미 다른 계정에 연결된 구글이면(로그아웃 뒤 다시 로그인 등) 그 계정으로 로그인한다
-    if (reason === "identity_already_exists") {
-      void createClient()
-        .auth.signInWithOAuth({ provider: "google", options: googleOptions() })
-        .then(({ error }) => {
-          if (error) toast.error("구글 로그인을 시작하지 못했어요.");
-        });
-      return;
-    }
     // Toaster가 붙은 뒤에 띄우려고 다음 틱으로 미룬다
     setTimeout(() => toast.error("로그인을 마치지 못했어요. 다시 시도해 주세요."), 0);
   }, []);
@@ -169,15 +160,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signInWithGoogle = useCallback(async () => {
     saveLoginBaseline(userIdRef.current, claimableKeysRef.current);
-    const supabase = createClient();
-    const { data } = await supabase.auth.getSession();
-    const guest = data.session?.user.is_anonymous ? data.session.user : null;
-    // 게스트로 쌓은 것이 있을 때만 지금 계정에 구글을 연결한다. 없으면 바로 로그인해서
-    // 이미 가입한 구글 계정이 '연결 실패 → 다시 로그인'으로 계정 선택을 두 번 하지 않게 한다
-    const link = guest ? await hasGuestData(guest.id).catch(() => true) : false;
-    const { error } = link
-      ? await supabase.auth.linkIdentity({ provider: "google", options: googleOptions() })
-      : await supabase.auth.signInWithOAuth({ provider: "google", options: googleOptions() });
+    // 게스트 계정에 구글을 연결하지 않고 늘 바로 로그인한다(사용자 결정) — 이미 가입한 구글이면
+    // '연결 실패 → 다시 로그인'으로 구글 화면이 두 번 떠서. 게스트로 만든 기록은 이어지지 않는다
+    const { error } = await createClient().auth.signInWithOAuth({ provider: "google", options: googleOptions() });
     if (error) throw error;
   }, []);
 

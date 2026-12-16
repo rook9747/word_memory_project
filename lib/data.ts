@@ -17,6 +17,9 @@ import type {
   Achievement,
   AvatarConfigUpdate,
   Box,
+  AdminGrant,
+  AdminUser,
+  AdminWalletEntry,
   BugReport,
   BuyDeckResult,
   CardRow,
@@ -73,6 +76,14 @@ const DB_ERROR_MESSAGES: Record<string, string> = {
   "deck unavailable": "지금은 받을 수 없는 덱이에요.",
   // updateNickname이 겹침 오류(23505)를 바꿔 던진다
   "nickname taken": "이미 쓰는 닉네임이에요.",
+  // 관리자 지급 (admin_grant)
+  "insufficient balance": "가진 코인 · XP보다 많이 회수할 수 없어요.",
+  "user not found": "사용자를 찾을 수 없어요.",
+  "empty grant": "코인이나 XP를 입력해 주세요.",
+  "grant too large": "한 번에 10만까지 지급할 수 있어요.",
+  "invalid memo": "사유를 입력해 주세요.",
+  "too many users": "한 번에 500명까지 지급할 수 있어요.",
+  "report not found": "제보를 찾을 수 없어요.",
 };
 
 /** 사용자에게 보여줄 오류 문구 */
@@ -99,20 +110,6 @@ async function fetchAll<T>(
 const supabase = () => createClient();
 
 // ---------- 프로필 ----------
-/** 게스트 계정에 남길 것(덱 · 가진 아이템 · 코인 · XP)이 있는지. 없으면 구글 연결 대신 바로 로그인한다 */
-export async function hasGuestData(userId: string): Promise<boolean> {
-  const client = supabase();
-  const [profile, decks, items] = await Promise.all([
-    client.from("profiles").select("xp, coins").eq("id", userId).maybeSingle(),
-    client.from("decks").select("id", { count: "exact", head: true }).eq("owner_id", userId),
-    client.from("user_items").select("item_id", { count: "exact", head: true }).eq("user_id", userId),
-  ]);
-  check(profile.error);
-  check(decks.error);
-  check(items.error);
-  return (profile.data?.xp ?? 0) > 0 || (profile.data?.coins ?? 0) > 0 || (decks.count ?? 0) > 0 || (items.count ?? 0) > 0;
-}
-
 export async function loadProfile(userId: string): Promise<Profile | null> {
   const { data, error } = await supabase().from("profiles").select("*").eq("id", userId).maybeSingle();
   check(error);
@@ -626,6 +623,48 @@ export async function loadBugReports(): Promise<BugReport[]> {
   const { data, error } = await supabase().rpc("list_bug_reports");
   check(error);
   return (data ?? []) as BugReport[];
+}
+
+/** 관리자 화면: 구글 가입자 목록 (관리자가 아니면 DB 함수가 거절) */
+export async function loadAdminUsers(): Promise<AdminUser[]> {
+  const { data, error } = await supabase().rpc("list_admin_users");
+  check(error);
+  return (data ?? []) as AdminUser[];
+}
+
+/** 관리자 화면: 코인 · XP 지급(음수면 회수)과 기록을 DB 함수 한 번에 */
+export async function adminGrant(userId: string, coins: number, xp: number, memo: string): Promise<{ coins: number; xp: number }> {
+  const { data, error } = await supabase().rpc("admin_grant", { p_user: userId, p_coins: coins, p_xp: xp, p_memo: memo });
+  check(error);
+  return data as { coins: number; xp: number };
+}
+
+/** 관리자 화면: 여러 명에게 같은 양을 한 번에 (한 명이라도 실패하면 전체 취소) */
+export async function adminGrantMany(userIds: string[], coins: number, xp: number, memo: string): Promise<number> {
+  const { data, error } = await supabase().rpc("admin_grant_many", { p_users: userIds, p_coins: coins, p_xp: xp, p_memo: memo });
+  check(error);
+  return (data as { count: number }).count;
+}
+
+/** 관리자 화면: 한 사용자의 코인 · XP 내역 최근 100건 */
+export async function loadAdminWallet(userId: string): Promise<AdminWalletEntry[]> {
+  const { data, error } = await supabase().rpc("list_admin_wallet", { p_user: userId });
+  check(error);
+  return (data ?? []) as AdminWalletEntry[];
+}
+
+/** 관리자 화면: 오류 제보 처리 완료 / 되돌리기. 바뀐 resolved_at을 돌려준다 */
+export async function setBugReportResolved(id: string, resolved: boolean): Promise<string | null> {
+  const { data, error } = await supabase().rpc("set_bug_report_resolved", { p_id: id, p_resolved: resolved });
+  check(error);
+  return (data as string | null) ?? null;
+}
+
+/** 관리자 화면: 지급 기록 최신순 */
+export async function loadAdminGrants(): Promise<AdminGrant[]> {
+  const { data, error } = await supabase().rpc("list_admin_grants");
+  check(error);
+  return (data ?? []) as AdminGrant[];
 }
 
 // ---------- XP 랭크 ----------

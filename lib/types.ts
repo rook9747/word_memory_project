@@ -161,6 +161,44 @@ export type LeaderboardRow = {
 };
 
 /** buy_deck 결과 */
+/** 관리자 화면 사용자 한 줄 (list_admin_users, 구글 가입자만) */
+export type AdminUser = {
+  id: string;
+  email: string;
+  /** 구글 이름 */
+  name: string;
+  nickname: string;
+  icon: string | null;
+  title_key: string | null;
+  coins: number;
+  xp: number;
+  streak: number;
+  deck_count: number;
+  created_at: string;
+  last_sign_in_at: string | null;
+};
+
+/** 관리자 사용자 내역 한 줄 (list_admin_wallet) */
+export type AdminWalletEntry = {
+  id: number;
+  amount: number;
+  currency: "coin" | "xp";
+  reason: string;
+  created_at: string;
+};
+
+/** 관리자 지급 기록 한 줄 (list_admin_grants) */
+export type AdminGrant = {
+  id: string;
+  admin_nickname: string;
+  target_nickname: string;
+  target_email: string;
+  coins: number;
+  xp: number;
+  memo: string;
+  created_at: string;
+};
+
 /** 관리자 화면 오류 제보 한 줄 (list_bug_reports) */
 export type BugReport = {
   id: string;
@@ -172,6 +210,8 @@ export type BugReport = {
   nickname: string;
   /** 게스트(구글 로그인 전)가 보냈는지 */
   is_anonymous: boolean;
+  /** 관리자가 처리 완료로 표시한 때 (아직이면 null) */
+  resolved_at: string | null;
 };
 
 /** 업적 한 줄 (get_achievements) */

@@ -116,7 +116,7 @@ export function HomeDashboard() {
       <>
         <h1 className={HERO_TITLE}>첫 단어 덱을 만들어 보세요</h1>
         <p className={HERO_TEXT}>
-          금방 만들어요. 얼른 단어 외우러 가요.
+          처음이라면 덱 생성 후 업적을 하나씩 깨 봐요.
         </p>
         <div className={HERO_ACTIONS}>
           <Button size="lg" onClick={() => setDeckDialogOpen(true)} data-icon="inline-start">

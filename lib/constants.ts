@@ -106,11 +106,47 @@ export const RATING_LABELS: Record<1 | 2 | 3 | 4, string> = {
 
 // wallet_transactions.currency · reason (purchase = 보물상자, deck_buy · deck_sale = 덱 공유 구매 · 판매 수익, bug_report = 오류 제보 보상)
 export const CURRENCIES = ["coin", "xp"] as const;
-export const WALLET_REASONS = ["review", "daily_goal", "streak_7", "test", "match", "purchase", "deck_buy", "deck_sale", "bug_report", "mission", "achievement"] as const;
+export const WALLET_REASONS = ["review", "daily_goal", "streak_7", "test", "match", "purchase", "deck_buy", "deck_sale", "bug_report", "mission", "achievement", "admin_grant"] as const;
 
 // 오류 제보 (submit_bug_report · bug_reports check와 같은 값). 보낼 때마다 코인을 준다(사용자 결정: 중복 제보도 지급)
 export const BUG_REPORT_MAX = 1000;
 export const BUG_REPORT_REWARD = 100;
+// 관리자 코인 · XP 지급 (admin_grant와 같은 값). 음수면 회수
+export const ADMIN_GRANT_MAX = 100000;
+export const ADMIN_GRANT_MEMO_MAX = 100;
+export const ADMIN_TABS = [
+  { value: "users", label: "사용자" },
+  { value: "grants", label: "지급 기록" },
+  { value: "reports", label: "오류 제보" },
+] as const;
+// 관리자 사용자 내역 창: wallet_transactions.reason 한글 이름
+export const WALLET_REASON_LABELS: Record<(typeof WALLET_REASONS)[number], string> = {
+  review: "복습",
+  daily_goal: "일일 목표",
+  streak_7: "7일 연속",
+  test: "Test",
+  match: "Match",
+  purchase: "보물상자",
+  deck_buy: "덱 구매",
+  deck_sale: "덱 판매",
+  bug_report: "오류 제보",
+  mission: "오늘의 미션",
+  achievement: "업적",
+  admin_grant: "관리자 지급",
+};
+// 관리자 여러 명 지급 한도 (admin_grant_many와 같은 값)
+export const ADMIN_GRANT_MANY_MAX = 500;
+// 관리자 오류 제보 거르기 (처음은 미처리)
+export const ADMIN_REPORT_FILTERS = [
+  { value: "open", label: "미처리" },
+  { value: "resolved", label: "처리됨" },
+  { value: "all", label: "전체" },
+] as const;
+export const ADMIN_USER_SORTS = [
+  { value: "created", label: "가입일순" },
+  { value: "xp", label: "XP순" },
+  { value: "coins", label: "코인순" },
+] as const;
 // 일일 미션 (mission_pool() · get_daily_missions와 같은 값). 사용자 · 날짜(서울)로 섞어 매일 3개
 export const DAILY_MISSION_COUNT = 3;
 export const DAILY_MISSIONS = {
