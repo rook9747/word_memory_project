@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DECK_SHOP_SORTS, DECK_SHOP_TABS, type DeckShopSort, type DeckShopTab } from "@/lib/constants";
 import { formatNumber } from "@/lib/format";
+import { t } from "@/lib/i18n";
 
 const SORT_OPTIONS = DECK_SHOP_SORTS.map((sort) => ({ value: sort.key, label: sort.label }));
 
@@ -68,8 +69,8 @@ export function DeckShopToolbar({
               // 한글 조합 중 Esc는 조합을 끝내는 데 쓰인다
               if (event.key === "Escape" && !event.nativeEvent.isComposing) onQuery("");
             }}
-            placeholder="덱 · 판매자 검색"
-            aria-label="덱 공유에서 제목 · 설명 · 판매자 검색"
+            placeholder={t("덱 · 판매자 검색")}
+            aria-label={t("덱 공유에서 제목 · 설명 · 판매자 검색")}
             className="h-9 rounded-full bg-surface pr-9 pl-9"
           />
           {query && (
@@ -77,7 +78,7 @@ export function DeckShopToolbar({
               variant="ghost"
               size="icon-xs"
               onClick={() => onQuery("")}
-              aria-label="검색어 지우기"
+              aria-label={t("검색어 지우기")}
               className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded-full text-ink-muted"
             >
               <X />
@@ -88,7 +89,7 @@ export function DeckShopToolbar({
           value={sort}
           onValueChange={(value) => onSort(value as DeckShopSort)}
           options={SORT_OPTIONS}
-          aria-label="정렬"
+          aria-label={t("정렬")}
           className="h-9 w-32 shrink-0 rounded-full"
         />
       </div>

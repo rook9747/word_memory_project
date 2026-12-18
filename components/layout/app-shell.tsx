@@ -8,6 +8,7 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AuthGate } from "@/components/layout/auth-gate";
 import { NicknameDialog } from "@/components/profile/nickname-dialog";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { t } from "@/lib/i18n";
 
 const DESKTOP_QUERY = "(min-width: 1024px)";
 
@@ -46,7 +47,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
         <SheetContent side="left" className="w-72 overflow-y-auto bg-surface px-3 pt-14 pb-5">
           <SheetHeader className="sr-only">
-            <SheetTitle>메뉴</SheetTitle>
+            <SheetTitle>{t("메뉴")}</SheetTitle>
           </SheetHeader>
           <AppSidebar onNavigate={() => setDrawerOpen(false)} />
         </SheetContent>

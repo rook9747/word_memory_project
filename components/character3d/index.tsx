@@ -2,6 +2,7 @@
 
 import { LoaderCircle } from "lucide-react";
 import dynamic from "next/dynamic";
+import { t } from "@/lib/i18n";
 
 export type { RevealPhase } from "@/lib/reveal-timeline";
 
@@ -11,7 +12,7 @@ export const Character3D = dynamic(() => import("@/components/character3d/charac
   loading: () => (
     <div className="flex size-full items-center justify-center" role="status">
       <LoaderCircle className="size-6 animate-spin text-primary" aria-hidden />
-      <span className="sr-only">캐릭터 불러오는 중</span>
+      <span className="sr-only">{t("캐릭터 불러오는 중")}</span>
     </div>
   ),
 });

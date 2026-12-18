@@ -30,6 +30,7 @@ import {
 import { saveAvatar, toUserMessage, type AvatarCatalog } from "@/lib/data";
 import { formatNumber } from "@/lib/format";
 import type { AvatarConfigUpdate, Item, Profile } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 /** 아직 캐릭터가 없을 때 무대 가운데: 상점의 무료 첫 뽑기로 보낸다 */
 function NoCharacter() {
@@ -40,12 +41,12 @@ function NoCharacter() {
           <UserRound className="size-5" aria-hidden />
         </div>
         <div>
-          <h2 className="text-sm font-extrabold text-ink">아직 캐릭터가 없어요</h2>
-          <p className="mt-1 text-xs text-ink-muted text-pretty">첫 뽑기는 무료예요. 나온 캐릭터가 대표 캐릭터가 돼요.</p>
+          <h2 className="text-sm font-extrabold text-ink">{t("아직 캐릭터가 없어요")}</h2>
+          <p className="mt-1 text-xs text-ink-muted text-pretty">{t("첫 뽑기는 무료예요. 나온 캐릭터가 대표 캐릭터가 돼요.")}</p>
         </div>
         <Link href="/shop" className={buttonVariants()}>
           <Gift data-icon="inline-start" aria-hidden />
-          상점에서 무료로 뽑기
+          {t("상점에서 무료로 뽑기")}
         </Link>
       </div>
     </div>
@@ -100,13 +101,13 @@ function ChoiceCard({ choice }: { choice: Choice }) {
           {name}
         </span>
         {selected ? (
-          <span className="shrink-0 text-[10px] font-bold text-primary">선택됨</span>
+          <span className="shrink-0 text-[10px] font-bold text-primary">{t("선택됨")}</span>
         ) : has ? (
           <span className="shrink-0 rounded bg-success-soft px-1.5 py-0.5 text-[10px] font-bold text-success-ink">
-            {rarity === null ? "무료" : "보유"}
+            {rarity === null ? t("무료") : t("보유")}
           </span>
         ) : (
-          <span className="shrink-0 text-[10px] font-bold text-ink-subtle">미보유</span>
+          <span className="shrink-0 text-[10px] font-bold text-ink-subtle">{t("미보유")}</span>
         )}
       </div>
     </button>
@@ -129,7 +130,7 @@ function BackgroundPreview({ assetKey }: { assetKey: string | null }) {
     <>
       <BackgroundArt assetKey={assetKey} className="absolute inset-0 size-full" />
       {assetKey === null && (
-        <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-primary">기본</span>
+        <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-primary">{t("기본")}</span>
       )}
     </>
   );
@@ -236,9 +237,9 @@ function ProfileEditor({ catalog, profile }: { catalog: AvatarCatalog; profile: 
       await saveAvatar(update);
       await refreshProfile();
       setDraft({});
-      toast.success("프로필을 저장했어요.");
+      toast.success(t("프로필을 저장했어요."));
     } catch (error) {
-      toast.error(toUserMessage(error, "프로필을 저장하지 못했어요."));
+      toast.error(toUserMessage(error, t("프로필을 저장하지 못했어요.")));
     } finally {
       setSaving(false);
     }
@@ -252,7 +253,7 @@ function ProfileEditor({ catalog, profile }: { catalog: AvatarCatalog; profile: 
           {ownedCharacters === 0 ? (
             <NoCharacter />
           ) : (
-            <div role="img" aria-label={character?.name ?? "대표 캐릭터 없음"} className="absolute inset-0">
+            <div role="img" aria-label={character?.name ?? t("대표 캐릭터 없음")} className="absolute inset-0">
               {character ? (
                 <Character3D assetKey={character.asset_key} dance={dance?.asset_key ?? null} />
               ) : (
@@ -263,7 +264,7 @@ function ProfileEditor({ catalog, profile }: { catalog: AvatarCatalog; profile: 
             </div>
           )}
           <span className="absolute top-3.5 left-3.5 z-10 rounded-full border border-border bg-surface px-3 py-1 text-xs font-bold text-ink">
-            배경: {background?.name ?? DEFAULT_BACKGROUND_NAME}
+            {t("배경: {0}", { 0: background?.name ?? DEFAULT_BACKGROUND_NAME })}
           </span>
         </div>
         <div className="grid grid-cols-2 gap-2.5">
@@ -275,17 +276,17 @@ function ProfileEditor({ catalog, profile }: { catalog: AvatarCatalog; profile: 
             disabled={!changed || saving}
           >
             <Undo2 data-icon="inline-start" aria-hidden />
-            되돌리기
+            {t("되돌리기")}
           </Button>
           <Button size="lg" className="font-extrabold" onClick={handleSave} disabled={!changed || saving}>
             <Save data-icon="inline-start" aria-hidden />
-            {saving ? "저장 중…" : "저장"}
+            {saving ? t("저장 중…") : t("저장")}
           </Button>
         </div>
       </section>
       <section className="flex flex-col gap-5 rounded-2xl border border-border bg-surface p-5 sm:p-6 lg:col-span-7">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-          <div role="tablist" aria-label="꾸미기 분류" className="flex items-center gap-2">
+          <div role="tablist" aria-label={t("꾸미기 분류")} className="flex items-center gap-2">
             {CLOSET_SLOTS.map((slot) => (
               <button
                 key={slot}
@@ -309,7 +310,7 @@ function ProfileEditor({ catalog, profile }: { catalog: AvatarCatalog; profile: 
           <Link
             href={tab === "character" ? "/me/collection" : `/me/collection?tab=${tab}`}
             className="flex items-center gap-0.5 text-xs font-bold text-primary hover:underline">
-            전체 도감 보기
+            {t("전체 도감 보기")}
             <ArrowRight className="size-3.5" aria-hidden />
           </Link>
         </div>
@@ -353,7 +354,7 @@ export function MeView() {
   return (
     <>
       <PageBreadcrumb items={[{ label: BREADCRUMB_LABELS.me }]} />
-      <h1 className="text-2xl font-extrabold tracking-tight text-ink">내 프로필 · 옷장</h1>
+      <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t("내 프로필 · 옷장")}</h1>
       <ProfileCard profile={profile} />
       {content}
     </>

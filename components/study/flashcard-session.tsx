@@ -19,6 +19,7 @@ import { formatNumber } from "@/lib/format";
 import { withStarred } from "@/lib/fsrs";
 import type { CardRow } from "@/lib/types";
 import { listChapters } from "@/lib/write-quiz";
+import { t } from "@/lib/i18n";
 
 function shuffled<T>(items: readonly T[]): T[] {
   const copy = [...items];
@@ -99,7 +100,7 @@ export function FlashcardSession({ deckId }: { deckId: string }) {
       const next = await toggleStar(current.id);
       setStates(withStarred(states, current.id, next));
     } catch (err) {
-      toast.error(toUserMessage(err, "별표를 바꾸지 못했어요."));
+      toast.error(toUserMessage(err, t("별표를 바꾸지 못했어요.")));
     } finally {
       setStarBusy(false);
     }
@@ -130,10 +131,10 @@ export function FlashcardSession({ deckId }: { deckId: string }) {
   if (notFound || !deck || !cards) {
     return (
       <StudyMessage
-        title="덱을 찾을 수 없어요"
+        title={t("덱을 찾을 수 없어요")}
         actions={
           <Link href="/decks" className={buttonVariants()}>
-            내 덱으로
+            {t("내 덱으로")}
           </Link>
         }
       />
@@ -148,7 +149,7 @@ export function FlashcardSession({ deckId }: { deckId: string }) {
   return (
     <div className="flex min-h-dvh flex-col bg-canvas">
       <StudyTopBar
-        title={`플래시카드 · ${deck.title}`}
+        title={t("플래시카드 · {0}", { 0: deck.title })}
         closeHref={closeHref}
         right={
           ids.length > 0 && (
@@ -161,18 +162,18 @@ export function FlashcardSession({ deckId }: { deckId: string }) {
 
       {cards.length === 0 ? (
         <StudyMessage
-          title="카드가 없어요"
-          description="단어를 먼저 넣어 주세요."
+          title={t("카드가 없어요")}
+          description={t("단어를 먼저 넣어 주세요.")}
           actions={
             <Link href={`/decks/${deckId}/edit`} className={buttonVariants()}>
-              단어 넣기
+              {t("단어 넣기")}
             </Link>
           }
         />
       ) : finished ? (
         <StudyMessage
-          title={chapter === null ? "덱을 한 바퀴 다 봤어요" : "챕터를 한 바퀴 다 봤어요"}
-          description={`${chapter === null ? "" : `${CHAPTER_LABEL} ${chapter} · `}${formatNumber(ids.length)}장을 넘겨 봤어요.`}
+          title={chapter === null ? t("덱을 한 바퀴 다 봤어요") : t("챕터를 한 바퀴 다 봤어요")}
+          description={t("{0}{1}장을 넘겨 봤어요.", { 0: chapter === null ? "" : `${CHAPTER_LABEL} ${chapter} · `, 1: formatNumber(ids.length) })}
           actions={
             <>
               <Button
@@ -184,16 +185,16 @@ export function FlashcardSession({ deckId }: { deckId: string }) {
                 data-icon="inline-start"
               >
                 <RotateCcw />
-                처음부터
+                {t("처음부터")}
               </Button>
               {nextChapter !== null && (
                 <Button onClick={() => changeChapter(String(nextChapter))} data-icon="inline-end">
-                  다음 챕터 ({CHAPTER_LABEL} {nextChapter})
+                  {t("다음 챕터 ({0} {1})", { 0: CHAPTER_LABEL, 1: nextChapter })}
                   <ChevronRight />
                 </Button>
               )}
               <Link href={`/study/review?deck=${deckId}`} className={buttonVariants()}>
-                FSRS 간격 반복학습 시작
+                {t("FSRS 간격 반복학습 시작")}
               </Link>
             </>
           }
@@ -205,14 +206,14 @@ export function FlashcardSession({ deckId }: { deckId: string }) {
               {chapters.length > 0 && (
                 <SimpleSelect
                   id="flashcard-chapter"
-                  aria-label="챕터 고르기"
+                  aria-label={t("챕터 고르기")}
                   value={chapter === null ? ALL_CHAPTERS : String(chapter)}
                   onValueChange={changeChapter}
                   options={[
-                    { value: ALL_CHAPTERS, label: `전체 · ${formatNumber(cards.length)}장` },
+                    { value: ALL_CHAPTERS, label: t("전체 · {0}장", { 0: formatNumber(cards.length) }) },
                     ...chapters.map((item) => ({
                       value: String(item.chapter),
-                      label: `${CHAPTER_LABEL} ${item.chapter} · ${formatNumber(item.count)}장`,
+                      label: t("{0} {1} · {2}장", { 0: CHAPTER_LABEL, 1: item.chapter, 2: formatNumber(item.count) }),
                     })),
                   ]}
                   className="h-8 w-auto min-w-40 rounded-full text-xs font-bold"
@@ -226,7 +227,7 @@ export function FlashcardSession({ deckId }: { deckId: string }) {
                 data-icon="inline-start"
               >
                 <Shuffle />
-                셔플
+                {t("셔플")}
               </Button>
               <Button
                 variant={swapped ? "default" : "outline"}
@@ -239,7 +240,7 @@ export function FlashcardSession({ deckId }: { deckId: string }) {
                 data-icon="inline-start"
               >
                 <ArrowLeftRight />
-                앞/뒤 바꾸기
+                {t("앞/뒤 바꾸기")}
               </Button>
             </div>
 
@@ -247,7 +248,7 @@ export function FlashcardSession({ deckId }: { deckId: string }) {
               <div
                 role="button"
                 tabIndex={0}
-                aria-label={flipped ? "앞면 보기" : "뒷면 보기"}
+                aria-label={flipped ? t("앞면 보기") : t("뒷면 보기")}
                 onClick={() => setFlipped((value) => !value)}
                 onKeyDown={(event) => {
                   if (event.key === "Enter") setFlipped((value) => !value);
@@ -267,7 +268,7 @@ export function FlashcardSession({ deckId }: { deckId: string }) {
                       void handleStar();
                     }}
                     disabled={starBusy}
-                    aria-label={starred ? "별표 해제" : "별표"}
+                    aria-label={starred ? t("별표 해제") : t("별표")}
                     aria-pressed={starred}
                     className={cn(starred ? "text-coin" : "text-ink-subtle")}
                   >
@@ -276,27 +277,27 @@ export function FlashcardSession({ deckId }: { deckId: string }) {
                 </div>
                 {/* 단어와 뜻이 앞·뒷면에서 같은 높이에 오도록: 위 절반의 바닥에 맞추고 예문은 아래 절반에 둔다 */}
                 <div className="flex flex-1 basis-0 flex-col items-center justify-end gap-4">
-                  <p className="text-xs font-bold text-ink-subtle">{flipped ? "뒷면" : "앞면"}</p>
+                  <p className="text-xs font-bold text-ink-subtle">{flipped ? t("뒷면") : t("앞면")}</p>
                   <p className="text-3xl font-extrabold break-words whitespace-pre-line text-ink sm:text-4xl">
                     {flipped ? hiddenText : shownText}
                   </p>
                 </div>
                 <div className="flex flex-1 basis-0 flex-col items-center gap-4 pt-4">
                   {flipped && <ExampleBlock example={current.example} headword={current.front} />}
-                  {flipped && current.note && <p className="text-xs break-words text-ink-subtle">메모: {current.note}</p>}
+                  {flipped && current.note && <p className="text-xs break-words text-ink-subtle">{t("메모: {0}", { 0: current.note })}</p>}
                 </div>
               </div>
             </div>
 
             <div className="sticky bottom-0 border-t border-border bg-surface px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
               <div className="mx-auto grid w-full max-w-2xl grid-cols-[auto_1fr_auto] gap-2">
-                <Button variant="outline" size="icon-lg" onClick={() => go(-1)} disabled={index === 0} aria-label="이전 카드">
+                <Button variant="outline" size="icon-lg" onClick={() => go(-1)} disabled={index === 0} aria-label={t("이전 카드")}>
                   <ChevronLeft className="size-5" />
                 </Button>
                 <Button variant="secondary" size="lg" onClick={() => setFlipped((value) => !value)}>
-                  뒤집기 <span className="hidden text-xs font-medium text-ink-muted sm:inline">(스페이스)</span>
+                  {t("뒤집기")}{" "}<span className="hidden text-xs font-medium text-ink-muted sm:inline">{t("(스페이스)")}</span>
                 </Button>
-                <Button size="icon-lg" onClick={() => go(1)} aria-label="다음 카드">
+                <Button size="icon-lg" onClick={() => go(1)} aria-label={t("다음 카드")}>
                   <ChevronRight className="size-5" />
                 </Button>
               </div>

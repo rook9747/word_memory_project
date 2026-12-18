@@ -25,6 +25,7 @@ import {
 import { buyDeck, isStaleShopError, loadDeckPreview, toUserMessage } from "@/lib/data";
 import { deckLanguages, formatNumber } from "@/lib/format";
 import type { BuyDeckResult, DeckPreviewCard, ShopDeck } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 /** 앞쪽 카드 미리 보기: 다이얼로그를 열 때마다 새로 불러온다 */
 function Preview({ listingId }: { listingId: string }) {
@@ -45,10 +46,10 @@ function Preview({ listingId }: { listingId: string }) {
 
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="text-xs font-bold text-ink-muted">앞 {DECK_PREVIEW_CARDS}장 미리 보기</h3>
+      <h3 className="text-xs font-bold text-ink-muted">{t("앞 {0}장 미리 보기", { 0: DECK_PREVIEW_CARDS })}</h3>
       {failed ? (
         <p className="flex items-center gap-2 text-xs text-destructive">
-          미리 보기를 불러오지 못했어요.
+          {t("미리 보기를 불러오지 못했어요.")}
           <button
             type="button"
             className="font-bold text-primary hover:underline"
@@ -57,13 +58,13 @@ function Preview({ listingId }: { listingId: string }) {
               setAttempt((value) => value + 1);
             }}
           >
-            다시 시도
+            {t("다시 시도")}
           </button>
         </p>
       ) : cards === null ? (
         <p className="flex items-center gap-2 py-6 text-xs text-ink-muted" role="status">
           <LoaderCircle className="size-4 animate-spin text-primary" aria-hidden />
-          불러오는 중…
+          {t("불러오는 중…")}
         </p>
       ) : (
         <ul className="max-h-64 divide-y divide-border overflow-y-auto rounded-xl border border-border">
@@ -95,35 +96,35 @@ function BuyAction({
     return (
       <div className="flex w-full flex-col-reverse items-center gap-2 sm:flex-row sm:justify-end">
         <span className="text-xs font-semibold text-ink-muted">
-          {deck.mine ? "내가 올린 덱이에요." : "이미 내 덱에 있어요."}
+          {deck.mine ? t("내가 올린 덱이에요.") : t("이미 내 덱에 있어요.")}
         </span>
         <Link href={`/decks/${deck.mine ? deck.deck_id : deck.owned_deck_id}`} className={buttonVariants()}>
-          내 덱에서 열기
+          {t("내 덱에서 열기")}
         </Link>
       </div>
     );
   }
   if (deck.card_count < DECK_LISTING_MIN_CARDS || deck.card_count > DECK_LISTING_MAX_CARDS) {
-    return <Button disabled>지금은 받을 수 없는 덱이에요</Button>;
+    return <Button disabled>{t("지금은 받을 수 없는 덱이에요")}</Button>;
   }
 
   const price = deck.purchased ? 0 : deck.price;
   const shortage = price - coins;
   const label = busy
     ? price > 0
-      ? "사는 중…"
-      : "받는 중…"
+      ? t("사는 중…")
+      : t("받는 중…")
     : deck.purchased
-      ? "다시 받기 (무료)"
+      ? t("다시 받기 (무료)")
       : price === 0
-        ? "무료로 받기"
-        : `${formatNumber(price)}코인으로 사기`;
+        ? t("무료로 받기")
+        : t("{0}코인으로 사기", { 0: formatNumber(price) });
   const Icon = busy ? LoaderCircle : price > 0 ? CircleDollarSign : Download;
 
   return (
     <div className="flex w-full flex-col-reverse items-center gap-2 sm:flex-row sm:justify-end">
       {shortage > 0 && (
-        <span className="text-xs font-semibold text-ink-muted tabular-nums">{formatNumber(shortage)}코인 더 필요해요</span>
+        <span className="text-xs font-semibold text-ink-muted tabular-nums">{t("{0}코인 더 필요해요", { 0: formatNumber(shortage) })}</span>
       )}
       <Button className="w-full sm:w-auto" disabled={busy || shortage > 0} onClick={onBuy}>
         <Icon data-icon="inline-start" className={busy ? "animate-spin" : price > 0 ? "text-coin" : undefined} aria-hidden />
@@ -159,11 +160,11 @@ export function DeckDetailDialog({
     try {
       const result = await buyDeck(deck.id);
       onBought(deck.id, result);
-      toast.success(result.price > 0 ? "덱을 샀어요. 내 덱에서 볼 수 있어요." : "덱을 받았어요. 내 덱에서 볼 수 있어요.");
+      toast.success(result.price > 0 ? t("덱을 샀어요. 내 덱에서 볼 수 있어요.") : t("덱을 받았어요. 내 덱에서 볼 수 있어요."));
       void refreshProfile();
       void reloadLibrary();
     } catch (error) {
-      toast.error(toUserMessage(error, "덱을 받지 못했어요."));
+      toast.error(toUserMessage(error, t("덱을 받지 못했어요.")));
       if (isStaleShopError(error)) onStale();
     } finally {
       setBusy(false);
@@ -178,9 +179,9 @@ export function DeckDetailDialog({
             <DialogHeader>
               <DialogTitle className="pr-6 break-words">{deck.title}</DialogTitle>
               <DialogDescription>
-                {deckLanguages(deck.lang_front, deck.lang_back)} · 카드 {formatNumber(deck.card_count)}장 ·{" "}
+                {t("{0} · 카드 {1}장 ·", { 0: deckLanguages(deck.lang_front, deck.lang_back), 1: formatNumber(deck.card_count) })}
                 <TitleBadge titleKey={deck.seller_title} className="mr-1 align-middle" />
-                {deck.seller_name || NICKNAME_FALLBACK} · {formatNumber(deck.sales_count)}명이 받았어요
+                {t("{0} · {1}명이 받았어요", { 0: deck.seller_name || NICKNAME_FALLBACK, 1: formatNumber(deck.sales_count) })}
               </DialogDescription>
             </DialogHeader>
             {deck.description && (
@@ -188,7 +189,7 @@ export function DeckDetailDialog({
             )}
             <Preview key={deck.id} listingId={deck.id} />
             {!deck.mine && !deck.owned_deck_id && (
-              <p className="text-xs text-ink-muted">받으면 내 덱에 복사본이 생겨요.</p>
+              <p className="text-xs text-ink-muted">{t("받으면 내 덱에 복사본이 생겨요.")}</p>
             )}
             <DialogFooter>
               <BuyAction deck={deck} coins={profile?.coins ?? 0} busy={busy} onBuy={() => void handleBuy()} />

@@ -13,25 +13,26 @@ import { parseAvatarConfig } from "@/lib/avatar";
 import { DANCE_PREVIEW_CHARACTER, ITEM_SLOT_LABELS, type ItemSlot } from "@/lib/constants";
 import { saveAvatar, toUserMessage } from "@/lib/data";
 import type { Item } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 const TEXTS: Record<ItemSlot, { use: string; current: string; done: string; failed: string }> = {
   character: {
-    use: "대표로 쓰기",
-    current: "대표 캐릭터",
-    done: "대표 캐릭터로 정했어요.",
-    failed: "대표 캐릭터를 바꾸지 못했어요.",
+    use: t("대표로 쓰기"),
+    current: t("대표 캐릭터"),
+    done: t("대표 캐릭터로 정했어요."),
+    failed: t("대표 캐릭터를 바꾸지 못했어요."),
   },
   background: {
-    use: "배경으로 쓰기",
-    current: "지금 쓰는 배경",
-    done: "배경을 바꿨어요.",
-    failed: "배경을 바꾸지 못했어요.",
+    use: t("배경으로 쓰기"),
+    current: t("지금 쓰는 배경"),
+    done: t("배경을 바꿨어요."),
+    failed: t("배경을 바꾸지 못했어요."),
   },
   dance: {
-    use: "춤으로 쓰기",
-    current: "지금 추는 춤",
-    done: "춤을 바꿨어요.",
-    failed: "춤을 바꾸지 못했어요.",
+    use: t("춤으로 쓰기"),
+    current: t("지금 추는 춤"),
+    done: t("춤을 바꿨어요."),
+    failed: t("춤을 바꾸지 못했어요."),
   },
 };
 
@@ -122,7 +123,7 @@ export function CollectionDialog({
                 size="icon-sm"
                 disabled={!prev || saving}
                 onClick={() => prev && onNavigate(prev)}
-                aria-label={`이전 ${label}`}
+                aria-label={t("이전 {0}", { 0: label })}
               >
                 <ChevronLeft />
               </Button>
@@ -134,7 +135,7 @@ export function CollectionDialog({
                 size="icon-sm"
                 disabled={!next || saving}
                 onClick={() => next && onNavigate(next)}
-                aria-label={`다음 ${label}`}
+                aria-label={t("다음 {0}", { 0: label })}
               >
                 <ChevronRight />
               </Button>
@@ -143,12 +144,12 @@ export function CollectionDialog({
           {owned ? (
             <Button className="ml-auto" disabled={isCurrent || saving} onClick={handleUse}>
               {isCurrent && <CircleCheck data-icon="inline-start" aria-hidden />}
-              {isCurrent ? text.current : saving ? "바꾸는 중…" : text.use}
+              {isCurrent ? text.current : saving ? t("바꾸는 중…") : text.use}
             </Button>
           ) : (
             <Button className="ml-auto" disabled>
               <Lock data-icon="inline-start" aria-hidden />
-              아직 없어요
+              {t("아직 없어요")}
             </Button>
           )}
         </DialogFooter>

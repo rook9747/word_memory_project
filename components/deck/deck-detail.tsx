@@ -9,12 +9,12 @@ import {
   Brain,
   FilePlus2,
   FileQuestion,
-  GraduationCap,
   Layers,
   Pencil,
   PenLine,
   Puzzle,
   Repeat2,
+  Sparkles,
   Trash2,
   type LucideIcon,
 } from "lucide-react";
@@ -35,6 +35,7 @@ import { deckLanguages, formatNumber } from "@/lib/format";
 import { isImportableFile, setPendingImport } from "@/lib/import/pending";
 import type { CardRow, CardStateRow } from "@/lib/types";
 import { listChapters } from "@/lib/write-quiz";
+import { t } from "@/lib/i18n";
 
 type ModeTile = {
   key: string;
@@ -49,32 +50,32 @@ function ModePicker({ deckId, disabled }: { deckId: string; disabled: boolean })
   const tiles: ModeTile[] = [
     {
       key: "review",
-      label: "FSRS 간격 반복학습",
-      description: "기억 곡선 맞춤 학습",
+      label: t("FSRS 간격 반복학습"),
+      description: t("기억 곡선 맞춤 학습"),
       icon: Brain,
       tone: "bg-primary-soft text-primary",
       href: `/study/review?deck=${deckId}`,
     },
     {
       key: "flashcards",
-      label: "플래시카드",
-      description: "카드 뒤집기 · 발음",
+      label: t("플래시카드"),
+      description: t("카드 뒤집기 · 발음"),
       icon: Repeat2,
       tone: "bg-success-soft text-success-ink",
       href: `/study/flashcards?deck=${deckId}`,
     },
     {
       key: "write",
-      label: "쓰기 퀴즈",
-      description: "뜻 보고 단어 입력",
+      label: t("쓰기 퀴즈"),
+      description: t("뜻 보고 단어 입력"),
       icon: PenLine,
       tone: "bg-coin-soft text-coin-ink",
       href: `/study/write?deck=${deckId}`,
     },
     {
       key: "spell",
-      label: "받아쓰기",
-      description: "발음 듣고 철자 입력",
+      label: t("받아쓰기"),
+      description: t("발음 듣고 철자 입력"),
       icon: AudioLines,
       tone: "bg-xp-soft text-xp-ink",
       href: `/study/spell?deck=${deckId}`,
@@ -82,7 +83,7 @@ function ModePicker({ deckId, disabled }: { deckId: string; disabled: boolean })
     {
       key: "match",
       label: "Match",
-      description: "단어·뜻 짝맞추기",
+      description: t("단어·뜻 짝맞추기"),
       icon: Puzzle,
       tone: "bg-streak-soft text-streak",
       href: `/study/match?deck=${deckId}`,
@@ -90,18 +91,17 @@ function ModePicker({ deckId, disabled }: { deckId: string; disabled: boolean })
     {
       key: "test",
       label: "Test",
-      description: "객관식 4지선다",
+      description: t("객관식 4지선다"),
       icon: FileQuestion,
       tone: "bg-error-soft text-error",
       href: `/study/test?deck=${deckId}`,
     },
-    { key: "learn", label: "Learn", description: "준비 중", icon: GraduationCap, tone: "bg-surface-subtle text-ink-muted" },
   ];
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-lg font-extrabold text-ink">학습 모드</h2>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-7">
+      <h2 className="text-lg font-extrabold text-ink">{t("학습 모드")}</h2>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
         {tiles.map((tile) => {
           const content = (
             <>
@@ -145,7 +145,7 @@ function MasteryBar({ cards, states }: { cards: CardRow[]; states: Map<string, C
 
   return (
     <section className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5">
-      <h2 className="text-sm font-extrabold text-ink">숙련도 분포</h2>
+      <h2 className="text-sm font-extrabold text-ink">{t("숙련도 분포")}</h2>
       <div className="flex h-3 w-full overflow-hidden rounded-full bg-surface-subtle" aria-hidden>
         {counts.map((count, state) =>
           count > 0 ? (
@@ -176,11 +176,11 @@ function FileDropEmptyState({ deckId }: { deckId: string }) {
     const file = event.dataTransfer.files[0];
     if (!file) return;
     if (!isImportableFile(file)) {
-      toast.error("CSV·엑셀·apkg 파일만 올릴 수 있어요.");
+      toast.error(t("CSV·엑셀·apkg 파일만 올릴 수 있어요."));
       return;
     }
     setPendingImport(deckId, file);
-    router.push(`/decks/${deckId}/edit`);
+    router.push(`/decks/${deckId}/edit?tab=file`);
   }
 
   return (
@@ -200,12 +200,18 @@ function FileDropEmptyState({ deckId }: { deckId: string }) {
     >
       <EmptyState
         icon={FilePlus2}
-        title="아직 카드가 없어요"
-        description="엑셀·구글 시트에서 복사해 붙여넣거나 CSV·엑셀·apkg 파일을 올려 단어를 넣어 보세요. 파일을 여기에 끌어 놓아도 돼요."
+        title={t("아직 카드가 없어요")}
+        description={t("AI에게 단어 목록을 부탁해 붙여넣는 게 제일 쉬워요. 엑셀·Anki 파일을 올리거나 한 장씩 적어도 돼요.")}
         action={
-          <Link href={`/decks/${deckId}/edit`} className={buttonVariants()}>
-            단어 넣기
-          </Link>
+          <div className="flex flex-wrap justify-center gap-2">
+            <Link href={`/decks/${deckId}/edit?tab=ai`} className={buttonVariants()} data-icon="inline-start">
+              <Sparkles />
+              {t("AI로 단어 만들기")}
+            </Link>
+            <Link href={`/decks/${deckId}/edit?tab=file`} className={buttonVariants({ variant: "outline" })}>
+              {t("다른 방법으로 넣기")}
+            </Link>
+          </div>
         }
       />
     </div>
@@ -230,11 +236,11 @@ export function DeckDetail() {
     return (
       <EmptyState
         icon={Layers}
-        title="덱을 찾을 수 없어요"
-        description="삭제됐거나 내 덱이 아니에요."
+        title={t("덱을 찾을 수 없어요")}
+        description={t("삭제됐거나 내 덱이 아니에요.")}
         action={
           <Link href="/decks" className={buttonVariants({ variant: "secondary" })}>
-            내 덱으로
+            {t("내 덱으로")}
           </Link>
         }
       />
@@ -257,8 +263,8 @@ export function DeckDetail() {
           <div className="min-w-0">
             <h1 className="text-2xl font-extrabold tracking-tight break-words text-ink">{deck.title}</h1>
             <p className="mt-1 text-sm text-ink-muted">
-              {deckLanguages(deck.lang_front, deck.lang_back)} · 총 {formatNumber(cards.length)}단어
-              {chapterCount > 0 && ` · 챕터 ${formatNumber(chapterCount)}개`}
+              {t("{0} · 총 {1}단어", { 0: deckLanguages(deck.lang_front, deck.lang_back), 1: formatNumber(cards.length) })}
+              {chapterCount > 0 && t(" · 챕터 {0}개", { 0: formatNumber(chapterCount) })}
             </p>
             {bookmarkCard && (
               <button
@@ -268,11 +274,10 @@ export function DeckDetail() {
               >
                 <Bookmark className="mt-0.5 size-4 shrink-0 fill-primary" aria-hidden />
                 <span className="min-w-0 break-words">
-                  <span className="sr-only">책갈피로 이동: </span>
-                  {bookmarkCard.chapter !== null
+                  <span className="sr-only">{t("책갈피로 이동:")}{" "}</span>
+                  {t("{0} · {1}까지 봤어요", { 0: bookmarkCard.chapter !== null
                     ? `${CHAPTER_LABEL} ${bookmarkCard.chapter}`
-                    : `${formatNumber(bookmarkIndex + 1)}번째 카드`}{" "}
-                  · {bookmarkCard.front}까지 봤어요
+                    : t("{0}번째 카드", { 0: formatNumber(bookmarkIndex + 1) }), 1: bookmarkCard.front })}
                 </span>
               </button>
             )}
@@ -280,12 +285,12 @@ export function DeckDetail() {
           <div className="flex flex-wrap items-center gap-2">
             <Link href={`/decks/${deck.id}/edit`} className={buttonVariants()} data-icon="inline-start">
               <FilePlus2 />
-              단어 추가·가져오기
+              {t("단어 추가·가져오기")}
             </Link>
             <Button variant="outline" onClick={() => setEditOpen(true)} data-icon="inline-start">
-              <Pencil />덱 정보 수정
+              <Pencil />{t("덱 정보 수정")}
             </Button>
-            <Button variant="ghost" size="icon" onClick={() => setDeleteOpen(true)} aria-label="덱 삭제" className="text-ink-muted">
+            <Button variant="ghost" size="icon" onClick={() => setDeleteOpen(true)} aria-label={t("덱 삭제")} className="text-ink-muted">
               <Trash2 />
             </Button>
           </div>
@@ -321,16 +326,16 @@ export function DeckDetail() {
       <ConfirmDialog
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
-        title="덱을 삭제할까요?"
-        description={`'${deck.title}'의 카드와 학습 일정이 모두 지워지고 되돌릴 수 없어요. 복습 기록 수치(스트릭 등)는 남아요.`}
+        title={t("덱을 삭제할까요?")}
+        description={t("'{0}'의 카드와 학습 일정이 모두 지워지고 되돌릴 수 없어요. 복습 기록 수치(스트릭 등)는 남아요.", { 0: deck.title })}
         onConfirm={async () => {
           try {
             await deleteDeck(deck.id);
             await reloadLibrary();
-            toast.success("덱을 삭제했어요.");
+            toast.success(t("덱을 삭제했어요."));
             router.push("/decks");
           } catch (err) {
-            toast.error(toUserMessage(err, "덱을 삭제하지 못했어요."));
+            toast.error(toUserMessage(err, t("덱을 삭제하지 못했어요.")));
             throw err;
           }
         }}

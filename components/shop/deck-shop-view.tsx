@@ -13,14 +13,15 @@ import { BREADCRUMB_LABELS, NICKNAME_FALLBACK, type DeckShopSort, type DeckShopT
 import { loadShopDecks } from "@/lib/data";
 import { deckLanguages, formatNumber } from "@/lib/format";
 import type { BuyDeckResult, DeckListing, ShopDeck } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 function ShopDeckCard({ deck, action, onOpen }: { deck: ShopDeck; action: string; onOpen: () => void }) {
   const badge = deck.mine
-    ? "내가 올린 덱"
+    ? t("내가 올린 덱")
     : deck.owned_deck_id
-      ? "내 덱에 있음"
+      ? t("내 덱에 있음")
       : deck.purchased
-        ? "다시 받기 무료"
+        ? t("다시 받기 무료")
         : null;
   return (
     <button
@@ -39,13 +40,12 @@ function ShopDeckCard({ deck, action, onOpen }: { deck: ShopDeck; action: string
         </div>
         <h2 className="mt-1 text-base font-extrabold break-words text-ink">{deck.title}</h2>
         <p className="text-xs text-ink-muted tabular-nums">
-          카드 {formatNumber(deck.card_count)}장 · <TitleBadge titleKey={deck.seller_title} className="mr-1 align-middle" />
-          {deck.seller_name || NICKNAME_FALLBACK} ·{" "}
-          {formatNumber(deck.sales_count)}명이 받았어요
+          {t("카드 {0}장 ·", { 0: formatNumber(deck.card_count) })}{" "}<TitleBadge titleKey={deck.seller_title} className="mr-1 align-middle" />
+          {t("{0} · {1}명이 받았어요", { 0: deck.seller_name || NICKNAME_FALLBACK, 1: formatNumber(deck.sales_count) })}
         </p>
         {deck.mine && (
           <p className="flex items-center gap-1 text-xs font-bold text-ink tabular-nums">
-            <CircleDollarSign className="size-3.5 text-coin" aria-hidden />번 코인 {formatNumber(deck.earned)}
+            <CircleDollarSign className="size-3.5 text-coin" aria-hidden />{t("번 코인 {0}", { 0: formatNumber(deck.earned) })}
           </p>
         )}
         {deck.description && <p className="line-clamp-2 text-sm break-words text-ink-muted">{deck.description}</p>}
@@ -55,10 +55,10 @@ function ShopDeckCard({ deck, action, onOpen }: { deck: ShopDeck; action: string
           {deck.price > 0 ? (
             <>
               <CircleDollarSign className="size-4 text-coin" aria-hidden />
-              {formatNumber(deck.price)}코인
+              {t("{0}코인", { 0: formatNumber(deck.price) })}
             </>
           ) : (
-            "무료"
+            t("무료")
           )}
         </span>
         <span className="text-xs font-bold text-primary">{action}</span>
@@ -170,7 +170,7 @@ export function DeckShopView() {
             <ShopDeckCard
               key={deck.id}
               deck={deck}
-              action={tab === "mine" ? "내가 올린 덱 수정 →" : "자세히 →"}
+              action={tab === "mine" ? t("내가 올린 덱 수정 →") : t("자세히 →")}
               onOpen={() => {
                 if (tab === "mine") {
                   setPublishTarget({ deckId: deck.deck_id, cardCount: deck.card_count });
@@ -185,21 +185,21 @@ export function DeckShopView() {
         </div>
       );
     } else if (query.trim()) {
-      body = <EmptyState icon={SearchX} title="찾는 덱이 없어요" />;
+      body = <EmptyState icon={SearchX} title={t("찾는 덱이 없어요")} />;
     } else if (tab === "mine") {
       body = (
         <EmptyState
           icon={Store}
-          title="아직 올린 덱이 없어요"
-          description="내 덱 화면의 덱 메뉴에서 '덱 공유에 올리기'로 올릴 수 있어요."
+          title={t("아직 올린 덱이 없어요")}
+          description={t("내 덱 화면의 덱 메뉴에서 '덱 공유에 올리기'로 올릴 수 있어요.")}
         />
       );
     } else {
       body = (
         <EmptyState
           icon={Store}
-          title="아직 올라온 덱이 없어요"
-          description="내 덱 화면의 덱 메뉴에서 '덱 공유에 올리기'로 첫 덱을 올려 보세요."
+          title={t("아직 올라온 덱이 없어요")}
+          description={t("내 덱 화면의 덱 메뉴에서 '덱 공유에 올리기'로 첫 덱을 올려 보세요.")}
         />
       );
     }
@@ -208,7 +208,7 @@ export function DeckShopView() {
   return (
     <>
       <PageBreadcrumb items={[{ label: BREADCRUMB_LABELS.deckShare }]} />
-      <h1 className="sr-only">덱 공유</h1>
+      <h1 className="sr-only">{t("덱 공유")}</h1>
       <div className="flex flex-col gap-6">
         <DeckShopToolbar
           tab={tab}

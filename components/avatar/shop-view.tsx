@@ -17,6 +17,7 @@ import { BREADCRUMB_LABELS, BOX_MILEAGE_GOAL, ITEM_SLOT_LABELS, SHOP_SLOTS, type
 import type { AvatarCatalog } from "@/lib/data";
 import { formatNumber } from "@/lib/format";
 import type { Box } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 /** 위쪽 줄: 상점 고르기 · 분류 · 확정 상자 마일리지 */
 function ShopBar({
@@ -56,16 +57,16 @@ function ShopBar({
         </div>
       </div>
       <div
-        title={`코인으로 뽑을 때마다 1칸씩 차고, ${BOX_MILEAGE_GOAL}칸이 차면 최고급 보물상자를 한 번 무료로 열 수 있어요.`}
+        title={t("코인으로 뽑을 때마다 1칸씩 차고, {0}칸이 차면 최고급 보물상자를 한 번 무료로 열 수 있어요.", { 0: BOX_MILEAGE_GOAL })}
         className={cn(
           "flex w-full items-center gap-2.5 rounded-full border border-border bg-surface pl-4 sm:w-auto sm:gap-3",
           onClaim ? "py-1.5 pr-1.5" : "py-2 pr-4",
         )}
       >
-        <span className="shrink-0 text-xs font-bold text-primary">확정 상자 마일리지</span>
+        <span className="shrink-0 text-xs font-bold text-primary">{t("확정 상자 마일리지")}</span>
         <div
           role="progressbar"
-          aria-label="확정 상자 마일리지"
+          aria-label={t("확정 상자 마일리지")}
           aria-valuemin={0}
           aria-valuemax={BOX_MILEAGE_GOAL}
           aria-valuenow={filled}
@@ -80,7 +81,7 @@ function ShopBar({
         </span>
         {onClaim && (
           <Button size="xs" className="rounded-full px-3" disabled={busy} onClick={onClaim}>
-            무료로 열기
+            {t("무료로 열기")}
           </Button>
         )}
       </div>
@@ -89,9 +90,9 @@ function ShopBar({
 }
 
 const NO_REPEAT: Record<ShopSlot, string> = {
-  character: "가진 캐릭터는 다시 나오지 않아요.",
-  background: "가진 배경은 다시 나오지 않아요.",
-  dance: "가진 춤은 다시 나오지 않아요.",
+  character: t("가진 캐릭터는 다시 나오지 않아요."),
+  background: t("가진 배경은 다시 나오지 않아요."),
+  dance: t("가진 춤은 다시 나오지 않아요."),
 };
 
 /** 아래 줄: 왼쪽 안내 한 줄 · 오른쪽 도감 알약(모은 수는 모든 분류를 합쳐, 눌러서 /shop/collection 도감으로) */
@@ -123,17 +124,17 @@ function CollectionBar({
             <UserRound className="size-4" aria-hidden />
           )}
         </span>
-        <span className="font-extrabold text-ink">도감</span>
+        <span className="font-extrabold text-ink">{t("도감")}</span>
         <span className="rounded-full bg-primary-soft px-2 py-0.5 font-bold text-primary tabular-nums">
           {formatNumber(owned)} / {formatNumber(catalog.items.length)}
         </span>
         {current && (
           <span className="hidden text-ink-muted sm:inline">
-            <span aria-hidden>· </span>대표: <span className="font-bold text-ink">{current.name}</span>
+            <span aria-hidden>· </span>{t("대표:")}{" "}<span className="font-bold text-ink">{current.name}</span>
           </span>
         )}
         <span className="flex items-center gap-0.5 font-bold text-primary">
-          보기
+          {t("보기")}
           <ArrowRight className="size-3.5" aria-hidden />
         </span>
       </Link>
@@ -151,7 +152,7 @@ export function ShopView() {
   const heading = (
     <>
       <PageBreadcrumb items={[{ label: BREADCRUMB_LABELS.shop }]} />
-      <h1 className="sr-only">상점</h1>
+      <h1 className="sr-only">{t("상점")}</h1>
     </>
   );
   if (loading) {
@@ -175,7 +176,7 @@ export function ShopView() {
     return (
       <>
         {heading}
-        <EmptyState icon={PackageOpen} title="지금은 열 수 있는 상자가 없어요" />
+        <EmptyState icon={PackageOpen} title={t("지금은 열 수 있는 상자가 없어요")} />
       </>
     );
   }
@@ -198,7 +199,7 @@ export function ShopView() {
           onClaim={claimable && (() => void draw.draw(claimable, { useMileage: true }))}
         />
         {shown.length === 0 ? (
-          <EmptyState icon={PackageOpen} title="지금은 열 수 있는 상자가 없어요" />
+          <EmptyState icon={PackageOpen} title={t("지금은 열 수 있는 상자가 없어요")} />
         ) : (
           <div className="grid gap-6 lg:grid-cols-3">
             {shown.map((box) => (

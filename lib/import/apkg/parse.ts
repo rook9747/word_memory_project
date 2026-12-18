@@ -4,6 +4,7 @@ import { decompress } from "fzstd";
 import type { Database, SqlJsStatic } from "sql.js";
 import { COLLECTION_PRIORITY, pickCollectionEntry, prepareCollection, readCollection } from "@/lib/import/apkg/collection";
 import { ApkgError, type ApkgParsed, type ApkgProgress } from "@/lib/import/apkg/types";
+import { t } from "@/lib/i18n";
 
 const SQLITE_HEADER = "SQLite format 3\u0000";
 
@@ -58,7 +59,7 @@ export async function parseApkgBytes(
       throw new ApkgError("corrupt", error instanceof Error ? error.message : "zstd");
     }
   }
-  if (!isSqlite(dbBytes)) throw new ApkgError("corrupt", "SQLite 파일이 아님");
+  if (!isSqlite(dbBytes)) throw new ApkgError("corrupt", t("SQLite 파일이 아님"));
   onProgress({ stage: "unzip", ratio: 1 });
 
   onProgress({ stage: "db", ratio: 0 });

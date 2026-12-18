@@ -16,6 +16,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { BUG_REPORT_MAX, BUG_REPORT_REWARD } from "@/lib/constants";
 import { submitBugReport, toUserMessage } from "@/lib/data";
 import { formatNumber } from "@/lib/format";
+import { t } from "@/lib/i18n";
 
 /** 홈 푸터 오른쪽 작은 오류 제보 버튼 → 팝업 입력. 보내면 관리자 화면에 쌓이고 코인을 받는다 */
 export function BugReportForm() {
@@ -35,11 +36,11 @@ export function BugReportForm() {
       setContent("");
       setOpen(false);
       toast.success(
-        `제보해 주셔서 고마워요! ${formatNumber(result.reward)}코인을 받았어요.`,
+        t("제보해 주셔서 고마워요! {0}코인을 받았어요.", { 0: formatNumber(result.reward) }),
       );
       void refreshProfile();
     } catch (error) {
-      toast.error(toUserMessage(error, "제보를 보내지 못했어요."));
+      toast.error(toUserMessage(error, t("제보를 보내지 못했어요.")));
     } finally {
       setSending(false);
     }
@@ -54,7 +55,7 @@ export function BugReportForm() {
           }
         >
           <Bug aria-hidden />
-          오류·피드백 제보
+          {t("오류·피드백 제보")}
         </PopoverTrigger>
         <PopoverContent side="top" align="end" className="w-80 rounded-2xl p-4">
           <form
@@ -67,11 +68,11 @@ export function BugReportForm() {
                 className="flex items-center gap-2 text-sm font-extrabold text-ink"
               >
                 <Bug className="size-4 text-primary" aria-hidden />
-                오류·피드백 제보
+                {t("오류·피드백 제보")}
               </Label>
               <span className="inline-flex items-center gap-1 rounded-full bg-coin-soft px-2.5 py-1 text-xs font-bold text-coin-ink">
                 <Coins className="size-3.5" aria-hidden />
-                보낼 때마다 {formatNumber(BUG_REPORT_REWARD)}코인
+                {t("보낼 때마다 {0}코인", { 0: formatNumber(BUG_REPORT_REWARD) })}
               </span>
             </div>
             <Textarea
@@ -80,7 +81,7 @@ export function BugReportForm() {
               maxLength={BUG_REPORT_MAX}
               rows={4}
               onChange={(event) => setContent(event.target.value)}
-              placeholder="어느 화면에서 무엇을 했을 때 어떤 문제가 생겼는지 알려 주세요."
+              placeholder={t("어느 화면에서 무엇을 했을 때 어떤 문제가 생겼는지 알려 주세요.")}
               className="rounded-xl"
             />
             <div className="flex items-center justify-between gap-2">
@@ -88,7 +89,7 @@ export function BugReportForm() {
                 {formatNumber(content.length)} / {formatNumber(BUG_REPORT_MAX)}
               </span>
               <Button type="submit" disabled={sending || empty}>
-                {sending ? "보내는 중…" : "보내기"}
+                {sending ? t("보내는 중…") : t("보내기")}
               </Button>
             </div>
           </form>

@@ -17,6 +17,7 @@ import { deleteCard, setDeckBookmark, toggleStar, toUserMessage } from "@/lib/da
 import { formatNumber } from "@/lib/format";
 import { withStarred } from "@/lib/fsrs";
 import type { CardRow, CardStateRow } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 type ChapterGroup = { chapter: number | null; cards: CardRow[] };
 
@@ -140,9 +141,9 @@ export function CardList({
     try {
       await setDeckBookmark(deckId, next);
       onBookmarkChange(next);
-      toast.success(next ? `'${card.front}'까지 봤다고 표시했어요.` : "책갈피를 뺐어요.");
+      toast.success(next ? t("'{0}'까지 봤다고 표시했어요.", { 0: card.front }) : t("책갈피를 뺐어요."));
     } catch (error) {
-      toast.error(toUserMessage(error, "책갈피를 저장하지 못했어요."));
+      toast.error(toUserMessage(error, t("책갈피를 저장하지 못했어요.")));
     } finally {
       setBookmarkBusy(false);
     }
@@ -154,7 +155,7 @@ export function CardList({
       const starred = await toggleStar(card.id);
       onStatesChange(withStarred(states, card.id, starred));
     } catch (error) {
-      toast.error(toUserMessage(error, "별표를 바꾸지 못했어요."));
+      toast.error(toUserMessage(error, t("별표를 바꾸지 못했어요.")));
     } finally {
       setStarBusy(null);
     }
@@ -164,7 +165,7 @@ export function CardList({
     <>
       <div className="flex min-h-9 items-center justify-between gap-3">
         <h2 className="shrink-0 text-lg font-extrabold text-ink">
-          {matches ? `검색 결과 ${formatNumber(matches.length)}장` : `카드 ${formatNumber(cards.length)}장`}
+          {matches ? t("검색 결과 {0}장", { 0: formatNumber(matches.length) }) : t("카드 {0}장", { 0: formatNumber(cards.length) })}
         </h2>
         {searchOpen ? (
           <div className="relative w-full max-w-64">
@@ -184,15 +185,15 @@ export function CardList({
                 // 한글 조합 중 Esc는 조합을 끝내는 데 쓰인다
                 if (event.key === "Escape" && !event.nativeEvent.isComposing) closeSearch();
               }}
-              placeholder="단어 · 뜻 검색"
-              aria-label="이 덱에서 단어 · 뜻 검색"
+              placeholder={t("단어 · 뜻 검색")}
+              aria-label={t("이 덱에서 단어 · 뜻 검색")}
               className="h-9 rounded-full px-9"
             />
             <Button
               variant="ghost"
               size="icon-xs"
               onClick={closeSearch}
-              aria-label="검색 닫기"
+              aria-label={t("검색 닫기")}
               className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded-full text-ink-muted"
             >
               <X />
@@ -204,7 +205,7 @@ export function CardList({
             variant="ghost"
             size="icon-sm"
             onClick={() => setSearchOpen(true)}
-            aria-label="이 덱에서 카드 검색"
+            aria-label={t("이 덱에서 카드 검색")}
             className="text-ink-muted"
           >
             <Search />
@@ -216,12 +217,12 @@ export function CardList({
           {groups && (
             <SimpleSelect
               id="card-list-chapter"
-              aria-label="챕터 고르기"
+              aria-label={t("챕터 고르기")}
               value={String(currentPage)}
               onValueChange={(value) => setPage(Number(value))}
               options={groups.map((group, index) => ({
                 value: String(index + 1),
-                label: `${group.chapter === null ? "챕터 없음" : `${CHAPTER_LABEL} ${group.chapter}`} · ${formatNumber(group.cards.length)}장`,
+                label: t("{0} · {1}장", { 0: group.chapter === null ? t("챕터 없음") : `${CHAPTER_LABEL} ${group.chapter}`, 1: formatNumber(group.cards.length) }),
               }))}
               className="w-full sm:w-64"
             />
@@ -229,14 +230,14 @@ export function CardList({
           {bookmarkPage !== null && (
             <Button variant="outline" onClick={jumpToBookmark} data-icon="inline-start">
               <Bookmark />
-              책갈피로 이동
+              {t("책갈피로 이동")}
             </Button>
           )}
         </div>
       )}
       {visible.length === 0 && (
         <p className="rounded-2xl border border-border bg-surface px-4 py-10 text-center text-sm text-ink-muted">
-          맞는 카드가 없어요
+          {t("맞는 카드가 없어요")}
         </p>
       )}
       <ul
@@ -263,7 +264,7 @@ export function CardList({
                 size="icon-sm"
                 onClick={() => handleStar(card)}
                 disabled={starBusy === card.id}
-                aria-label={starred ? "별표 해제" : "별표"}
+                aria-label={starred ? t("별표 해제") : t("별표")}
                 aria-pressed={starred}
                 className={cn(starred ? "text-coin" : "text-ink-subtle")}
               >
@@ -272,12 +273,12 @@ export function CardList({
               <div className="grid min-w-0 flex-1 gap-1 pt-1 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-4">
                 <div className="min-w-0">
                   <p className="font-bold break-words text-ink">{card.front}</p>
-                  {bookmarked && <p className="mt-0.5 text-xs font-bold text-primary">여기까지 봤어요</p>}
+                  {bookmarked && <p className="mt-0.5 text-xs font-bold text-primary">{t("여기까지 봤어요")}</p>}
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm break-words whitespace-pre-line text-ink">{card.back}</p>
                   <ExamplePreview example={card.example} />
-                  {card.note && <p className="mt-0.5 text-xs break-words text-ink-subtle">메모: {card.note}</p>}
+                  {card.note && <p className="mt-0.5 text-xs break-words text-ink-subtle">{t("메모: {0}", { 0: card.note })}</p>}
                 </div>
               </div>
               <div className="flex shrink-0 items-center">
@@ -286,7 +287,7 @@ export function CardList({
                   size="icon-sm"
                   onClick={() => handleBookmark(card)}
                   disabled={bookmarkBusy}
-                  aria-label={bookmarked ? `${card.front} 책갈피 빼기` : `${card.front}에 책갈피`}
+                  aria-label={bookmarked ? t("{0} 책갈피 빼기", { 0: card.front }) : t("{0}에 책갈피", { 0: card.front })}
                   aria-pressed={bookmarked}
                   className={cn(bookmarked ? "text-primary" : "text-ink-muted")}
                 >
@@ -296,7 +297,7 @@ export function CardList({
                   variant="ghost"
                   size="icon-sm"
                   onClick={() => setEditing(card)}
-                  aria-label={`${card.front} 수정`}
+                  aria-label={t("{0} 수정", { 0: card.front })}
                   className="text-ink-muted"
                 >
                   <Pencil />
@@ -305,7 +306,7 @@ export function CardList({
                   variant="ghost"
                   size="icon-sm"
                   onClick={() => setDeleting(card)}
-                  aria-label={`${card.front} 삭제`}
+                  aria-label={t("{0} 삭제", { 0: card.front })}
                   className="text-ink-muted"
                 >
                   <Trash2 />
@@ -325,8 +326,8 @@ export function CardList({
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
-        title="카드를 삭제할까요?"
-        description={`'${deleting?.front ?? ""}' 카드와 학습 일정이 지워지고 되돌릴 수 없어요.`}
+        title={t("카드를 삭제할까요?")}
+        description={t("'{0}' 카드와 학습 일정이 지워지고 되돌릴 수 없어요.", { 0: deleting?.front ?? "" })}
         onConfirm={async () => {
           if (!deleting) return;
           try {
@@ -334,9 +335,9 @@ export function CardList({
             onCardsChange(cards.filter((card) => card.id !== deleting.id));
             // DB가 책갈피를 비우므로 화면도 맞춘다
             if (deleting.id === bookmarkCardId) onBookmarkChange(null);
-            toast.success("카드를 삭제했어요.");
+            toast.success(t("카드를 삭제했어요."));
           } catch (error) {
-            toast.error(toUserMessage(error, "카드를 삭제하지 못했어요."));
+            toast.error(toUserMessage(error, t("카드를 삭제하지 못했어요.")));
             throw error;
           }
         }}

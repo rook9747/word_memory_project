@@ -10,13 +10,14 @@ import { useAuth } from "@/contexts/AuthContext";
 import { APP_NAME } from "@/lib/constants";
 import { toUserMessage } from "@/lib/data";
 import { detectInAppBrowser, externalBrowserUrl } from "@/lib/in-app-browser";
+import { t } from "@/lib/i18n";
 
 /** Supabase 설정이 빠져 실패했으면 무엇을 켜야 하는지 알려 준다 */
 function loginErrorMessage(error: unknown): string {
   if (isAuthError(error)) {
-    if (/provider is not enabled/i.test(error.message)) return "Supabase에서 Google 로그인을 켜 주세요.";
+    if (/provider is not enabled/i.test(error.message)) return t("Supabase에서 Google 로그인을 켜 주세요.");
   }
-  return toUserMessage(error, "구글 로그인을 시작하지 못했어요.");
+  return toUserMessage(error, t("구글 로그인을 시작하지 못했어요."));
 }
 
 /** Google 'G' 로고 (lucide에 브랜드 아이콘이 없어 SVG로 그린다) */
@@ -54,9 +55,9 @@ export function LoginDialog({ open, onOpenChange }: { open: boolean; onOpenChang
   async function handleCopyLink() {
     try {
       await navigator.clipboard.writeText(window.location.href);
-      toast.success("링크를 복사했어요. Safari에 붙여넣어 열어 주세요.");
+      toast.success(t("링크를 복사했어요. Safari에 붙여넣어 열어 주세요."));
     } catch {
-      toast.error("복사하지 못했어요. 주소창의 주소를 직접 복사해 주세요.");
+      toast.error(t("복사하지 못했어요. 주소창의 주소를 직접 복사해 주세요."));
     }
   }
 
@@ -81,24 +82,23 @@ export function LoginDialog({ open, onOpenChange }: { open: boolean; onOpenChang
           >
             {APP_NAME.charAt(0)}
           </span>
-          <DialogTitle className="text-xl font-extrabold tracking-tight text-ink">{APP_NAME} 로그인</DialogTitle>
+          <DialogTitle className="text-xl font-extrabold tracking-tight text-ink">{t("{0} 로그인", { 0: APP_NAME })}</DialogTitle>
         </DialogHeader>
         {inApp ? (
           // 구글이 앱 안의 브라우저 로그인을 막아서, 외부 브라우저로 넘긴다
           <div className="flex flex-col gap-3 text-center">
             <p className="text-sm text-ink-muted">
-              카카오톡 · 인스타그램 같은 앱 안에서는 구글 로그인이 막혀 있어요.{" "}
-              {externalUrl ? "외부 브라우저에서 로그인해 주세요." : "오른쪽 위 ··· 메뉴에서 '외부 브라우저로 열기'를 눌러 주세요."}
+              {t("카카오톡 · 인스타그램 같은 앱 안에서는 구글 로그인이 막혀 있어요. {0}", { 0: externalUrl ? t("외부 브라우저에서 로그인해 주세요.") : t("오른쪽 위 ··· 메뉴에서 '외부 브라우저로 열기'를 눌러 주세요.") })}
             </p>
             {externalUrl ? (
               <Button type="button" size="lg" className="w-full" onClick={() => window.location.assign(externalUrl)} data-icon="inline-start">
                 <ExternalLink />
-                외부 브라우저로 열기
+                {t("외부 브라우저로 열기")}
               </Button>
             ) : (
               <Button type="button" variant="outline" size="lg" className="w-full" onClick={() => void handleCopyLink()} data-icon="inline-start">
                 <Copy />
-                링크 복사
+                {t("링크 복사")}
               </Button>
             )}
           </div>
@@ -112,7 +112,7 @@ export function LoginDialog({ open, onOpenChange }: { open: boolean; onOpenChang
             onClick={() => void handleGoogle()}
           >
             <GoogleLogo />
-            {busy ? "구글로 이동 중…" : "Google로 계속하기"}
+            {busy ? t("구글로 이동 중…") : t("Google로 계속하기")}
           </Button>
         )}
       </DialogContent>

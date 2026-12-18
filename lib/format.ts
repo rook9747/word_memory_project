@@ -1,12 +1,13 @@
 import { LANGUAGES } from "@/lib/constants";
+import { INTL_LOCALE } from "@/lib/i18n";
 
-const numberFormat = new Intl.NumberFormat("ko-KR");
+const numberFormat = new Intl.NumberFormat(INTL_LOCALE);
 
 export function formatNumber(value: number): string {
   return numberFormat.format(value);
 }
 
-const compactFormat = new Intl.NumberFormat("ko-KR", { notation: "compact", maximumFractionDigits: 1 });
+const compactFormat = new Intl.NumberFormat(INTL_LOCALE, { notation: "compact", maximumFractionDigits: 1 });
 
 /** from 이상이면 '1.2만'처럼 줄인다 */
 export function formatCompact(value: number, from: number): string {

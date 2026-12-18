@@ -10,6 +10,7 @@ import { DAILY_MISSIONS, type DailyMissionKey } from "@/lib/constants";
 import { claimMission, loadDailyMissions, toUserMessage } from "@/lib/data";
 import { formatNumber } from "@/lib/format";
 import type { DailyMission } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 function missionLabel(mission: DailyMission): string {
   return DAILY_MISSIONS[mission.key as DailyMissionKey]?.label ?? mission.key;
@@ -39,10 +40,10 @@ export function DailyMissions() {
     try {
       const result = await claimMission(mission.key);
       setMissions((list) => list?.map((item) => (item.key === mission.key ? { ...item, claimed: true } : item)) ?? null);
-      toast.success(`미션 완료! ${formatNumber(result.coin)}코인 · ${formatNumber(result.xp)}XP를 받았어요.`);
+      toast.success(t("미션 완료! {0}코인 · {1}XP를 받았어요.", { 0: formatNumber(result.coin), 1: formatNumber(result.xp) }));
       void refreshProfile();
     } catch (error) {
-      toast.error(toUserMessage(error, "보상을 받지 못했어요."));
+      toast.error(toUserMessage(error, t("보상을 받지 못했어요.")));
     } finally {
       setClaiming(null);
     }
@@ -55,10 +56,10 @@ export function DailyMissions() {
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-extrabold text-ink">오늘의 미션</h2>
+        <h2 className="text-lg font-extrabold text-ink">{t("오늘의 미션")}</h2>
         {missions && (
           <span className="text-sm font-semibold text-ink-muted tabular-nums">
-            {doneCount} / {missions.length} 완료
+            {t("{0} / {1} 완료", { 0: doneCount, 1: missions.length })}
           </span>
         )}
       </div>
@@ -82,7 +83,7 @@ export function DailyMissions() {
                       aria-valuemin={0}
                       aria-valuemax={mission.target}
                       aria-valuenow={mission.progress}
-                      aria-label={`${missionLabel(mission)} 진행도`}
+                      aria-label={t("{0} 진행도", { 0: missionLabel(mission) })}
                     >
                       <div
                         className={cn("h-full rounded-full", done ? "bg-success" : "bg-primary")}
@@ -107,11 +108,11 @@ export function DailyMissions() {
                     {mission.claimed ? (
                       <span className="inline-flex items-center gap-1 text-xs font-bold text-success-ink">
                         <Check className="size-4" aria-hidden />
-                        완료
+                        {t("완료")}
                       </span>
                     ) : (
                       <Button size="sm" disabled={!done || claiming !== null} onClick={() => void handleClaim(mission)}>
-                        {claiming === mission.key ? "받는 중…" : "보상 받기"}
+                        {claiming === mission.key ? t("받는 중…") : t("보상 받기")}
                       </Button>
                     )}
                   </div>

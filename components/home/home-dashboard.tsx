@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useState } from "react";
 import { ErrorState, LoadingState } from "@/components/common/page-state";
 import { DeckFormDialog } from "@/components/deck/deck-form-dialog";
+import { DeckSourceGuide } from "@/components/deck/deck-source-guide";
 import { DailyMissions } from "@/components/home/daily-missions";
 import { HomeFooter } from "@/components/home/home-footer";
 import { HomeRanking } from "@/components/home/home-ranking";
@@ -18,6 +19,7 @@ import { loadLastStudiedDeckId } from "@/lib/data";
 import { displayStreak } from "@/lib/day";
 import { formatNumber } from "@/lib/format";
 import { NO_CARDS_TITLE, streakMessage } from "@/lib/streak-messages";
+import { t } from "@/lib/i18n";
 
 const RING_RADIUS = 45;
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
@@ -36,11 +38,11 @@ function GoalRing({ done, streakText }: { done: number; streakText: string }) {
     <div className="flex shrink-0 flex-col items-center justify-center gap-4 rounded-2xl border border-border bg-canvas px-8 py-6 sm:min-h-64">
       <div
         role="progressbar"
-        aria-label="일일 목표"
+        aria-label={t("일일 목표")}
         aria-valuemin={0}
         aria-valuemax={goal}
         aria-valuenow={Math.min(done, goal)}
-        aria-valuetext={`${formatNumber(done)} / ${formatNumber(goal)}회`}
+        aria-valuetext={t("{0} / {1}회", { 0: formatNumber(done), 1: formatNumber(goal) })}
         className="relative size-32 sm:size-36"
       >
         <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden>
@@ -60,13 +62,13 @@ function GoalRing({ done, streakText }: { done: number; streakText: string }) {
           )}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-xs font-semibold text-ink-subtle">일일 목표</span>
+          <span className="text-xs font-semibold text-ink-subtle">{t("일일 목표")}</span>
           <span className="text-3xl leading-tight font-extrabold text-ink tabular-nums">{formatNumber(done)}</span>
-          <span className="text-xs font-semibold text-ink-subtle tabular-nums">/ {formatNumber(goal)}회</span>
+          <span className="text-xs font-semibold text-ink-subtle tabular-nums">{t("/ {0}회", { 0: formatNumber(goal) })}</span>
         </div>
       </div>
       <div className="flex flex-col items-center gap-1">
-        {achieved && <p className="text-sm font-bold text-success-ink">오늘 목표 달성</p>}
+        {achieved && <p className="text-sm font-bold text-success-ink">{t("오늘 목표 달성")}</p>}
         <div className="flex items-center gap-1.5 text-sm font-bold text-coin-ink">
           <Flame className="size-4 fill-streak text-streak" aria-hidden />
           <span>{streakText}</span>
@@ -114,13 +116,13 @@ export function HomeDashboard() {
   if (decks.length === 0) {
     hero = (
       <>
-        <h1 className={HERO_TITLE}>첫 단어 덱을 만들어 보세요</h1>
+        <h1 className={HERO_TITLE}>{t("첫 단어 덱을 만들어 보세요")}</h1>
         <p className={HERO_TEXT}>
-          처음이라면 덱 생성 후 업적을 하나씩 깨 봐요.
+          {t("처음이라면 덱 생성 후 업적을 하나씩 깨 봐요.")}
         </p>
         <div className={HERO_ACTIONS}>
           <Button size="lg" onClick={() => setDeckDialogOpen(true)} data-icon="inline-start">
-            <Layers className="size-5" />덱 만들기
+            <Layers className="size-5" />{t("덱 만들기")}
           </Button>
         </div>
       </>
@@ -130,11 +132,11 @@ export function HomeDashboard() {
       <>
         <h1 className={HERO_TITLE}>{NO_CARDS_TITLE}</h1>
         <p className={HERO_TEXT}>
-          다음 복습 때 다시 만나요. 더 보고 싶다면 덱에서 플래시카드로 넘겨 보세요.
+          {t("다음 복습 때 다시 만나요. 더 보고 싶다면 덱에서 플래시카드로 넘겨 보세요.")}
         </p>
         <div className={HERO_ACTIONS}>
           <Link href="/decks" className={buttonVariants({ variant: "secondary", size: "lg" })}>
-            내 덱 보기
+            {t("내 덱 보기")}
           </Link>
         </div>
       </>
@@ -143,29 +145,28 @@ export function HomeDashboard() {
     hero = (
       <>
         <h1 className={HERO_TITLE}>
-          {message.title.split("{c}장").map((part, index) => (
+          {message.title.split(t("{c}장")).map((part, index) => (
             <Fragment key={index}>
-              {index > 0 && <span className="text-primary tabular-nums">{formatNumber(total.total)}장</span>}
+              {index > 0 && <span className="text-primary tabular-nums">{t("{0}장", { 0: formatNumber(total.total) })}</span>}
               {part}
             </Fragment>
           ))}
         </h1>
         {/* 기한 지난 복습 카드도 학습 대기중으로 세서 합이 제목의 총 장수와 맞게 한다 */}
         <p className={HERO_TEXT}>
-          학습 대기중 {formatNumber(total.due + total.learning)}장 · 신규 카드 {formatNumber(total.new)}장 순서로
-          준비했어요.
+          {t("학습 대기중 {0}장 · 신규 카드 {1}장 순서로 준비했어요.", { 0: formatNumber(total.due + total.learning), 1: formatNumber(total.new) })}
         </p>
         <div className={HERO_ACTIONS}>
           <Link href="/study/review" className={buttonVariants({ size: "lg" })} data-icon="inline-start">
             <Play className="size-5 fill-current" aria-hidden />
-            지금 학습 시작하기
+            {t("지금 학습 시작하기")}
           </Link>
           {lastDeck && (
             <Link
               href={`/study/review?deck=${lastDeck.id}`}
               className={buttonVariants({ variant: "secondary", size: "lg", className: "max-w-full" })}
             >
-              <span className="truncate">이어하기 ({lastDeck.title})</span>
+              <span className="truncate">{t("이어하기 ({0})", { 0: lastDeck.title })}</span>
             </Link>
           )}
         </div>
@@ -180,9 +181,9 @@ export function HomeDashboard() {
           <div className="mb-5 flex flex-wrap items-center gap-2.5">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1.5 text-sm font-bold text-primary">
               <Clock className="size-4" aria-hidden />
-              FSRS 간격 반복학습
+              {t("FSRS 간격 반복학습")}
             </span>
-            <span className="text-sm font-semibold text-ink-muted tabular-nums">목표 기억률 {retention}%</span>
+            <span className="text-sm font-semibold text-ink-muted tabular-nums">{t("목표 기억률 {0}%", { 0: retention })}</span>
           </div>
           {hero}
         </div>
@@ -190,6 +191,7 @@ export function HomeDashboard() {
       </section>
       {/* 본문 간격(gap-8) 안에 선을 넣어 위아래 간격은 예전과 같게 */}
       {/* 구분선 위아래 간격 32px (이전: -my-4 → 16px) */}
+      {decks.length === 0 && <DeckSourceGuide onCreateDeck={() => setDeckDialogOpen(true)} />}
       <hr className="border-border" />
       <DailyMissions />
       <hr className="border-border" />

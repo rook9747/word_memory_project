@@ -1,6 +1,7 @@
 import { ChevronRight, House } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { t } from "@/lib/i18n";
 
 export type Crumb = { label: string; href?: string };
 
@@ -8,10 +9,10 @@ export type Crumb = { label: string; href?: string };
 export function PageBreadcrumb({ items, action }: { items: readonly Crumb[]; action?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-      <nav aria-label="현재 위치" className="min-w-0 max-w-full">
+      <nav aria-label={t("현재 위치")} className="min-w-0 max-w-full">
         <ol className="flex w-fit max-w-full items-center gap-2 rounded-full border border-border bg-surface px-4 py-2 text-sm shadow-xs">
           <li className="flex shrink-0">
-            <Link href="/" aria-label="홈" className="flex rounded-sm text-ink-muted hover:text-ink">
+            <Link href="/" aria-label={t("홈")} className="flex rounded-sm text-ink-muted hover:text-ink">
               <House className="size-4" aria-hidden />
             </Link>
           </li>

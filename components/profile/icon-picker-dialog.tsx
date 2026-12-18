@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { useAuth } from "@/contexts/AuthContext";
 import { PROFILE_ICONS, type ProfileIconKey } from "@/lib/constants";
 import { toUserMessage, updateProfileIcon } from "@/lib/data";
+import { t } from "@/lib/i18n";
 
 /** 2D 프로필 아이콘 고르기. 누르면 바로 저장하고 닫힌다 */
 export function IconPickerDialog({
@@ -33,10 +34,10 @@ export function IconPickerDialog({
     try {
       await updateProfileIcon(user.id, icon);
       await refreshProfile();
-      toast.success("아이콘을 바꿨어요.");
+      toast.success(t("아이콘을 바꿨어요."));
       onOpenChange(false);
     } catch (error) {
-      toast.error(toUserMessage(error, "아이콘을 바꾸지 못했어요."));
+      toast.error(toUserMessage(error, t("아이콘을 바꾸지 못했어요.")));
     } finally {
       setSaving(null);
     }
@@ -46,8 +47,8 @@ export function IconPickerDialog({
     <Dialog open={open} onOpenChange={(next) => !saving && onOpenChange(next)}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>프로필 아이콘 고르기</DialogTitle>
-          <DialogDescription>고른 아이콘이 내 프로필과 계정 버튼에 보여요.</DialogDescription>
+          <DialogTitle>{t("프로필 아이콘 고르기")}</DialogTitle>
+          <DialogDescription>{t("고른 아이콘이 내 프로필과 계정 버튼에 보여요.")}</DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-4 gap-3">
           {PROFILE_ICONS.map(({ key, label }) => {

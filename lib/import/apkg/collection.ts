@@ -9,6 +9,7 @@ import {
   type ApkgSchema,
   type CollectionFile,
 } from "@/lib/import/apkg/types";
+import { t } from "@/lib/i18n";
 
 /** 최신 형식 패키지에는 "Anki를 업데이트하라"는 안내만 든 구버전 anki2가 함께 들어 있어 이 순서를 지킨다 */
 export const COLLECTION_PRIORITY: readonly CollectionFile[] = [
@@ -61,7 +62,7 @@ export type RawCollection = {
 
 function readLegacy(db: SqlDb): { notetypes: RawNotetype[]; decks: RawDeck[] } {
   const [row] = rows(db, "select models, decks from col limit 1");
-  if (!row) throw new ApkgError("unsupported", "col 테이블이 비어 있음");
+  if (!row) throw new ApkgError("unsupported", t("col 테이블이 비어 있음"));
   const models = JSON.parse(String(row[0] ?? "{}")) as Record<
     string,
     { id: number | string; name: string; flds?: { name: string; ord: number }[] }
@@ -99,7 +100,7 @@ function readModern(db: SqlDb): { notetypes: RawNotetype[]; decks: RawDeck[] } {
 /** 스키마는 파일 이름이 아니라 DB 내용으로 고른다: fields 테이블이 있으면 신형 */
 export function readCollection(db: SqlDb): RawCollection {
   const tables = new Set(rows(db, "select name from sqlite_master where type = 'table'").map(([name]) => String(name)));
-  if (!tables.has("notes") || !tables.has("cards")) throw new ApkgError("unsupported", "notes·cards 테이블 없음");
+  if (!tables.has("notes") || !tables.has("cards")) throw new ApkgError("unsupported", t("notes·cards 테이블 없음"));
 
   let schema: ApkgSchema;
   let meta: { notetypes: RawNotetype[]; decks: RawDeck[] };
@@ -110,7 +111,7 @@ export function readCollection(db: SqlDb): RawCollection {
     schema = "legacy";
     meta = readLegacy(db);
   } else {
-    throw new ApkgError("unsupported", "노트 타입 정보를 찾지 못함");
+    throw new ApkgError("unsupported", t("노트 타입 정보를 찾지 못함"));
   }
 
   // 노트의 덱 = 그 노트 첫 카드(ord 순)의 덱
@@ -172,8 +173,8 @@ export function prepareCollection(
       // 노트 타입 정보가 빠진 노트: 필드 번호로 이름을 붙인다
       notetypeById.set(note.mid, {
         id: note.mid,
-        name: "알 수 없는 노트 타입",
-        fields: rawFields.map((_, i) => `필드 ${i + 1}`),
+        name: t("알 수 없는 노트 타입"),
+        fields: rawFields.map((_, i) => t("필드 {0}", { 0: i + 1 })),
       });
     }
     collectSamples(note.mid, fields);
@@ -202,7 +203,7 @@ export function prepareCollection(
   // 덱 정보에 없는 덱 id를 가진 노트 (손상된 패키지 등)
   for (const [deckId, count] of deckCounts) {
     if (!decks.some((deck) => deck.id === deckId)) {
-      decks.push({ id: deckId, path: ["이름 없는 덱"], label: "이름 없는 덱", noteCount: count });
+      decks.push({ id: deckId, path: [t("이름 없는 덱")], label: t("이름 없는 덱"), noteCount: count });
     }
   }
 

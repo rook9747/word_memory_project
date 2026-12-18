@@ -13,6 +13,7 @@ import { ACHIEVEMENT_CATEGORIES, ACHIEVEMENTS, BREADCRUMB_LABELS } from "@/lib/c
 import { claimAchievement, claimAllAchievements, loadAchievements, toUserMessage } from "@/lib/data";
 import { formatNumber } from "@/lib/format";
 import type { Achievement } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 function AchievementCard({
   achievement,
@@ -36,7 +37,7 @@ function AchievementCard({
         <p className="text-sm leading-snug font-bold break-keep text-ink">{info?.label ?? achievement.key}</p>
         {achievement.has_title && (
           <div className="flex items-center gap-1.5 text-xs text-ink-muted">
-            칭호 <TitleBadge titleKey={achievement.key} />
+            {t("칭호")}{" "}<TitleBadge titleKey={achievement.key} />
           </div>
         )}
       </div>
@@ -47,7 +48,7 @@ function AchievementCard({
           aria-valuemin={0}
           aria-valuemax={achievement.target}
           aria-valuenow={achievement.progress}
-          aria-label={`${info?.label ?? achievement.key} 진행도`}
+          aria-label={t("{0} 진행도", { 0: info?.label ?? achievement.key })}
         >
           <div
             className={cn("h-full rounded-full", done ? "bg-success" : "bg-primary")}
@@ -76,11 +77,11 @@ function AchievementCard({
         {achievement.claimed ? (
           <span className="inline-flex items-center gap-1 text-xs font-bold text-success-ink">
             <Check className="size-4" aria-hidden />
-            완료
+            {t("완료")}
           </span>
         ) : (
           <Button size="sm" disabled={!done || busy} onClick={onClaim}>
-            보상 받기
+            {t("보상 받기")}
           </Button>
         )}
       </div>
@@ -118,7 +119,7 @@ export function AchievementsView() {
         (list) => list?.map((item) => (item.key === achievement.key ? { ...item, claimed: true } : item)) ?? null,
       );
       const reward = [
-        result.coin > 0 && `${formatNumber(result.coin)}코인`,
+        result.coin > 0 && t("{0}코인", { 0: formatNumber(result.coin) }),
         result.xp > 0 && `${formatNumber(result.xp)}XP`,
       ]
         .filter(Boolean)
@@ -126,14 +127,14 @@ export function AchievementsView() {
       const title = result.has_title ? titleLabel(achievement.key) : null;
       toast.success(
         title
-          ? `업적 달성! ${reward} 받았어요. 칭호 '${title}'도 생겼어요 — 내 프로필에서 달 수 있어요.`
-          : `업적 달성! ${reward} 받았어요.`,
+          ? t("업적 달성! {0} 받았어요. 칭호 '{1}'도 생겼어요 — 내 프로필에서 달 수 있어요.", { 0: reward, 1: title })
+          : t("업적 달성! {0} 받았어요.", { 0: reward }),
       );
       void refreshProfile();
       // 받은 XP로 새로 달성된 업적(랭크 · 티어 등)이 보이게 목록을 조용히 다시 불러온다
       setAttempt((value) => value + 1);
     } catch (error) {
-      toast.error(toUserMessage(error, "보상을 받지 못했어요."));
+      toast.error(toUserMessage(error, t("보상을 받지 못했어요.")));
     } finally {
       setClaiming(null);
     }
@@ -148,7 +149,7 @@ export function AchievementsView() {
         (list) => list?.map((item) => (!item.claimed && item.progress >= item.target ? { ...item, claimed: true } : item)) ?? null,
       );
       const reward = [
-        result.coin > 0 && `${formatNumber(result.coin)}코인`,
+        result.coin > 0 && t("{0}코인", { 0: formatNumber(result.coin) }),
         result.xp > 0 && `${formatNumber(result.xp)}XP`,
       ]
         .filter(Boolean)
@@ -156,14 +157,14 @@ export function AchievementsView() {
       const titles = result.titles.map((key) => titleLabel(key)).filter(Boolean);
       toast.success(
         titles.length > 0
-          ? `업적 ${result.count}개 달성! ${reward} 받았어요. 새 칭호 ${titles.length}개 — 내 프로필에서 달 수 있어요.`
-          : `업적 ${result.count}개 달성! ${reward} 받았어요.`,
+          ? t("업적 {0}개 달성! {1} 받았어요. 새 칭호 {2}개 — 내 프로필에서 달 수 있어요.", { 0: result.count, 1: reward, 2: titles.length })
+          : t("업적 {0}개 달성! {1} 받았어요.", { 0: result.count, 1: reward }),
       );
       void refreshProfile();
       // 받은 XP로 새로 달성된 업적(랭크 · 티어 등)이 보이게 목록을 조용히 다시 불러온다
       setAttempt((value) => value + 1);
     } catch (error) {
-      toast.error(toUserMessage(error, "보상을 받지 못했어요."));
+      toast.error(toUserMessage(error, t("보상을 받지 못했어요.")));
     } finally {
       setClaiming(null);
     }
@@ -175,15 +176,15 @@ export function AchievementsView() {
     <>
       <PageBreadcrumb items={[{ label: BREADCRUMB_LABELS.achievements }]} />
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h1 className="text-2xl font-extrabold tracking-tight text-ink">업적</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t("업적")}</h1>
         {achievements && (
           <div className="flex items-center gap-3">
             <span className="text-sm font-semibold text-ink-muted tabular-nums">
-              {formatNumber(doneCount)} / {formatNumber(achievements.length)} 달성
+              {t("{0} / {1} 달성", { 0: formatNumber(doneCount), 1: formatNumber(achievements.length) })}
             </span>
             <Button size="sm" disabled={readyCount === 0 || claiming !== null} onClick={() => void handleClaimAll()}>
               <CheckCheck aria-hidden />
-              {readyCount > 0 ? `한번에 받기 (${readyCount})` : "한번에 받기"}
+              {readyCount > 0 ? t("한번에 받기 ({0})", { 0: readyCount }) : t("한번에 받기")}
             </Button>
           </div>
         )}

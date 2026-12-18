@@ -9,6 +9,7 @@ import { TitleBadge } from "@/components/achievements/title-badge";
 import { NICKNAME_FALLBACK } from "@/lib/constants";
 import { formatNumber } from "@/lib/format";
 import type { LeaderboardRow } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 /** 순위표 한 사람의 프로필: 위는 그 사람의 배경 + 3D 캐릭터(그 사람의 춤), 아래는 아이콘 · 닉네임 · 티어 · XP · 순위.
  *  순위표 데이터만 써서 따로 불러오지 않는다. 닫을 때 내용이 사라지지 않게 row는 닫힌 뒤에도 그대로 둔다 */
@@ -31,7 +32,7 @@ export function RankProfileDialog({
             {/* 위쪽 여백은 닫기 버튼 자리 */}
             <div className="relative mt-7 h-72 overflow-hidden rounded-xl border border-border sm:h-80">
               <BackgroundArt assetKey={row.background_key} className="absolute inset-0 size-full" />
-              <div role="img" aria-label={`${nickname}의 캐릭터`} className="absolute inset-0">
+              <div role="img" aria-label={t("{0}의 캐릭터", { 0: nickname })} className="absolute inset-0">
                 {row.character_key ? (
                   <Character3D assetKey={row.character_key} dance={row.dance_key} />
                 ) : (
@@ -49,7 +50,7 @@ export function RankProfileDialog({
                   <span className="truncate">{nickname}</span>
                   {row.is_me && (
                     <span className="shrink-0 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold text-on-primary">
-                      나
+                      {t("나")}
                     </span>
                   )}
                 </DialogTitle>
@@ -59,8 +60,8 @@ export function RankProfileDialog({
                 </div>
               </div>
               <DialogDescription className="flex shrink-0 flex-col items-end text-xs font-semibold text-ink-muted tabular-nums">
-                <span className="text-2xl font-extrabold text-primary">{formatNumber(row.rank)}위</span>
-                전체 {formatNumber(row.total)}명 중
+                <span className="text-2xl font-extrabold text-primary">{t("{0}위", { 0: formatNumber(row.rank) })}</span>
+                {t("전체 {0}명 중", { 0: formatNumber(row.total) })}
               </DialogDescription>
             </div>
           </>

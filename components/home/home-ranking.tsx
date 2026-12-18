@@ -11,6 +11,7 @@ import { NICKNAME_FALLBACK } from "@/lib/constants";
 import { loadLeaderboard } from "@/lib/data";
 import { formatNumber } from "@/lib/format";
 import type { LeaderboardRow } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 const HOME_RANKING_SIZE = 3;
 // 1 · 2 · 3등 왕관 색
@@ -42,9 +43,9 @@ export function HomeRanking() {
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-extrabold text-ink">XP 랭킹</h2>
+        <h2 className="text-lg font-extrabold text-ink">{t("XP 랭킹")}</h2>
         <Link href="/rank" className="text-sm font-semibold text-ink-muted hover:text-primary">
-          전체 순위 →
+          {t("전체 순위 →")}
         </Link>
       </div>
       <ul className="grid gap-3 md:grid-cols-3">
@@ -66,14 +67,14 @@ export function HomeRanking() {
                     RANK_TONE[row.rank] ?? RANK_TONE[3],
                   )}
                 >
-                  {row.rank === 1 ? <Crown className="size-4" aria-label="1등" /> : row.rank}
+                  {row.rank === 1 ? <Crown className="size-4" aria-label={t("1등")} /> : row.rank}
                 </span>
                 <ProfileIcon icon={row.icon} className="size-11" />
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <p className="flex min-w-0 items-center gap-1.5 text-sm font-bold text-ink">
                     <TitleBadge titleKey={row.title_key} />
                     <span className="truncate">{row.nickname || NICKNAME_FALLBACK}</span>
-                    {row.is_me && <span className="shrink-0 text-xs text-primary">(나)</span>}
+                    {row.is_me && <span className="shrink-0 text-xs text-primary">{t("(나)")}</span>}
                   </p>
                   <div className="flex items-center gap-2">
                     <TierBadge xp={row.xp} />

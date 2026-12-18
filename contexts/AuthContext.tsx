@@ -8,6 +8,7 @@ import { LOGIN_ACHIEVEMENTS_STORAGE_KEY } from "@/lib/constants";
 import { checkIsAdmin, loadAchievements, loadProfile } from "@/lib/data";
 import { createClient } from "@/lib/supabase/client";
 import type { Achievement, Profile } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 type AuthContextValue = {
   user: User | null;
@@ -151,7 +152,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     url.searchParams.delete("auth_error");
     window.history.replaceState(null, "", url.pathname + url.search);
     // Toaster가 붙은 뒤에 띄우려고 다음 틱으로 미룬다
-    setTimeout(() => toast.error("로그인을 마치지 못했어요. 다시 시도해 주세요."), 0);
+    setTimeout(() => toast.error(t("로그인을 마치지 못했어요. 다시 시도해 주세요.")), 0);
   }, []);
 
   const refreshProfile = useCallback(async () => {
@@ -194,6 +195,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
 export function useAuth(): AuthContextValue {
   const context = useContext(AuthContext);
-  if (!context) throw new Error("useAuth는 AuthProvider 안에서만 쓸 수 있어요.");
+  if (!context) throw new Error(t("useAuth는 AuthProvider 안에서만 쓸 수 있어요."));
   return context;
 }

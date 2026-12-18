@@ -3,6 +3,7 @@
 import { PageBreadcrumb } from "@/components/layout/page-breadcrumb";
 import { useState } from "react";
 import { toast } from "sonner";
+import { OptionButtons } from "@/components/common/option-buttons";
 import { SimpleSelect, type SelectOption } from "@/components/common/simple-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +17,7 @@ import { BREADCRUMB_LABELS, DAILY_LIMIT_MAX, RETENTION_RANGE, SOUND_VOLUME_RANGE
 import { toUserMessage, updateSettings } from "@/lib/data";
 import { parseSteps } from "@/lib/fsrs";
 import type { Profile } from "@/lib/types";
+import { changeLocale, getLocale, LOCALES, t } from "@/lib/i18n";
 
 const AUTO_VOICE = "__auto";
 
@@ -48,6 +50,26 @@ function Field({ label, htmlFor, help, error, children }: {
   );
 }
 
+/** 화면 언어: 이 브라우저에 저장하고 새로고침해서 모든 문구를 바꾼다 */
+function LanguageField() {
+  const current = getLocale();
+  return (
+    <div className="rounded-2xl border border-border bg-surface">
+      <Field label={`${t("화면 언어")} · Language`} help={t("메뉴와 안내 문구의 언어예요. 바꾸면 화면을 새로 불러와요.")}>
+        <OptionButtons
+          label={t("화면 언어")}
+          options={LOCALES.map((item) => ({ value: item.code, label: item.label }))}
+          value={current}
+          onChange={(value) => {
+            const next = LOCALES.find((item) => item.code === value)?.code;
+            if (next && next !== current) changeLocale(next);
+          }}
+        />
+      </Field>
+    </div>
+  );
+}
+
 function SettingsFields({ profile }: { profile: Profile }) {
   const { refreshProfile } = useAuth();
   const { supported, voices } = useTts();
@@ -70,12 +92,12 @@ function SettingsFields({ profile }: { profile: Profile }) {
   const valid = parsedNew !== null && parsedReview !== null && parsedSteps !== null;
 
   const voiceOptions: SelectOption[] = [
-    { value: AUTO_VOICE, label: "자동 (덱 언어의 기본 음성)" },
+    { value: AUTO_VOICE, label: t("자동 (덱 언어의 기본 음성)") },
     ...voices.map((item) => ({ value: item.voiceURI, label: `${item.name} (${item.lang})` })),
   ];
   // 저장된 음성이 이 기기에 없으면 목록에 이름만 남겨 둔다
   if (voice !== AUTO_VOICE && !voices.some((item) => item.voiceURI === voice)) {
-    voiceOptions.push({ value: voice, label: "저장된 음성 (이 기기에 없음)" });
+    voiceOptions.push({ value: voice, label: t("저장된 음성 (이 기기에 없음)") });
   }
 
   async function handleSubmit(event: React.FormEvent) {
@@ -94,9 +116,9 @@ function SettingsFields({ profile }: { profile: Profile }) {
       await refreshProfile();
       saveSoundEffects(sound);
       saveSoundVolume(volume);
-      toast.success("설정을 저장했어요.");
+      toast.success(t("설정을 저장했어요."));
     } catch (error) {
-      toast.error(toUserMessage(error, "설정을 저장하지 못했어요."));
+      toast.error(toUserMessage(error, t("설정을 저장하지 못했어요.")));
     } finally {
       setBusy(false);
     }
@@ -106,12 +128,12 @@ function SettingsFields({ profile }: { profile: Profile }) {
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div className="rounded-2xl border border-border bg-surface">
         <Field
-          label="목표 기억률"
-          help="복습할 때 기억하고 있을 확률이에요. 높일수록 더 자주 복습해서 하루 복습량이 늘어나요."
+          label={t("목표 기억률")}
+          help={t("복습할 때 기억하고 있을 확률이에요. 높일수록 더 자주 복습해서 하루 복습량이 늘어나요.")}
         >
           <div className="flex items-center gap-4">
             <Slider
-              aria-label="목표 기억률"
+              aria-label={t("목표 기억률")}
               min={RETENTION_RANGE.min * 100}
               max={RETENTION_RANGE.max * 100}
               step={RETENTION_RANGE.step * 100}
@@ -123,10 +145,10 @@ function SettingsFields({ profile }: { profile: Profile }) {
           </div>
         </Field>
         <Field
-          label="신규 카드 하루 한도"
+          label={t("신규 카드 하루 한도")}
           htmlFor="new-limit"
-          help="하루에 처음 보는 카드 수예요."
-          error={parsedNew === null ? `0~${DAILY_LIMIT_MAX} 사이 숫자를 넣어 주세요.` : null}
+          help={t("하루에 처음 보는 카드 수예요.")}
+          error={parsedNew === null ? t("0~{0} 사이 숫자를 넣어 주세요.", { 0: DAILY_LIMIT_MAX }) : null}
         >
           <Input
             id="new-limit"
@@ -137,10 +159,10 @@ function SettingsFields({ profile }: { profile: Profile }) {
           />
         </Field>
         <Field
-          label="복습 하루 한도"
+          label={t("복습 하루 한도")}
           htmlFor="review-limit"
-          help="하루에 볼 복습 카드 수의 상한이에요. 학습 중인 카드는 한도와 관계없이 보여줘요."
-          error={parsedReview === null ? `0~${DAILY_LIMIT_MAX} 사이 숫자를 넣어 주세요.` : null}
+          help={t("하루에 볼 복습 카드 수의 상한이에요. 학습 중인 카드는 한도와 관계없이 보여줘요.")}
+          error={parsedReview === null ? t("0~{0} 사이 숫자를 넣어 주세요.", { 0: DAILY_LIMIT_MAX }) : null}
         >
           <Input
             id="review-limit"
@@ -151,10 +173,10 @@ function SettingsFields({ profile }: { profile: Profile }) {
           />
         </Field>
         <Field
-          label="학습 단계"
+          label={t("학습 단계")}
           htmlFor="learning-steps"
-          help="새 카드를 처음 볼 때 다시 보여줄 간격이에요. m=분, h=시간, d=일 (예: 1m 10m)"
-          error={parsedSteps === null ? "‘1m 10m’처럼 숫자와 m·h·d를 띄어 써 주세요." : null}
+          help={t("새 카드를 처음 볼 때 다시 보여줄 간격이에요. m=분, h=시간, d=일 (예: 1m 10m)")}
+          error={parsedSteps === null ? t("‘1m 10m’처럼 숫자와 m·h·d를 띄어 써 주세요.") : null}
         >
           <Input
             id="learning-steps"
@@ -164,20 +186,20 @@ function SettingsFields({ profile }: { profile: Profile }) {
           />
         </Field>
         <Field
-          label="발음 음성"
+          label={t("발음 음성")}
           htmlFor="tts-voice"
-          help="고른 음성의 언어가 덱 언어와 다르면 덱 언어의 기본 음성을 써요."
+          help={t("고른 음성의 언어가 덱 언어와 다르면 덱 언어의 기본 음성을 써요.")}
         >
           {supported ? (
             <SimpleSelect id="tts-voice" value={voice} options={voiceOptions} onValueChange={setVoice} />
           ) : (
-            <p className="text-sm text-ink-muted">이 브라우저는 음성 읽기를 지원하지 않아요.</p>
+            <p className="text-sm text-ink-muted">{t("이 브라우저는 음성 읽기를 지원하지 않아요.")}</p>
           )}
         </Field>
         <Field
-          label="단어 자동 발음"
+          label={t("단어 자동 발음")}
           htmlFor="tts-autoplay"
-          help="간격 반복학습과 플래시카드에서 단어가 나올 때 발음을 들려줘요. 꺼도 스피커 버튼으로 들을 수 있어요."
+          help={t("간격 반복학습과 플래시카드에서 단어가 나올 때 발음을 들려줘요. 꺼도 스피커 버튼으로 들을 수 있어요.")}
         >
           <Switch
             id="tts-autoplay"
@@ -186,13 +208,13 @@ function SettingsFields({ profile }: { profile: Profile }) {
             onCheckedChange={(checked) => setAutoplay(checked)}
           />
         </Field>
-        <Field label="효과음" htmlFor="sound-effects" help="보물상자를 열 때 소리를 내요. 이 기기에만 적용돼요.">
+        <Field label={t("효과음")} htmlFor="sound-effects" help={t("보물상자를 열 때 소리를 내요. 이 기기에만 적용돼요.")}>
           <Switch id="sound-effects" checked={sound} onCheckedChange={(checked) => setSound(checked)} />
         </Field>
-        <Field label="효과음 크기" help="효과음을 끄면 조절할 수 없어요.">
+        <Field label={t("효과음 크기")} help={t("효과음을 끄면 조절할 수 없어요.")}>
           <div className="flex items-center gap-4">
             <Slider
-              aria-label="효과음 크기"
+              aria-label={t("효과음 크기")}
               min={SOUND_VOLUME_RANGE.min}
               max={SOUND_VOLUME_RANGE.max}
               step={SOUND_VOLUME_RANGE.step}
@@ -206,7 +228,7 @@ function SettingsFields({ profile }: { profile: Profile }) {
         </Field>
       </div>
       <Button type="submit" size="lg" className="self-end" disabled={busy || !valid}>
-        {busy ? "저장 중…" : "저장"}
+        {busy ? t("저장 중…") : t("저장")}
       </Button>
     </form>
   );
@@ -218,7 +240,8 @@ export function SettingsForm() {
   return (
     <>
       <PageBreadcrumb items={[{ label: BREADCRUMB_LABELS.settings }]} />
-      <h1 className="text-2xl font-extrabold tracking-tight text-ink">학습 설정</h1>
+      <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t("학습 설정")}</h1>
+      <LanguageField />
       <SettingsFields key={profile.id} profile={profile} />
     </>
   );

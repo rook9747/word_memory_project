@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useLibrary } from "@/contexts/LibraryContext";
+import { t } from "@/lib/i18n";
 
 /** 브레드크럼 줄 오른쪽: 내 덱 목록에서 골라 그 덱 화면으로 이동 */
 export function DeckSwitcher({ currentId }: { currentId?: string }) {
@@ -21,7 +22,7 @@ export function DeckSwitcher({ currentId }: { currentId?: string }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="outline" data-icon="inline-end" />}>
-        다른 덱으로 이동
+        {t("다른 덱으로 이동")}
         <ChevronDown />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">

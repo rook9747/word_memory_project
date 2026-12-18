@@ -70,6 +70,7 @@ import {
   type QueueEntry,
   resolveScope,
 } from "@/lib/write-quiz";
+import { t } from "@/lib/i18n";
 
 type Feedback =
   | { kind: "correct" }
@@ -201,11 +202,11 @@ export function WriteSession({ mode, deckId }: { mode: WriteMode; deckId: string
     return (
       <WriteFrame mode={mode}>
         <StudyMessage
-          title="덱이 없어요"
-          description="덱을 만들거나 가져온 뒤 시작할 수 있어요."
+          title={t("덱이 없어요")}
+          description={t("덱을 만들거나 가져온 뒤 시작할 수 있어요.")}
           actions={
             <Link href="/decks" className={buttonVariants()}>
-              내 덱으로
+              {t("내 덱으로")}
             </Link>
           }
         />
@@ -238,10 +239,10 @@ function WriteDeck({ mode, deckId }: { mode: WriteMode; deckId: string }) {
     return (
       <WriteFrame mode={mode}>
         <StudyMessage
-          title="덱을 찾을 수 없어요"
+          title={t("덱을 찾을 수 없어요")}
           actions={
             <Link href="/decks" className={buttonVariants()}>
-              내 덱으로
+              {t("내 덱으로")}
             </Link>
           }
         />
@@ -275,7 +276,7 @@ function WriteHeader({
     <header className="sticky top-0 z-10 shrink-0 border-b border-border bg-surface">
       <div className="mx-auto flex h-14 w-full max-w-4xl items-center gap-2 px-2 sm:h-16 sm:gap-4 sm:px-6">
         <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-3">
-          <Button variant="ghost" size="icon" className="shrink-0 rounded-full text-ink-muted" aria-label="학습 나가기" onClick={onClose}>
+          <Button variant="ghost" size="icon" className="shrink-0 rounded-full text-ink-muted" aria-label={t("학습 나가기")} onClick={onClose}>
             <X className="size-5" />
           </Button>
           <div className="min-w-0">
@@ -285,17 +286,17 @@ function WriteHeader({
                 <span className="font-mono text-xs font-bold whitespace-nowrap text-ink tabular-nums">
                   {formatNumber(progress.position)} / {formatNumber(progress.total)}
                 </span>
-                <Badge className="bg-success-soft font-bold text-success-ink tabular-nums">맞힘 {formatNumber(progress.correct)}</Badge>
+                <Badge className="bg-success-soft font-bold text-success-ink tabular-nums">{t("맞힘 {0}", { 0: formatNumber(progress.correct) })}</Badge>
               </div>
             ) : (
-              <p className="truncate text-sm font-extrabold text-ink">쓰기 · 받아쓰기</p>
+              <p className="truncate text-sm font-extrabold text-ink">{t("쓰기 · 받아쓰기")}</p>
             )}
           </div>
         </div>
 
         <Tabs value={mode} onValueChange={(value) => onModeChange(value as WriteMode)} className="shrink-0">
           <TabsList
-            aria-label="학습 유형"
+            aria-label={t("학습 유형")}
             className="h-auto rounded-full border border-border bg-surface-subtle p-1 group-data-horizontal/tabs:h-auto"
           >
             {WRITE_MODES.map((item) => (
@@ -318,7 +319,7 @@ function WriteHeader({
               variant="ghost"
               size="icon"
               className={cn("rounded-full", star.starred ? "text-coin" : "text-ink-muted")}
-              aria-label={star.starred ? "별표 해제" : "별표"}
+              aria-label={star.starred ? t("별표 해제") : t("별표")}
               aria-pressed={star.starred}
               disabled={star.busy}
               onMouseDown={keepFocus}
@@ -332,12 +333,12 @@ function WriteHeader({
               variant="ghost"
               size="sm"
               className="rounded-full text-xs font-bold text-ink-muted"
-              aria-label="설정"
+              aria-label={t("설정")}
               onClick={onSettings}
               data-icon="inline-start"
             >
               <SlidersHorizontal />
-              <span className="hidden sm:inline">설정</span>
+              <span className="hidden sm:inline">{t("설정")}</span>
             </Button>
           )}
         </div>
@@ -346,7 +347,7 @@ function WriteHeader({
         <div
           className="h-1 w-full bg-surface-subtle"
           role="progressbar"
-          aria-label="진행"
+          aria-label={t("진행")}
           aria-valuemin={0}
           aria-valuemax={progress.total}
           aria-valuenow={progress.done}
@@ -379,7 +380,7 @@ function LetterHintBox({ answer, revealed }: { answer: string; revealed: number 
   const hint = letterHint(answer, revealed);
   return (
     <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/15 bg-primary-soft/60 px-4 py-2.5">
-      <span className="shrink-0 text-xs font-bold text-primary">글자 힌트 ({formatNumber(revealed)}글자 공개)</span>
+      <span className="shrink-0 text-xs font-bold text-primary">{t("글자 힌트 ({0}글자 공개)", { 0: formatNumber(revealed) })}</span>
       <span className="flex flex-wrap justify-end gap-x-1 font-mono text-base font-bold text-ink">
         {[...hint].map((ch, i) => (
           <span key={`${i}-${ch}`} className={ch === " " ? "w-2" : undefined}>
@@ -395,7 +396,7 @@ function ExampleHintBox({ sentence }: { sentence: string }) {
   const parts = sentence.split("____");
   return (
     <div className="flex flex-col gap-1 rounded-xl border border-border bg-canvas px-4 py-3">
-      <span className="text-[11px] font-bold text-ink-subtle">예문 힌트</span>
+      <span className="text-[11px] font-bold text-ink-subtle">{t("예문 힌트")}</span>
       <p className="text-sm font-semibold break-words text-ink">
         {parts.map((part, i) => (
           <span key={`${i}-${part}`}>
@@ -414,7 +415,7 @@ const DIFF_TONES: Record<DiffPart["kind"], string> = {
   missing: "rounded bg-coin-soft px-0.5 text-coin-ink",
   extra: "text-ink-subtle line-through",
 };
-const DIFF_LABELS = { wrong: "틀림", missing: "빠짐", extra: "남음" } as const;
+const DIFF_LABELS = { wrong: t("틀림"), missing: t("빠짐"), extra: t("남음") } as const;
 
 /** 내 답 글자 비교: 틀림 · 빠짐(정답에만 있는 글자) · 남음(내 답에만 있는 글자) */
 function DiffText({ parts }: { parts: DiffPart[] }) {
@@ -511,7 +512,7 @@ function WriteQuiz({
   const spellStatus: SpellStatus = !voicesReady ? "checking" : !supported ? "unsupported" : voice ? "ready" : "no_voice";
   const spellAvailable = spellStatus === "ready" || spellStatus === "checking";
   const voiceLabel = `${(voice?.lang ?? ttsLang(deck.lang_front)).replace("_", "-").toUpperCase()} · ${
-    voice && profile?.tts_voice === voice.voiceURI ? voice.name : "기본 음성"
+    voice && profile?.tts_voice === voice.voiceURI ? voice.name : t("기본 음성")
   }`;
 
   /** 단어 발음. 정해진 시간 안에 시작하지 않거나 실패하면 재생 버튼을 강조한다 */
@@ -669,7 +670,7 @@ function WriteQuiz({
       checkAchievements();
     } catch (err) {
       setSaveState("failed");
-      toast.error(toUserMessage(err, "학습 기록을 저장하지 못했어요."));
+      toast.error(toUserMessage(err, t("학습 기록을 저장하지 못했어요.")));
     }
   }
 
@@ -779,7 +780,7 @@ function WriteQuiz({
       const next = await toggleStar(id);
       setStates((prev) => withStarred(prev, id, next));
     } catch (err) {
-      toast.error(toUserMessage(err, "별표를 바꾸지 못했어요."));
+      toast.error(toUserMessage(err, t("별표를 바꾸지 못했어요.")));
     } finally {
       setStarBusy(false);
     }
@@ -801,8 +802,8 @@ function WriteQuiz({
     }
     setStates((prev) => done.reduce((map, [id, starred]) => withStarred(map, id, starred), prev));
     setStarBusy(false);
-    if (failed > 0) toast.error(`${formatNumber(failed)}개는 별표하지 못했어요. 잠시 후 다시 시도해 주세요.`);
-    else toast.success(`틀린 단어 ${formatNumber(done.length)}개에 별표했어요.`);
+    if (failed > 0) toast.error(t("{0}개는 별표하지 못했어요. 잠시 후 다시 시도해 주세요.", { 0: formatNumber(failed) }));
+    else toast.success(t("틀린 단어 {0}개에 별표했어요.", { 0: formatNumber(done.length) }));
   }
 
   function changeMode(next: WriteMode) {
@@ -910,20 +911,20 @@ function WriteQuiz({
   const isLast = round.index + 1 >= afterQuestion(round.queue, entry, firstResult?.correct ?? true).length;
   const placeholder = !feedback
     ? mode === "write"
-      ? "정답 단어를 입력하세요..."
-      : "들린 단어의 철자를 입력하세요..."
+      ? t("정답 단어를 입력하세요...")
+      : t("들린 단어의 철자를 입력하세요...")
     : typingAllowed
-      ? "정답을 따라 입력하세요..."
-      : "Enter를 누르면 다음으로 넘어가요";
+      ? t("정답을 따라 입력하세요...")
+      : t("Enter를 누르면 다음으로 넘어가요");
   const submitLabel = !feedback
     ? mode === "write"
-      ? "제출하기"
-      : "확인"
+      ? t("제출하기")
+      : t("확인")
     : typingAllowed
-      ? "따라 쓰기 확인"
+      ? t("따라 쓰기 확인")
       : isLast
-        ? "결과 보기"
-        : "다음";
+        ? t("결과 보기")
+        : t("다음");
 
   let panel: React.ReactNode = null;
   if (feedback?.kind === "correct") {
@@ -935,7 +936,7 @@ function WriteQuiz({
       >
         <CircleCheck className="size-6 shrink-0 text-success" aria-hidden />
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-extrabold text-success-ink">정답이에요{q.hints > 0 ? " · 힌트 사용" : ""}</p>
+          <p className="text-xs font-extrabold text-success-ink">{t("정답이에요{0}", { 0: q.hints > 0 ? t(" · 힌트 사용") : "" })}</p>
           <p className="font-mono text-lg font-extrabold break-words text-ink">{card.front}</p>
           {mode === "spell" && <p className="text-sm break-words whitespace-pre-line text-ink-muted">{card.back}</p>}
         </div>
@@ -948,34 +949,34 @@ function WriteQuiz({
           <div className="flex items-center gap-2">
             <CircleX className="size-5 shrink-0 text-error" aria-hidden />
             <span className="text-xs font-extrabold text-error-ink">
-              {feedback.gaveUp ? "모르겠어요 · 정답을 확인하세요" : feedback.almost ? "오답 · 철자 1글자가 달라요" : "오답"}
+              {feedback.gaveUp ? t("모르겠어요 · 정답을 확인하세요") : feedback.almost ? t("오답 · 철자 1글자가 달라요") : t("오답")}
             </span>
           </div>
           {feedback.almost && (
             <Button size="xs" variant="outline" className="shrink-0 rounded-full" onMouseDown={keepFocus} onClick={acceptAlmost}>
-              정답으로 인정
+              {t("정답으로 인정")}
             </Button>
           )}
         </div>
         <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-surface px-4 py-3">
           {!feedback.gaveUp && (
             <div className="flex min-w-0 flex-col gap-1">
-              <span className="text-[11px] font-bold text-ink-subtle">내 답 (철자 비교)</span>
+              <span className="text-[11px] font-bold text-ink-subtle">{t("내 답 (철자 비교)")}</span>
               <DiffText parts={diffAnswer(feedback.given, feedback.answer)} />
             </div>
           )}
           <div className={cn("flex min-w-0 flex-col gap-1", !feedback.gaveUp && "text-right")}>
-            <span className="text-[11px] font-bold text-ink-subtle">정답</span>
+            <span className="text-[11px] font-bold text-ink-subtle">{t("정답")}</span>
             <p className="font-mono text-base font-extrabold break-words text-primary">{card.front}</p>
           </div>
         </div>
-        {mode === "spell" && <p className="text-xs font-semibold break-words text-ink-muted">뜻: {card.back}</p>}
+        {mode === "spell" && <p className="text-xs font-semibold break-words text-ink-muted">{t("뜻: {0}", { 0: card.back })}</p>}
         {settings.followTyping && (
           <p className="text-xs font-semibold text-error-ink">
-            따라 쓰기: 아래 입력창에 정답 <strong className="font-mono">{primary}</strong>를 한 번 입력해야 다음 문제로 넘어가요.
+            {t("따라 쓰기: 아래 입력창에 정답")}{" "}<strong className="font-mono">{primary}</strong>{t("를 한 번 입력해야 다음 문제로 넘어가요.")}
           </p>
         )}
-        {q.followError && <p className="text-xs font-bold text-error-ink">정답과 달라요. 철자를 확인하고 다시 입력해 주세요.</p>}
+        {q.followError && <p className="text-xs font-bold text-error-ink">{t("정답과 달라요. 철자를 확인하고 다시 입력해 주세요.")}</p>}
       </section>
     );
   } else if (q.notice) {
@@ -992,8 +993,8 @@ function WriteQuiz({
         )}
         <p className="text-xs font-bold text-coin-ink">
           {q.notice.kind === "wrong_ime"
-            ? "한글이 입력되었어요. 한/영 키를 눌러 영문으로 바꾼 뒤 다시 입력해 주세요. (오답 처리 안 됨)"
-            : `‘${q.notice.given}’도 뜻이 비슷하지만 찾는 단어가 아니에요. 첫 글자는 ‘${q.notice.firstLetter}’예요. (오답 처리 안 됨)`}
+            ? t("한글이 입력되었어요. 한/영 키를 눌러 영문으로 바꾼 뒤 다시 입력해 주세요. (오답 처리 안 됨)")
+            : t("‘{0}’도 뜻이 비슷하지만 찾는 단어가 아니에요. 첫 글자는 ‘{1}’예요. (오답 처리 안 됨)", { 0: q.notice.given, 1: q.notice.firstLetter })}
         </p>
       </section>
     );
@@ -1030,16 +1031,16 @@ function WriteQuiz({
             <div className="flex w-full items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-primary">{WRITE_PROMPTS[mode]}</span>
-                {entry.retry && <span className="rounded-full bg-coin-soft px-3 py-1 text-xs font-bold text-coin-ink">다시 풀기</span>}
+                {entry.retry && <span className="rounded-full bg-coin-soft px-3 py-1 text-xs font-bold text-coin-ink">{t("다시 풀기")}</span>}
               </div>
               <span className="min-w-0 truncate text-xs font-medium text-ink-subtle">
-                {mode === "write" ? `따라 쓰기 ${settings.followTyping ? "켬" : "끔"}` : voiceLabel}
+                {mode === "write" ? t("따라 쓰기 {0}", { 0: settings.followTyping ? t("켬") : t("끔") }) : voiceLabel}
               </span>
             </div>
 
             {mode === "write" ? (
               <div className="flex flex-col gap-2 py-1 sm:py-3">
-                <span className="text-xs font-bold text-ink-subtle">뜻</span>
+                <span className="text-xs font-bold text-ink-subtle">{t("뜻")}</span>
                 <h1 className="text-2xl font-extrabold tracking-tight break-words whitespace-pre-line text-ink sm:text-3xl">
                   {card.back}
                 </h1>
@@ -1048,7 +1049,7 @@ function WriteQuiz({
               <div className="flex flex-col items-center gap-4 py-1 sm:py-4">
                 <Button
                   size="icon"
-                  aria-label="발음 다시 듣기"
+                  aria-label={t("발음 다시 듣기")}
                   onMouseDown={keepFocus}
                   onClick={() => replay()}
                   className={cn("size-16 rounded-full sm:size-24", audioBlocked && "ring-4 ring-coin/60")}
@@ -1057,7 +1058,7 @@ function WriteQuiz({
                 </Button>
                 {audioBlocked && (
                   <p role="status" className="text-xs font-bold text-coin-ink">
-                    소리가 나지 않았어요. 재생 버튼을 눌러 들어 보세요.
+                    {t("소리가 나지 않았어요. 재생 버튼을 눌러 들어 보세요.")}
                   </p>
                 )}
                 <div className="flex flex-wrap items-center justify-center gap-2.5">
@@ -1070,7 +1071,7 @@ function WriteQuiz({
                     className="rounded-full bg-primary-soft text-xs font-extrabold text-primary hover:bg-primary-soft/70"
                   >
                     <RotateCcw />
-                    다시 듣기 (Alt+R)
+                    {t("다시 듣기 (Alt+R)")}
                   </Button>
                   <Button
                     size="sm"
@@ -1081,7 +1082,7 @@ function WriteQuiz({
                     className="rounded-full bg-canvas text-xs font-bold"
                   >
                     <Snail className="text-ink-muted" />
-                    느리게 {SPELL_SLOW_RATE}x
+                    {t("느리게 {0}x", { 0: SPELL_SLOW_RATE })}
                   </Button>
                 </div>
               </div>
@@ -1095,7 +1096,7 @@ function WriteQuiz({
                     aria-pressed={q.meaningOpen}
                     onClick={() => updateQuestion({ meaningOpen: !q.meaningOpen })}
                   >
-                    {q.meaningOpen ? "뜻 숨기기" : "뜻 보기"}
+                    {q.meaningOpen ? t("뜻 숨기기") : t("뜻 보기")}
                   </HintButton>
                 )}
                 <HintButton
@@ -1103,7 +1104,7 @@ function WriteQuiz({
                   disabled={feedback !== null || q.hints >= maxHints}
                   onClick={() => updateQuestion({ hints: Math.min(q.hints + 1, maxHints) })}
                 >
-                  앞 글자 힌트{q.hints > 0 ? ` (${q.hints}/${maxHints})` : ""}
+                  {t("앞 글자 힌트{0}", { 0: q.hints > 0 ? ` (${q.hints}/${maxHints})` : "" })}
                 </HintButton>
                 {example && (
                   <HintButton
@@ -1111,13 +1112,13 @@ function WriteQuiz({
                     aria-pressed={q.exampleOpen}
                     onClick={() => updateQuestion({ exampleOpen: !q.exampleOpen })}
                   >
-                    예문 힌트
+                    {t("예문 힌트")}
                   </HintButton>
                 )}
               </div>
               {mode === "spell" && q.meaningOpen && (
                 <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-canvas px-4 py-3">
-                  <span className="shrink-0 text-xs font-bold text-ink-subtle">뜻</span>
+                  <span className="shrink-0 text-xs font-bold text-ink-subtle">{t("뜻")}</span>
                   <span className="text-right text-sm font-extrabold break-words whitespace-pre-line text-ink">{card.back}</span>
                 </div>
               )}
@@ -1135,7 +1136,7 @@ function WriteQuiz({
           <Input
             ref={inputRef}
             type="text"
-            aria-label={mode === "write" ? "단어 입력" : "철자 입력"}
+            aria-label={mode === "write" ? t("단어 입력") : t("철자 입력")}
             value={value}
             onChange={(event) => {
               if (!typingAllowed) return;
@@ -1160,7 +1161,7 @@ function WriteQuiz({
           <div className="flex items-center gap-3">
             {!feedback && (
               <Button variant="outline" size="lg" className="rounded-xl text-xs font-bold text-ink-muted" onMouseDown={keepFocus} onClick={giveUp}>
-                모르겠어요
+                {t("모르겠어요")}
               </Button>
             )}
             <Button size="lg" className="flex-1 gap-2 rounded-xl text-sm font-extrabold" onMouseDown={keepFocus} onClick={submit}>
@@ -1174,8 +1175,8 @@ function WriteQuiz({
       <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
         <DialogContent finalFocus={inputRef}>
           <DialogHeader>
-            <DialogTitle>{WRITE_MODE_LABELS[mode]} 설정</DialogTitle>
-            <DialogDescription>범위·문제 수·순서는 다음에 시작할 때 적용돼요.</DialogDescription>
+            <DialogTitle>{t("{0} 설정", { 0: WRITE_MODE_LABELS[mode] })}</DialogTitle>
+            <DialogDescription>{t("범위·문제 수·순서는 다음에 시작할 때 적용돼요.")}</DialogDescription>
           </DialogHeader>
           <WriteSettingsFields
             settings={settings}
@@ -1193,9 +1194,9 @@ function WriteQuiz({
         onOpenChange={(open) => {
           if (!open) setLeave(null);
         }}
-        title="학습을 그만둘까요?"
-        description="지금 나가면 이번 학습 기록은 저장되지 않아요."
-        confirmLabel="나가기"
+        title={t("학습을 그만둘까요?")}
+        description={t("지금 나가면 이번 학습 기록은 저장되지 않아요.")}
+        confirmLabel={t("나가기")}
         onConfirm={async () => {
           if (!leave) return;
           if (leave.replace) router.replace(leave.href);

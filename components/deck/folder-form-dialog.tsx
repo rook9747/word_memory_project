@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { useLibrary } from "@/contexts/LibraryContext";
 import { createFolder, renameFolder, toUserMessage } from "@/lib/data";
 import type { Folder } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 /** 폴더 만들기·이름 바꾸기 */
 export function FolderFormDialog({
@@ -42,18 +43,18 @@ export function FolderFormDialog({
       if (folder) {
         await renameFolder(folder.id, name);
         await reload();
-        toast.success("폴더 이름을 바꿨어요.");
+        toast.success(t("폴더 이름을 바꿨어요."));
       } else {
         const created = await createFolder(name);
         if (onCreated) await onCreated(created);
         else {
           await reload();
-          toast.success("폴더를 만들었어요.");
+          toast.success(t("폴더를 만들었어요."));
         }
       }
       onOpenChange(false);
     } catch (error) {
-      toast.error(toUserMessage(error, "폴더를 저장하지 못했어요."));
+      toast.error(toUserMessage(error, t("폴더를 저장하지 못했어요.")));
     } finally {
       setBusy(false);
     }
@@ -64,10 +65,10 @@ export function FolderFormDialog({
       <DialogContent>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <DialogHeader>
-            <DialogTitle>{folder ? "폴더 이름 바꾸기" : "새 폴더 만들기"}</DialogTitle>
+            <DialogTitle>{folder ? t("폴더 이름 바꾸기") : t("새 폴더 만들기")}</DialogTitle>
           </DialogHeader>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="folder-name">폴더 이름</Label>
+            <Label htmlFor="folder-name">{t("폴더 이름")}</Label>
             <Input
               id="folder-name"
               value={name}
@@ -75,13 +76,13 @@ export function FolderFormDialog({
               required
               autoFocus
               onChange={(e) => setName(e.target.value)}
-              placeholder="예: 2026 토익 고득점"
+              placeholder={t("예: 2026 토익 고득점")}
               className="h-10 rounded-xl"
             />
           </div>
           <DialogFooter>
             <Button type="submit" disabled={busy || !name.trim()}>
-              {busy ? "저장 중…" : "저장"}
+              {busy ? t("저장 중…") : t("저장")}
             </Button>
           </DialogFooter>
         </form>

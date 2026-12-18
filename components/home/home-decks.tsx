@@ -6,6 +6,7 @@ import type { DeckOverview } from "@/hooks/use-study-overview";
 import { HOME_DECK_COUNT } from "@/lib/constants";
 import { deckLanguages, formatNumber } from "@/lib/format";
 import type { Deck } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 /** 시안 모양의 덱 카드. 누르면 덱 화면(학습 모드 고르기)으로 간다. 막대는 숙련 카드 비율 */
 function HomeDeckCard({ deck, overview }: { deck: Deck; overview: DeckOverview | undefined }) {
@@ -27,7 +28,7 @@ function HomeDeckCard({ deck, overview }: { deck: Deck; overview: DeckOverview |
         </div>
         <h3 className="mt-1 text-base font-extrabold text-ink">{deck.title}</h3>
         <p className="text-xs text-ink-muted tabular-nums">
-          총 {formatNumber(cardCount)}단어 · 기억 유지율 {retention === null ? "—" : `${Math.round(retention * 100)}%`}
+          {t("총 {0}단어 · 기억 유지율 {1}", { 0: formatNumber(cardCount), 1: retention === null ? "—" : `${Math.round(retention * 100)}%` })}
         </p>
       </div>
       <div className="flex flex-col gap-2">
@@ -41,9 +42,9 @@ function HomeDeckCard({ deck, overview }: { deck: Deck; overview: DeckOverview |
         </div>
         <div className="flex items-center justify-between pt-1">
           <span className="text-xs font-semibold text-ink-muted tabular-nums">
-            숙련 {formatNumber(mastered)} / {formatNumber(cardCount)}
+            {t("숙련 {0} / {1}", { 0: formatNumber(mastered), 1: formatNumber(cardCount) })}
           </span>
-          <span className="text-xs font-bold text-primary">학습하기 →</span>
+          <span className="text-xs font-bold text-primary">{t("학습하기 →")}</span>
         </div>
       </div>
     </Link>
@@ -65,7 +66,7 @@ export function HomeDecks({
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-extrabold text-ink">내 단어 덱</h2>
+        <h2 className="text-lg font-extrabold text-ink">{t("내 단어 덱")}</h2>
         <div className="flex items-center gap-2">
           <Button
             type="button"
@@ -74,10 +75,10 @@ export function HomeDecks({
             className="font-semibold text-ink-muted hover:text-ink"
             onClick={onImport}
           >
-            엑셀/CSV 복붙 가져오기
+            {t("엑셀/CSV 복붙 가져오기")}
           </Button>
           <Link href="/decks" className={buttonVariants({ variant: "link", size: "sm", className: "px-2 font-bold" })}>
-            전체 보기
+            {t("전체 보기")}
           </Link>
         </div>
       </div>

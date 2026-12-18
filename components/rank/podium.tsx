@@ -10,6 +10,7 @@ import { ProfileIcon } from "@/components/profile/profile-icon";
 import { NICKNAME_FALLBACK, PODIUM_CONFETTI, PODIUM_ENTRANCE_GAP, PODIUM_SIZE } from "@/lib/constants";
 import { formatNumber } from "@/lib/format";
 import type { LeaderboardRow } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 /** 받침대 · 칸 테두리 색은 실제 순위로 (XP가 같아 1위가 둘이면 둘 다 금) */
 const MEDALS = [
@@ -126,7 +127,7 @@ function PodiumSeat({
             <span className="truncate text-xs font-bold text-on-primary sm:text-sm">{nickname}</span>
             {row.is_me && (
               <span className="shrink-0 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold text-on-primary">
-                나
+                {t("나")}
               </span>
             )}
           </span>
@@ -136,7 +137,7 @@ function PodiumSeat({
           {/* 3D 캔버스를 버튼 안에 넣지 않으려고 자리 전체를 덮는 투명 버튼 */}
           <button
             type="button"
-            aria-label={`${formatNumber(row.rank)}위 ${nickname}${row.is_me ? " (나)" : ""}, 프로필 보기`}
+            aria-label={t("{0}위 {1}{2}, 프로필 보기", { 0: formatNumber(row.rank), 1: nickname, 2: row.is_me ? t(" (나)") : "" })}
             onClick={() => onOpen(row)}
             className="absolute inset-0 z-10 rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           />
@@ -200,7 +201,7 @@ export function Podium({
   return (
     <section
       ref={ref}
-      aria-label="1 · 2 · 3등 시상대"
+      aria-label={t("1 · 2 · 3등 시상대")}
       className="relative overflow-clip rounded-2xl border border-legendary-card bg-legendary-bg px-3 pt-6 sm:px-6 sm:pt-8"
     >
       <Spotlights />

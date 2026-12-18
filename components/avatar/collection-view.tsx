@@ -16,6 +16,7 @@ import { compareItems, itemsOfSlot, parseAvatarConfig } from "@/lib/avatar";
 import { BREADCRUMB_LABELS, COLLECTION_PAGE_SIZE, ITEM_SLOT_LABELS, ITEM_SLOTS, type ItemSlot } from "@/lib/constants";
 import { formatNumber } from "@/lib/format";
 import type { Item } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 /** 도감을 연 곳: 브레드크럼의 앞 단계 */
 const PARENT = {
@@ -24,9 +25,9 @@ const PARENT = {
 } as const;
 
 const NO_OWNED: Record<ItemSlot, string> = {
-  character: "아직 가진 캐릭터가 없어요",
-  background: "아직 가진 배경이 없어요",
-  dance: "아직 가진 춤이 없어요",
+  character: t("아직 가진 캐릭터가 없어요"),
+  background: t("아직 가진 배경이 없어요"),
+  dance: t("아직 가진 춤이 없어요"),
 };
 
 /**
@@ -98,7 +99,7 @@ export function CollectionView({ from }: { from: keyof typeof PARENT }) {
                 const list = collect(key);
                 return (
                   <span key={key} className={cn("col-start-1 row-start-1", key !== slot && "invisible")}>
-                    {ITEM_SLOT_LABELS[key]} 도감
+                    {t("{0} 도감", { 0: ITEM_SLOT_LABELS[key] })}
                     {catalog && (
                       <span className="text-primary tabular-nums">
                         {" "}
@@ -111,7 +112,7 @@ export function CollectionView({ from }: { from: keyof typeof PARENT }) {
             </h1>
             <div
               role="tablist"
-              aria-label="도감 분류"
+              aria-label={t("도감 분류")}
               className="flex w-fit items-center rounded-full border border-border bg-surface p-1"
             >
               {ITEM_SLOTS.map((key) => {
@@ -149,7 +150,7 @@ export function CollectionView({ from }: { from: keyof typeof PARENT }) {
                 }}
               />
               <Label htmlFor={`${id}-owned`} className="text-xs font-bold text-ink-muted">
-                가진 것만 보기
+                {t("가진 것만 보기")}
               </Label>
             </div>
           )}

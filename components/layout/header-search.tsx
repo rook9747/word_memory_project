@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { useLibrary } from "@/contexts/LibraryContext";
 import { SEARCH_DEBOUNCE_MS, SEARCH_LIBRARY_LIMIT, SEARCH_WORD_LIMIT } from "@/lib/constants";
 import { searchCards, type CardSearchResult } from "@/lib/data";
+import { t } from "@/lib/i18n";
 
 /** 단어 결과는 그 덱 화면의 카드 검색을 단어로 채워 연다 */
 function wordHref(card: CardSearchResult) {
@@ -78,7 +79,7 @@ export function HeaderSearch() {
         .catch(() => {
           if (cancelled) return;
           setWords({ query: q, items: [] });
-          toast.error("단어를 검색하지 못했어요.");
+          toast.error(t("단어를 검색하지 못했어요."));
         });
     }, SEARCH_DEBOUNCE_MS);
     return () => {
@@ -145,21 +146,21 @@ export function HeaderSearch() {
         }}
         onFocus={() => setOpen(true)}
         onKeyDown={handleInputKeyDown}
-        placeholder="내 덱, 단어, 폴더 검색 (예: 토익, JLPT N1)..."
-        aria-label="내 덱, 단어, 폴더 검색"
+        placeholder={t("내 덱, 단어, 폴더 검색 (예: 토익, JLPT N1)...")}
+        aria-label={t("내 덱, 단어, 폴더 검색")}
         className="h-10 rounded-full border-transparent bg-surface-subtle pr-4 pl-10 text-sm text-ink placeholder:text-ink-subtle focus-visible:border-primary focus-visible:bg-surface focus-visible:ring-2 focus-visible:ring-primary/20"
       />
       {open && q && (
         // 결과를 누를 때 입력창 포커스가 빠져 상자가 먼저 닫히지 않게 한다
         <div
           ref={panelRef}
-          aria-label="검색 결과"
+          aria-label={t("검색 결과")}
           onMouseDown={(event) => event.preventDefault()}
           onKeyDown={handlePanelKeyDown}
           className="absolute top-full right-0 left-0 z-40 mt-2 max-h-[70vh] overflow-y-auto rounded-xl border border-border bg-surface p-1.5 shadow-lg"
         >
           {deckResults.length > 0 && (
-            <ResultGroup label="덱">
+            <ResultGroup label={t("덱")}>
               {deckResults.map((deck) => (
                 <ResultLink key={deck.id} href={`/decks/${deck.id}`} onSelect={reset}>
                   <Layers className="size-4 shrink-0 text-ink-subtle" aria-hidden />
@@ -169,7 +170,7 @@ export function HeaderSearch() {
             </ResultGroup>
           )}
           {folderResults.length > 0 && (
-            <ResultGroup label="폴더">
+            <ResultGroup label={t("폴더")}>
               {folderResults.map((folder) => (
                 <ResultLink key={folder.id} href={`/decks?folder=${folder.id}`} onSelect={reset}>
                   <Folder className="size-4 shrink-0 text-ink-subtle" aria-hidden />
@@ -179,10 +180,10 @@ export function HeaderSearch() {
             </ResultGroup>
           )}
           {wordsLoading ? (
-            <p className="px-2.5 py-2 text-xs text-ink-subtle">단어 찾는 중…</p>
+            <p className="px-2.5 py-2 text-xs text-ink-subtle">{t("단어 찾는 중…")}</p>
           ) : (
             wordResults.length > 0 && (
-              <ResultGroup label="단어">
+              <ResultGroup label={t("단어")}>
                 {wordResults.map((card) => (
                   <ResultLink key={card.id} href={wordHref(card)} onSelect={reset}>
                     <span className="flex min-w-0 flex-col">
@@ -196,7 +197,7 @@ export function HeaderSearch() {
               </ResultGroup>
             )
           )}
-          {empty && <p className="px-2.5 py-3 text-center text-sm text-ink-muted">검색 결과가 없어요</p>}
+          {empty && <p className="px-2.5 py-3 text-center text-sm text-ink-muted">{t("검색 결과가 없어요")}</p>}
         </div>
       )}
     </div>

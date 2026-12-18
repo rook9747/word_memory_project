@@ -5,26 +5,27 @@ import { formatNumber } from "@/lib/format";
 import type { ColumnMapping } from "@/lib/import/parse";
 import { type MeaningSide, splitMeaningAndExamples } from "@/lib/import/apkg/split";
 import type { ApkgParsed, ApkgSelection, FieldRole } from "@/lib/import/apkg/types";
+import { t } from "@/lib/i18n";
 
 /** 만든 행의 열 순서 */
 export const APKG_ROW_MAPPING: ColumnMapping = { front: 0, back: 1, example: 2, note: 3 };
 
 export const FIELD_ROLE_LABELS: Record<FieldRole, string> = {
-  front: "단어",
-  back: "뜻",
-  example: "예문",
-  exampleTranslation: "예문 뜻",
-  note: "메모",
-  none: "사용 안 함",
+  front: t("단어"),
+  back: t("뜻"),
+  example: t("예문"),
+  exampleTranslation: t("예문 뜻"),
+  note: t("메모"),
+  none: t("사용 안 함"),
 };
 
 /** 필드 이름으로 역할 추정 (앞면·뒷면은 한국어판 Anki의 Front·Back 이름) */
 const NAME_ALIASES: Partial<Record<FieldRole, readonly string[]>> = {
-  front: ["front", "word", "expression", "단어", "앞면"],
-  back: ["back", "meaning", "definition", "뜻", "의미", "뒷면"],
-  example: ["example", "examples", "sentence", "sentences", "예문"],
+  front: ["front", "word", "expression", t("단어"), t("앞면")],
+  back: ["back", "meaning", "definition", t("뜻"), t("의미"), t("뒷면")],
+  example: ["example", "examples", "sentence", "sentences", t("예문")],
   // '해석'·'translation'만으로는 단어 뜻이나 메모일 수 있어 넣지 않는다 (그런 필드는 내용으로 감지)
-  exampleTranslation: ["예문뜻", "예문해석", "예문번역", "sentencetranslation", "exampletranslation", "sentencemeaning", "examplemeaning"],
+  exampleTranslation: [t("예문뜻"), t("예문해석"), t("예문번역"), "sentencetranslation", "exampletranslation", "sentencemeaning", "examplemeaning"],
 };
 
 const normalizeName = (name: string) => name.trim().toLowerCase().replace(/\s+/g, "");
@@ -270,7 +271,7 @@ export function buildApkgRows(parsed: ApkgParsed, selection: ApkgSelection, lang
       continue;
     }
     result.mediaRemoved += note.media;
-    if (selection.tagsToNote && note.tags.length > 0) parts.note.push(`태그: ${note.tags.join(" ")}`);
+    if (selection.tagsToNote && note.tags.length > 0) parts.note.push(t("태그: {0}", { 0: note.tags.join(" ") }));
     // 나눈 예문은 매핑된 예문 필드(예문 뜻과 짝지은 것)보다 앞에 둔다
     const mapped = attachTranslations(parts.example.join("\n"), parts.exampleTranslation.join("\n"));
     let example = [splitExample, mapped].filter(Boolean).join("\n");
@@ -296,13 +297,13 @@ export function usedNotetypeIds(parsed: ApkgParsed, deckIds: ReadonlySet<string>
 }
 
 export const APKG_GUIDE =
-  "Anki에서 파일 → 내보내기 → Anki 덱 패키지(.apkg)로 저장한 파일을 올리세요. 미디어를 빼고 내보내면 더 빨라요.";
+  t("Anki에서 파일 → 내보내기 → Anki 덱 패키지(.apkg)로 저장한 파일을 올리세요. 미디어를 빼고 내보내면 더 빨라요.");
 
 /** 건너뛴 항목 안내 (클로즈 노트, 확인 필요 카드, 지운 이미지·소리) */
 export function apkgNotes(clozeSkipped: number, mediaRemoved: number, reviewSkipped = 0): string[] {
   const notes: string[] = [];
-  if (clozeSkipped > 0) notes.push(`클로즈 노트 ${formatNumber(clozeSkipped)}개 건너뜀`);
-  if (reviewSkipped > 0) notes.push(`확인 필요 ${formatNumber(reviewSkipped)}장 제외`);
-  if (mediaRemoved > 0) notes.push(`이미지·소리 ${formatNumber(mediaRemoved)}개 제거`);
+  if (clozeSkipped > 0) notes.push(t("클로즈 노트 {0}개 건너뜀", { 0: formatNumber(clozeSkipped) }));
+  if (reviewSkipped > 0) notes.push(t("확인 필요 {0}장 제외", { 0: formatNumber(reviewSkipped) }));
+  if (mediaRemoved > 0) notes.push(t("이미지·소리 {0}개 제거", { 0: formatNumber(mediaRemoved) }));
   return notes;
 }

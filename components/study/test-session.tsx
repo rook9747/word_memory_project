@@ -43,6 +43,7 @@ import { withStarred } from "@/lib/fsrs";
 import { buildTestQuestions, countCorrect, type TestQuestion } from "@/lib/test-quiz";
 import type { CardRow, CardStateRow, Deck, TestResult } from "@/lib/types";
 import { listChapters, pickQuestionIds, resolveScope } from "@/lib/write-quiz";
+import { t } from "@/lib/i18n";
 
 const TEST_LABEL = STUDY_MODE_LABELS.test;
 
@@ -107,10 +108,10 @@ export function TestSession({ deckId }: { deckId: string }) {
     return (
       <TestFrame title={TEST_LABEL} closeHref="/decks">
         <StudyMessage
-          title="덱을 찾을 수 없어요"
+          title={t("덱을 찾을 수 없어요")}
           actions={
             <Link href="/decks" className={buttonVariants()}>
-              내 덱으로
+              {t("내 덱으로")}
             </Link>
           }
         />
@@ -125,9 +126,9 @@ function SaveMessage({ save, onRetry }: { save: Save; onRetry: () => void }) {
   if (save.state === "failed") {
     return (
       <div role="status" className="flex items-center gap-2 text-xs font-semibold text-ink-muted">
-        기록을 저장하지 못했어요
+        {t("기록을 저장하지 못했어요")}
         <Button size="xs" variant="outline" onClick={onRetry}>
-          다시 저장
+          {t("다시 저장")}
         </Button>
       </div>
     );
@@ -137,7 +138,7 @@ function SaveMessage({ save, onRetry }: { save: Save; onRetry: () => void }) {
     return (
       <p role="status" className="flex items-center gap-1.5 text-xs font-semibold text-ink-subtle">
         <LoaderCircle className="size-3.5 animate-spin" aria-hidden />
-        기록 저장 중…
+        {t("기록 저장 중…")}
       </p>
     );
   }
@@ -147,25 +148,25 @@ function SaveMessage({ save, onRetry }: { save: Save; onRetry: () => void }) {
       <div role="status" className="flex flex-col items-center gap-2">
         <div className="flex flex-wrap justify-center gap-2">
           <span className="flex items-center gap-1.5 rounded-full bg-coin-soft px-3 py-1.5 text-sm font-extrabold text-coin-ink tabular-nums">
-            <CircleDollarSign className="size-4 text-coin" aria-hidden />+{formatNumber(result.coins)} 코인
+            <CircleDollarSign className="size-4 text-coin" aria-hidden />{t("+{0} 코인", { 0: formatNumber(result.coins) })}
           </span>
           <span className="flex items-center gap-1.5 rounded-full bg-xp-soft px-3 py-1.5 text-sm font-extrabold text-xp-ink tabular-nums">
             <Zap className="size-4 fill-xp text-xp" aria-hidden />+{formatNumber(result.xp)} XP
           </span>
         </div>
-        <p className="text-xs font-semibold text-ink-muted">정답률 {minRate}% 이상이라 보상을 받았어요</p>
+        <p className="text-xs font-semibold text-ink-muted">{t("정답률 {0}% 이상이라 보상을 받았어요", { 0: minRate })}</p>
       </div>
     );
   }
   const messages: Record<NonNullable<TestResult["skip_reason"]>, string> = {
-    few_questions: `${formatNumber(result.min_questions)}문제 이상 풀면 보상을 받을 수 있어요`,
-    low_accuracy: `정답률 ${minRate}% 이상이면 보상을 받을 수 있어요`,
-    too_fast: "너무 빨리 끝나 보상에서 뺐어요",
-    daily_cap: "오늘 받을 수 있는 시험 보상은 다 받았어요",
+    few_questions: t("{0}문제 이상 풀면 보상을 받을 수 있어요", { 0: formatNumber(result.min_questions) }),
+    low_accuracy: t("정답률 {0}% 이상이면 보상을 받을 수 있어요", { 0: minRate }),
+    too_fast: t("너무 빨리 끝나 보상에서 뺐어요"),
+    daily_cap: t("오늘 받을 수 있는 시험 보상은 다 받았어요"),
   };
   return (
     <p role="status" className="text-xs font-semibold text-ink-muted">
-      {result.skip_reason ? messages[result.skip_reason] : "기록을 저장했어요"}
+      {result.skip_reason ? messages[result.skip_reason] : t("기록을 저장했어요")}
     </p>
   );
 }
@@ -347,8 +348,8 @@ function TestExam({
     }
     setStates((prev) => done.reduce((map, [id, starred]) => withStarred(map, id, starred), prev));
     setStarBusy(false);
-    if (failed > 0) toast.error(`${formatNumber(failed)}개는 별표하지 못했어요. 잠시 후 다시 시도해 주세요.`);
-    else toast.success(`틀린 단어 ${formatNumber(done.length)}개에 별표했어요.`);
+    if (failed > 0) toast.error(t("{0}개는 별표하지 못했어요. 잠시 후 다시 시도해 주세요.", { 0: formatNumber(failed) }));
+    else toast.success(t("틀린 단어 {0}개에 별표했어요.", { 0: formatNumber(done.length) }));
   }
 
   async function persist(done: Exam) {
@@ -367,7 +368,7 @@ function TestExam({
       if (examRef.current === done) setSave({ state: "saved", result });
     } catch (err) {
       if (examRef.current === done) setSave({ state: "failed", result: null });
-      toast.error(toUserMessage(err, "기록을 저장하지 못했어요."));
+      toast.error(toUserMessage(err, t("기록을 저장하지 못했어요.")));
     }
   }
 
@@ -401,14 +402,14 @@ function TestExam({
           <section className="flex flex-col gap-6 rounded-2xl border border-border bg-surface p-5 sm:p-8">
             <div className="flex flex-col items-start gap-3">
               <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-primary">
-                객관식 {TEST_CHOICES}지선다
+                {t("객관식 {0}지선다", { 0: TEST_CHOICES })}
               </span>
               <p className="text-sm text-pretty text-ink-muted">
-                뜻을 보고 단어를, 단어를 보고 뜻을 골라요. 다 풀고 제출하면 한꺼번에 채점해요.
+                {t("뜻을 보고 단어를, 단어를 보고 뜻을 골라요. 다 풀고 제출하면 한꺼번에 채점해요.")}
               </p>
             </div>
             <div className="flex flex-col gap-2">
-              <p className="text-xs font-bold text-ink">범위</p>
+              <p className="text-xs font-bold text-ink">{t("범위")}</p>
               <ScopeField
                 idPrefix="test-setup"
                 scope={scope}
@@ -417,10 +418,10 @@ function TestExam({
                 chapter={lastChapter}
                 onChapterChange={(chapter) => saveLastChapter(deck.id, chapter)}
               />
-              <p className="text-xs text-ink-muted">카드 {formatNumber(poolSize)}장</p>
+              <p className="text-xs text-ink-muted">{t("카드 {0}장", { 0: formatNumber(poolSize) })}</p>
             </div>
             <div className="flex flex-col gap-2">
-              <p className="text-xs font-bold text-ink">문제 수</p>
+              <p className="text-xs font-bold text-ink">{t("문제 수")}</p>
               <QuestionCountField id="test-setup-count" count={count} onChange={setCount} />
             </div>
           </section>
@@ -428,22 +429,22 @@ function TestExam({
           {tooFewCards ? (
             <EmptyState
               icon={Layers}
-              title="카드가 모자라요"
-              description={`보기 ${TEST_CHOICES}개를 만들려면 덱에 카드가 ${TEST_CHOICES}장 이상 있어야 해요.`}
+              title={t("카드가 모자라요")}
+              description={t("보기 {0}개를 만들려면 덱에 카드가 {1}장 이상 있어야 해요.", { 0: TEST_CHOICES, 1: TEST_CHOICES })}
               action={
                 <Link href={`/decks/${deck.id}/edit`} className={buttonVariants()}>
-                  단어 넣기
+                  {t("단어 넣기")}
                 </Link>
               }
             />
           ) : poolSize === 0 ? (
             <EmptyState
               icon={Layers}
-              title="범위에 카드가 없어요"
-              description="다른 범위를 골라 주세요."
+              title={t("범위에 카드가 없어요")}
+              description={t("다른 범위를 골라 주세요.")}
               action={
                 <Button variant="secondary" onClick={() => setScope("all")}>
-                  전체로 바꾸기
+                  {t("전체로 바꾸기")}
                 </Button>
               }
             />
@@ -453,7 +454,7 @@ function TestExam({
               className="h-12 w-full rounded-xl text-sm font-extrabold"
               onClick={(event) => start(event.timeStamp)}
             >
-              {formatNumber(questionCount)}문제 시작
+              {t("{0}문제 시작", { 0: formatNumber(questionCount) })}
             </Button>
           )}
         </div>
@@ -468,7 +469,7 @@ function TestExam({
     const selected = exam.answers[exam.index];
     const last = exam.index === total - 1;
     const wordToMeaning = question.direction === "word_to_meaning";
-    const heading = wordToMeaning ? `다음 ${language} 단어의 알맞은 뜻은?` : `다음 뜻의 알맞은 ${language} 단어는?`;
+    const heading = wordToMeaning ? t("다음 {0} 단어의 알맞은 뜻은?", { 0: language }) : t("다음 뜻의 알맞은 {0} 단어는?", { 0: language });
     return (
       <TestFrame
         title={title}
@@ -483,11 +484,11 @@ function TestExam({
         <main className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 py-6 sm:gap-6 sm:px-6 sm:py-10">
           <div
             role="progressbar"
-            aria-label="푼 문제"
+            aria-label={t("푼 문제")}
             aria-valuemin={0}
             aria-valuemax={total}
             aria-valuenow={answeredCount}
-            aria-valuetext={`${total}문제 중 ${answeredCount}문제 풂`}
+            aria-valuetext={t("{0}문제 중 {1}문제 풂", { 0: total, 1: answeredCount })}
             className="h-2 overflow-hidden rounded-full bg-surface-subtle"
           >
             <div
@@ -511,7 +512,7 @@ function TestExam({
             >
               {question.prompt}
             </p>
-            <ol className="flex flex-col gap-2" aria-label="보기">
+            <ol className="flex flex-col gap-2" aria-label={t("보기")}>
               {question.choices.map((choice, index) => {
                 const picked = selected === index;
                 return (
@@ -551,15 +552,15 @@ function TestExam({
               data-icon="inline-start"
             >
               <ChevronLeft />
-              이전
+              {t("이전")}
             </Button>
             <Button variant="outline" size="lg" onClick={() => setListOpen(true)} data-icon="inline-start">
               <LayoutGrid />
-              목록
+              {t("목록")}
             </Button>
             {last ? (
               <Button size="lg" className="flex-1" onClick={(event) => submit(event.timeStamp)}>
-                제출하기
+                {t("제출하기")}
               </Button>
             ) : (
               <Button
@@ -569,7 +570,7 @@ function TestExam({
                 onClick={() => goTo(exam.index + 1)}
                 data-icon="inline-end"
               >
-                다음
+                {t("다음")}
                 <ChevronRight />
               </Button>
             )}
@@ -579,13 +580,12 @@ function TestExam({
         <Dialog open={listOpen} onOpenChange={setListOpen}>
           <DialogContent initialFocus={currentChipRef}>
             <DialogHeader>
-              <DialogTitle>문제 목록</DialogTitle>
+              <DialogTitle>{t("문제 목록")}</DialogTitle>
               <DialogDescription>
-                푼 문제 {formatNumber(answeredCount)} / {formatNumber(total)} · 안 푼 문제{" "}
-                {formatNumber(total - answeredCount)}개
+                {t("푼 문제 {0} / {1} · 안 푼 문제 {2}개", { 0: formatNumber(answeredCount), 1: formatNumber(total), 2: formatNumber(total - answeredCount) })}
               </DialogDescription>
             </DialogHeader>
-            <ol aria-label="문제 번호" className="grid max-h-[60vh] grid-cols-5 gap-2 overflow-y-auto p-1 sm:grid-cols-8">
+            <ol aria-label={t("문제 번호")} className="grid max-h-[60vh] grid-cols-5 gap-2 overflow-y-auto p-1 sm:grid-cols-8">
               {exam.answers.map((answer, index) => (
                 <li key={index}>
                   <button
@@ -596,7 +596,7 @@ function TestExam({
                       setListOpen(false);
                     }}
                     aria-current={index === exam.index ? "step" : undefined}
-                    aria-label={`${index + 1}번 문제, ${answer === null ? "안 풂" : "풂"}`}
+                    aria-label={t("{0}번 문제, {1}", { 0: index + 1, 1: answer === null ? t("안 풂") : t("풂") })}
                     className={cn(
                       "flex h-10 w-full items-center justify-center rounded-lg border text-sm font-bold tabular-nums transition-colors",
                       answer === null
@@ -612,13 +612,13 @@ function TestExam({
             </ol>
             <div aria-hidden className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
               <span className="flex items-center gap-1.5">
-                <span className="size-3 rounded border border-primary/30 bg-primary-soft" />푼 문제
+                <span className="size-3 rounded border border-primary/30 bg-primary-soft" />{t("푼 문제")}
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="size-3 rounded border border-border bg-surface" />안 푼 문제
+                <span className="size-3 rounded border border-border bg-surface" />{t("안 푼 문제")}
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="size-3 rounded ring-2 ring-primary" />지금 문제
+                <span className="size-3 rounded ring-2 ring-primary" />{t("지금 문제")}
               </span>
             </div>
           </DialogContent>
@@ -629,9 +629,9 @@ function TestExam({
           onOpenChange={(open) => {
             if (!open) setPendingSubmitAt(null);
           }}
-          title="제출할까요?"
-          description={`안 푼 문제가 ${formatNumber(total - answeredCount)}개 있어요. 안 푼 문제는 틀린 것으로 채점해요.`}
-          confirmLabel="제출하기"
+          title={t("제출할까요?")}
+          description={t("안 푼 문제가 {0}개 있어요. 안 푼 문제는 틀린 것으로 채점해요.", { 0: formatNumber(total - answeredCount) })}
+          confirmLabel={t("제출하기")}
           confirmVariant="default"
           onConfirm={async () => {
             if (pendingSubmitAt !== null) finish(pendingSubmitAt);
@@ -640,9 +640,9 @@ function TestExam({
         <ConfirmDialog
           open={leaveOpen}
           onOpenChange={setLeaveOpen}
-          title="시험을 그만둘까요?"
-          description="지금 나가면 이번 시험 기록은 저장되지 않아요."
-          confirmLabel="나가기"
+          title={t("시험을 그만둘까요?")}
+          description={t("지금 나가면 이번 시험 기록은 저장되지 않아요.")}
+          confirmLabel={t("나가기")}
           onConfirm={async () => router.push(closeHref)}
         />
       </TestFrame>
@@ -661,20 +661,20 @@ function TestExam({
   const unstarredWrongCount = wrongIds.filter((id) => !states.get(id)?.starred).length;
   const saving = save.state === "saving";
   const stats = [
-    { label: "맞힘", value: `${formatNumber(correct)} / ${formatNumber(total)}` },
-    { label: "시간", value: formatDuration((exam.finishedAt - finished.startedAt) / 1000) },
-    { label: "안 푼 문제", value: `${formatNumber(unanswered)}개` },
+    { label: t("맞힘"), value: `${formatNumber(correct)} / ${formatNumber(total)}` },
+    { label: t("시간"), value: formatDuration((exam.finishedAt - finished.startedAt) / 1000) },
+    { label: t("안 푼 문제"), value: t("{0}개", { 0: formatNumber(unanswered) }) },
   ];
   return (
     <TestFrame title={title} closeHref={closeHref}>
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 py-6 sm:gap-6 sm:px-6 sm:py-10">
         <section className="flex flex-col items-center gap-5 rounded-2xl border border-border bg-surface p-6 text-center sm:p-8">
           <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-primary">
-            {TEST_LABEL} 결과{finished.chapter !== null && ` · ${CHAPTER_LABEL} ${finished.chapter}`}
+            {t("{0} 결과", { 0: TEST_LABEL })}{finished.chapter !== null && ` · ${CHAPTER_LABEL} ${finished.chapter}`}
           </span>
           <div>
             <p className="text-5xl font-extrabold text-ink tabular-nums">{rate}%</p>
-            <p className="mt-1 text-sm font-bold text-ink-muted">정답률</p>
+            <p className="mt-1 text-sm font-bold text-ink-muted">{t("정답률")}</p>
           </div>
           <dl className="grid w-full grid-cols-3 gap-2">
             {stats.map((stat) => (
@@ -689,11 +689,11 @@ function TestExam({
 
         {wrongIndexes.length > 0 && (
           <section className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5 sm:p-6">
-            <h2 className="text-sm font-extrabold text-ink">틀린 문제 {formatNumber(wrongIndexes.length)}</h2>
+            <h2 className="text-sm font-extrabold text-ink">{t("틀린 문제 {0}", { 0: formatNumber(wrongIndexes.length) })}</h2>
             <div className="hidden grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)] gap-3 border-b border-border pb-2 text-[11px] font-bold text-ink-subtle sm:grid">
-              <span>문제</span>
-              <span>내 답</span>
-              <span>정답</span>
+              <span>{t("문제")}</span>
+              <span>{t("내 답")}</span>
+              <span>{t("정답")}</span>
             </div>
             <ul className="divide-y divide-border">
               {wrongIndexes.map((index) => {
@@ -705,24 +705,24 @@ function TestExam({
                     className="grid grid-cols-2 gap-x-3 gap-y-1 py-3 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)]"
                   >
                     <div className="col-span-2 min-w-0 sm:col-span-1">
-                      <p className="text-[11px] font-bold text-ink-subtle sm:hidden">문제</p>
+                      <p className="text-[11px] font-bold text-ink-subtle sm:hidden">{t("문제")}</p>
                       <p className="text-sm font-bold break-words whitespace-pre-line text-ink">
                         {index + 1}. {question.prompt}
                       </p>
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[11px] font-bold text-ink-subtle sm:hidden">내 답</p>
+                      <p className="text-[11px] font-bold text-ink-subtle sm:hidden">{t("내 답")}</p>
                       <p
                         className={cn(
                           "text-sm font-bold break-words whitespace-pre-line",
                           answer === null ? "text-ink-subtle" : "text-error-ink",
                         )}
                       >
-                        {answer === null ? "안 풂" : question.choices[answer]}
+                        {answer === null ? t("안 풂") : question.choices[answer]}
                       </p>
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[11px] font-bold text-ink-subtle sm:hidden">정답</p>
+                      <p className="text-[11px] font-bold text-ink-subtle sm:hidden">{t("정답")}</p>
                       <p className="text-sm font-extrabold break-words whitespace-pre-line text-primary">
                         {question.choices[question.answerIndex]}
                       </p>
@@ -742,11 +742,11 @@ function TestExam({
             data-icon="inline-start"
           >
             <Repeat />
-            틀린 것만 다시
+            {t("틀린 것만 다시")}
           </Button>
           <Button size="lg" variant="secondary" onClick={() => setExam(null)} disabled={saving} data-icon="inline-start">
             <SlidersHorizontal />
-            다시 설정하기
+            {t("다시 설정하기")}
           </Button>
           <Button
             size="lg"
@@ -756,10 +756,10 @@ function TestExam({
             data-icon="inline-start"
           >
             <Star />
-            {starBusy ? "별표하는 중…" : wrongIds.length > 0 && unstarredWrongCount === 0 ? "별표 완료" : "틀린 단어 별표"}
+            {starBusy ? t("별표하는 중…") : wrongIds.length > 0 && unstarredWrongCount === 0 ? t("별표 완료") : t("틀린 단어 별표")}
           </Button>
           <Link href={closeHref} className={buttonVariants({ variant: "outline", size: "lg" })}>
-            덱으로
+            {t("덱으로")}
           </Link>
         </div>
       </div>

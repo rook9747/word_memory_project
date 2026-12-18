@@ -3,6 +3,7 @@
 import { cn } from "cn";
 import { Fragment, useMemo, useState } from "react";
 import { examplePairs, splitByHeadword } from "@/lib/examples";
+import { t } from "@/lib/i18n";
 
 /** 카드 목록용: 첫 예문 한 쌍만 보이고 나머지는 '예문 N개 더보기'로 펼친다 */
 export function ExamplePreview({ example }: { example: string | null }) {
@@ -25,7 +26,7 @@ export function ExamplePreview({ example }: { example: string | null }) {
           aria-expanded={open}
           className="w-fit font-bold text-primary hover:underline"
         >
-          {open ? "예문 접기" : `예문 ${pairs.length - 1}개 더보기`}
+          {open ? t("예문 접기") : t("예문 {0}개 더보기", { 0: pairs.length - 1 })}
         </button>
       )}
     </div>
@@ -52,7 +53,7 @@ export function ExampleBlock({ example, headword = "", className }: { example: s
   if (pairs.length === 0) return null;
   return (
     <section className={cn("flex w-full flex-col gap-3.5 border-t border-border pt-5 text-left", className)}>
-      <p className="text-xs font-bold text-ink-subtle">예문 {pairs.length}개</p>
+      <p className="text-xs font-bold text-ink-subtle">{t("예문 {0}개", { 0: pairs.length })}</p>
       <ul className="flex flex-col divide-y divide-border">
         {pairs.map((pair, index) => (
           <li key={index} className="flex flex-col gap-1 py-3.5 first:pt-0 last:pb-0">

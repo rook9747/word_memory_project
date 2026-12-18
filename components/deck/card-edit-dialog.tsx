@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toUserMessage, updateCard } from "@/lib/data";
 import { normalizeFront } from "@/lib/import/parse";
 import type { CardRow } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 /** 카드 수정 (덱 상세·학습 중 모두 사용) */
 export function CardEditDialog({
@@ -53,10 +54,10 @@ export function CardEditDialog({
         note: note.trim() || null,
       });
       onSaved(saved);
-      toast.success("카드를 수정했어요.");
+      toast.success(t("카드를 수정했어요."));
       onOpenChange(false);
     } catch (error) {
-      toast.error(toUserMessage(error, "카드를 저장하지 못했어요."));
+      toast.error(toUserMessage(error, t("카드를 저장하지 못했어요.")));
     } finally {
       setBusy(false);
     }
@@ -67,10 +68,10 @@ export function CardEditDialog({
       <DialogContent>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <DialogHeader>
-            <DialogTitle>카드 수정</DialogTitle>
+            <DialogTitle>{t("카드 수정")}</DialogTitle>
           </DialogHeader>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="card-front">단어</Label>
+            <Label htmlFor="card-front">{t("단어")}</Label>
             <Input
               id="card-front"
               value={front}
@@ -81,15 +82,15 @@ export function CardEditDialog({
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="card-back">뜻</Label>
+            <Label htmlFor="card-back">{t("뜻")}</Label>
             <Textarea id="card-back" value={back} maxLength={2000} required onChange={(e) => setBack(e.target.value)} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="card-example">예문 (선택)</Label>
+            <Label htmlFor="card-example">{t("예문 (선택)")}</Label>
             <Textarea id="card-example" value={example} maxLength={2000} onChange={(e) => setExample(e.target.value)} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="card-note">메모 (선택)</Label>
+            <Label htmlFor="card-note">{t("메모 (선택)")}</Label>
             <Input
               id="card-note"
               value={note}
@@ -100,7 +101,7 @@ export function CardEditDialog({
           </div>
           <DialogFooter>
             <Button type="submit" disabled={busy || !valid}>
-              {busy ? "저장 중…" : "저장"}
+              {busy ? t("저장 중…") : t("저장")}
             </Button>
           </DialogFooter>
         </form>

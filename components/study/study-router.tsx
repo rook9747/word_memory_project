@@ -11,6 +11,7 @@ import { TestSession } from "@/components/study/test-session";
 import { WriteSession } from "@/components/study/write-session";
 import { buttonVariants } from "@/components/ui/button";
 import { REVIEW_ALL_DECKS, STUDY_MODE_LABELS, STUDY_MODES, type StudyMode } from "@/lib/constants";
+import { t } from "@/lib/i18n";
 
 /** /study/[mode]: 모드와 ?deck= 에 맞는 학습 화면 */
 export function StudyRouter() {
@@ -38,15 +39,15 @@ export function StudyRouter() {
   if (mode === "write" || mode === "spell") return <WriteSession key={mode} mode={mode} deckId={deckId} />;
 
   const known = (STUDY_MODES as readonly string[]).includes(mode);
-  const label = known ? STUDY_MODE_LABELS[mode as StudyMode] : "학습";
+  const label = known ? STUDY_MODE_LABELS[mode as StudyMode] : t("학습");
   return (
     <div className="flex min-h-dvh flex-col bg-canvas">
       <StudyTopBar title={label} closeHref={deckId ? `/decks/${deckId}` : "/decks"} />
       <StudyMessage
-        title={known ? `${label}는 준비 중이에요` : "없는 학습 모드예요"}
+        title={known ? t("{0}는 준비 중이에요", { 0: label }) : t("없는 학습 모드예요")}
         actions={
           <Link href={deckId ? `/decks/${deckId}` : "/decks"} className={buttonVariants({ variant: "secondary" })}>
-            돌아가기
+            {t("돌아가기")}
           </Link>
         }
       />

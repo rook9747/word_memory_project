@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { useAuth } from "@/contexts/AuthContext";
 import { ACHIEVEMENTS } from "@/lib/constants";
 import { loadOwnedTitles, setTitle, toUserMessage } from "@/lib/data";
+import { t } from "@/lib/i18n";
 
 const titleOrder = Object.keys(ACHIEVEMENTS);
 
@@ -53,10 +54,10 @@ export function TitlePicker() {
     try {
       await setTitle(key);
       await refreshProfile();
-      toast.success(key ? `'${titleLabel(key)}' 칭호를 달았어요.` : "칭호를 뗐어요.");
+      toast.success(key ? t("'{0}' 칭호를 달았어요.", { 0: titleLabel(key) }) : t("칭호를 뗐어요."));
       setOpen(false);
     } catch (error) {
-      toast.error(toUserMessage(error, "칭호를 바꾸지 못했어요."));
+      toast.error(toUserMessage(error, t("칭호를 바꾸지 못했어요.")));
     } finally {
       setSaving(null);
     }
@@ -70,8 +71,8 @@ export function TitlePicker() {
         <button
           type="button"
           onClick={openPicker}
-          aria-label={`칭호 ${titleLabel(current) ?? ""}, 바꾸기`}
-          title="칭호 바꾸기"
+          aria-label={t("칭호 {0}, 바꾸기", { 0: titleLabel(current) ?? "" })}
+          title={t("칭호 바꾸기")}
           className="shrink-0 rounded-md outline-none transition-opacity hover:opacity-85 focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <TitleBadge titleKey={current} />
@@ -83,30 +84,30 @@ export function TitlePicker() {
           className="inline-flex h-5 shrink-0 items-center gap-1 rounded-[4px] border border-dashed border-ink-subtle px-2 text-[11px] font-bold text-ink-muted outline-none transition-colors hover:border-primary hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <Award className="size-3" aria-hidden />
-          칭호 달기
+          {t("칭호 달기")}
         </button>
       )}
       <Dialog open={open} onOpenChange={(next) => !saving && setOpen(next)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>칭호 고르기</DialogTitle>
-            <DialogDescription>고른 칭호가 닉네임 앞에 보여요. 칭호는 업적을 달성하면 생겨요.</DialogDescription>
+            <DialogTitle>{t("칭호 고르기")}</DialogTitle>
+            <DialogDescription>{t("고른 칭호가 닉네임 앞에 보여요. 칭호는 업적을 달성하면 생겨요.")}</DialogDescription>
           </DialogHeader>
           {failed ? (
-            <p className="py-6 text-center text-sm text-ink-muted">칭호를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>
+            <p className="py-6 text-center text-sm text-ink-muted">{t("칭호를 불러오지 못했어요. 잠시 후 다시 열어 주세요.")}</p>
           ) : owned === null ? (
             <div className="flex justify-center py-8">
-              <Loader2 className="size-6 animate-spin text-ink-subtle" aria-label="불러오는 중" />
+              <Loader2 className="size-6 animate-spin text-ink-subtle" aria-label={t("불러오는 중")} />
             </div>
           ) : owned.length === 0 ? (
             <p className="py-6 text-center text-sm text-ink-muted">
-              아직 가진 칭호가 없어요.{" "}
+              {t("아직 가진 칭호가 없어요.")}
               <Link href="/achievements" onClick={() => setOpen(false)} className="font-bold text-primary hover:underline">
-                업적 보기 →
+                {t("업적 보기 →")}
               </Link>
             </p>
           ) : (
-            <div className="grid max-h-[50vh] grid-cols-2 gap-2 overflow-y-auto p-1" role="group" aria-label="가진 칭호">
+            <div className="grid max-h-[50vh] grid-cols-2 gap-2 overflow-y-auto p-1" role="group" aria-label={t("가진 칭호")}>
               {owned.map((key) => {
                 const selected = key === current;
                 return (
@@ -141,7 +142,7 @@ export function TitlePicker() {
             <div className="flex justify-end">
               <Button variant="ghost" size="sm" disabled={!!saving} onClick={() => void choose(null)}>
                 {saving === "none" && <Loader2 className="animate-spin" aria-hidden />}
-                칭호 떼기
+                {t("칭호 떼기")}
               </Button>
             </div>
           )}

@@ -11,6 +11,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
 
 /** 삭제 같은 되돌릴 수 없는 작업 확인. onConfirm이 끝날 때까지 버튼을 잠근다 */
 export function ConfirmDialog({
@@ -18,7 +19,7 @@ export function ConfirmDialog({
   onOpenChange,
   title,
   description,
-  confirmLabel = "삭제",
+  confirmLabel = t("삭제"),
   confirmVariant = "destructive",
   onConfirm,
 }: {
@@ -53,9 +54,9 @@ export function ConfirmDialog({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={busy}>취소</AlertDialogCancel>
+          <AlertDialogCancel disabled={busy}>{t("취소")}</AlertDialogCancel>
           <Button variant={confirmVariant} onClick={handleConfirm} disabled={busy}>
-            {busy ? "처리 중…" : confirmLabel}
+            {busy ? t("처리 중…") : confirmLabel}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

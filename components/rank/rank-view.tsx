@@ -19,12 +19,13 @@ import { loadLeaderboard, loadLeaderboardPage, loadMonthlyLeaderboard, toUserMes
 import { formatNumber } from "@/lib/format";
 import { tierOf } from "@/lib/rank";
 import type { LeaderboardRow } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 /** 내 티어: 배지 · XP · 다음 티어까지 막대 · 순위 · 티어 기준 */
 function MyTierCard({ xp, me, nickname }: { xp: number; me: LeaderboardRow | null; nickname: string }) {
   const { tier, next, progress } = tierOf(xp);
   return (
-    <section aria-label="내 티어" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-6">
+    <section aria-label={t("내 티어")} className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <TierBadge xp={xp} large />
@@ -33,17 +34,17 @@ function MyTierCard({ xp, me, nickname }: { xp: number; me: LeaderboardRow | nul
         <span className="text-sm font-bold text-ink-muted tabular-nums">
           {me ? (
             <>
-              전체 {formatNumber(me.total)}명 중 <span className="text-primary">{formatNumber(me.rank)}위</span>
+              {t("전체 {0}명 중", { 0: formatNumber(me.total) })}{" "}<span className="text-primary">{t("{0}위", { 0: formatNumber(me.rank) })}</span>
             </>
           ) : (
-            "아직 순위가 없어요"
+            t("아직 순위가 없어요")
           )}
         </span>
       </div>
       <div className="flex flex-col gap-1.5">
         <div
           role="progressbar"
-          aria-label={next ? `다음 티어 ${next.label}까지` : "최고 티어"}
+          aria-label={next ? t("다음 티어 {0}까지", { 0: next.label }) : t("최고 티어")}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(progress * 100)}
@@ -53,12 +54,12 @@ function MyTierCard({ xp, me, nickname }: { xp: number; me: LeaderboardRow | nul
         </div>
         <p className="text-xs text-ink-muted tabular-nums">
           {next
-            ? `다음 티어 ${next.label}까지 ${formatNumber(next.minXp - xp)} XP 남았어요.`
-            : `가장 높은 티어 ${tier.label}예요.`}
-          {!me && " 복습하면 XP가 쌓여 순위표에 올라가요."}
+            ? t("다음 티어 {0}까지 {1} XP 남았어요.", { 0: next.label, 1: formatNumber(next.minXp - xp) })
+            : t("가장 높은 티어 {0}예요.", { 0: tier.label })}
+          {!me && t(" 복습하면 XP가 쌓여 순위표에 올라가요.")}
         </p>
       </div>
-      <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-subtle" aria-label="티어 기준">
+      <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-subtle" aria-label={t("티어 기준")}>
         {XP_TIERS.map((item) => (
           <li key={item.key} className={cn("tabular-nums", item.key === tier.key && "font-bold text-ink")}>
             {item.label} {formatNumber(item.minXp)}+
@@ -67,9 +68,9 @@ function MyTierCard({ xp, me, nickname }: { xp: number; me: LeaderboardRow | nul
       </ul>
       {!nickname.trim() && (
         <p className="text-xs text-ink-muted">
-          닉네임을 정하면 순위표에 이름이 보여요.{" "}
-          <Link href="/me" className="font-bold text-primary hover:underline">
-            내 프로필에서 정하기 →
+          {t("닉네임을 정하면 순위표에 이름이 보여요.")}
+          <Link href="/me" className="font-bold whitespace-nowrap text-primary hover:underline">
+            {t("내 프로필에서 정하기 →")}
           </Link>
         </p>
       )}
@@ -98,7 +99,7 @@ function LeaderboardItem({ row, onOpen }: { row: LeaderboardRow; onOpen: (row: L
             <span className="truncate text-sm font-bold text-ink">{row.nickname || NICKNAME_FALLBACK}</span>
             {row.is_me && (
               <span className="shrink-0 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold text-on-primary">
-                나
+                {t("나")}
               </span>
             )}
           </span>
@@ -107,15 +108,15 @@ function LeaderboardItem({ row, onOpen }: { row: LeaderboardRow; onOpen: (row: L
         <span className="w-20 shrink-0 text-right text-sm font-extrabold text-ink tabular-nums">
           {formatNumber(row.xp)} XP
         </span>
-        <span className="sr-only">, 프로필 보기</span>
+        <span className="sr-only">{t(", 프로필 보기")}</span>
       </button>
     </li>
   );
 }
 
 const BOARDS = [
-  { key: "all", label: "전체" },
-  { key: "month", label: "이번 달" },
+  { key: "all", label: t("전체") },
+  { key: "month", label: t("이번 달") },
 ] as const;
 type Board = (typeof BOARDS)[number]["key"];
 
@@ -148,8 +149,8 @@ export function RankView() {
     <>
       <PageBreadcrumb items={[{ label: BREADCRUMB_LABELS.rank }]} />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold tracking-tight text-ink">XP 랭크</h1>
-        <div className="flex items-center gap-1.5" role="group" aria-label="순위 기간">
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t("XP 랭크")}</h1>
+        <div className="flex items-center gap-1.5" role="group" aria-label={t("순위 기간")}>
           {BOARDS.map((item) => (
             <button
               key={item.key}
@@ -214,7 +215,7 @@ export function RankView() {
       const next = await loadLeaderboardPage(list.length, LEADERBOARD_SIZE);
       setMore((prev) => [...prev, ...next]);
     } catch (error) {
-      toast.error(toUserMessage(error, "순위를 더 불러오지 못했어요."));
+      toast.error(toUserMessage(error, t("순위를 더 불러오지 못했어요.")));
     } finally {
       setLoadingMore(false);
     }
@@ -235,22 +236,21 @@ export function RankView() {
         <p className="rounded-2xl border border-border bg-surface px-5 py-4 text-sm text-ink-muted">
           {me ? (
             <>
-              이번 달 <span className="font-bold text-primary tabular-nums">{formatNumber(me.rank)}위</span> ·{" "}
+              {t("이번 달")}{" "}<span className="font-bold text-primary tabular-nums">{t("{0}위", { 0: formatNumber(me.rank) })}</span> ·{" "}
               <span className="tabular-nums">{formatNumber(me.xp)} XP</span>
             </>
           ) : (
-            "이번 달에는 아직 얻은 XP가 없어요."
-          )}{" "}
-          달이 끝나면 1~3등은 업적 &lsquo;월간 XP 3위 안에 들기&rsquo;, 1등은 &lsquo;월간 XP 1등&rsquo;을 받을 수 있어요.
+            t("이번 달에는 아직 얻은 XP가 없어요.")
+          )}{t("달이 끝나면 1~3등은 업적 ‘월간 XP 3위 안에 들기’, 1등은 ‘월간 XP 1등’을 받을 수 있어요.")}
         </p>
       )}
       <section className="flex flex-col gap-3">
-        <h2 className="text-base font-extrabold text-ink">{board === "month" ? "이번 달 순위" : "전체 순위"}</h2>
+        <h2 className="text-base font-extrabold text-ink">{board === "month" ? t("이번 달 순위") : t("전체 순위")}</h2>
         {top.length === 0 ? (
           <EmptyState
             icon={Trophy}
-            title="아직 순위표에 오른 사람이 없어요"
-            description="복습으로 XP를 모으면 순위표에 올라가요."
+            title={t("아직 순위표에 오른 사람이 없어요")}
+            description={t("복습으로 XP를 모으면 순위표에 올라가요.")}
           />
         ) : (
           <ol className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
@@ -270,9 +270,9 @@ export function RankView() {
         {canLoadMore && (
           <Button variant="outline" className="w-full rounded-xl" disabled={loadingMore} onClick={() => void handleLoadMore()}>
             {loadingMore ? <Loader2 className="animate-spin" aria-hidden /> : <ChevronDown aria-hidden />}
-            더보기
+            {t("더보기")}
             <span className="text-ink-muted tabular-nums">
-              ({formatNumber(list.length)} / {formatNumber(total)}명)
+              {t("({0} / {1}명)", { 0: formatNumber(list.length), 1: formatNumber(total) })}
             </span>
           </Button>
         )}

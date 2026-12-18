@@ -3,11 +3,12 @@
 import { cn } from "cn";
 import { Check, LoaderCircle } from "lucide-react";
 import type { ApkgProgress, ApkgStage } from "@/lib/import/apkg/types";
+import { t } from "@/lib/i18n";
 
 const STAGES: { key: ApkgStage; label: string }[] = [
-  { key: "unzip", label: "압축 해제" },
-  { key: "db", label: "DB 읽기" },
-  { key: "clean", label: "정리" },
+  { key: "unzip", label: t("압축 해제") },
+  { key: "db", label: t("DB 읽기") },
+  { key: "clean", label: t("정리") },
 ];
 
 /** .apkg 읽는 중: 압축 해제 → DB 읽기 → 정리 */
@@ -18,7 +19,7 @@ export function ApkgProgressView({ progress, fileName }: { progress: ApkgProgres
   return (
     <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5" role="status" aria-live="polite">
       <div className="flex items-center justify-between gap-3">
-        <p className="truncate text-sm font-bold text-ink">{fileName} 읽는 중…</p>
+        <p className="truncate text-sm font-bold text-ink">{t("{0} 읽는 중…", { 0: fileName })}</p>
         <span className="text-xs font-bold text-primary tabular-nums">{overall}%</span>
       </div>
       <div className="h-2 w-full overflow-hidden rounded-full bg-surface-subtle">

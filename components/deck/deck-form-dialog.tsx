@@ -22,6 +22,7 @@ import {
 import { createDeck, setDeckChapters, toUserMessage, updateDeck } from "@/lib/data";
 import { formatNumber } from "@/lib/format";
 import type { Deck } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 /** 챕터 묶음 크기 입력값: 범위 안의 정수면 그 값, 아니면 null */
 export function parseChapterSize(text: string): number | null {
@@ -33,8 +34,8 @@ export function parseChapterSize(text: string): number | null {
 
 /** 저장 후 챕터 결과 안내 */
 export function chapterResultMessage(size: number | null, chapters: number): string {
-  if (size === null) return "챕터 묶음을 풀었어요.";
-  return chapters > 0 ? `챕터 ${formatNumber(chapters)}개로 묶었어요.` : `단어를 넣으면 ${size}개씩 챕터로 묶어요.`;
+  if (size === null) return t("챕터 묶음을 풀었어요.");
+  return chapters > 0 ? t("챕터 {0}개로 묶었어요.", { 0: formatNumber(chapters) }) : t("단어를 넣으면 {0}개씩 챕터로 묶어요.", { 0: size });
 }
 
 /** 챕터로 묶기: 켜기 + N개씩. current는 덱에 저장된 묶음 크기(null = 묶지 않음) */
@@ -57,13 +58,13 @@ export function ChapterSizeField({
   const invalid = on && parsed === null;
   const hint = !on
     ? current !== null
-      ? "저장하면 챕터 묶음을 풀어요."
-      : `켜면 카드 순서대로 ${CHAPTER_LABEL} 1, 2…로 묶어 볼 수 있어요.`
+      ? t("저장하면 챕터 묶음을 풀어요.")
+      : t("켜면 카드 순서대로 {0} 1, 2…로 묶어 볼 수 있어요.", { 0: CHAPTER_LABEL })
     : invalid
-      ? `${CHAPTER_SIZE_MIN}~${CHAPTER_SIZE_MAX} 사이 숫자를 넣어 주세요.`
+      ? t("{0}~{1} 사이 숫자를 넣어 주세요.", { 0: CHAPTER_SIZE_MIN, 1: CHAPTER_SIZE_MAX })
       : parsed === current
-        ? `${parsed}개씩 묶여 있어요. 새 단어는 마지막 챕터부터 이어서 들어가요.`
-        : `저장하면 덱 전체를 카드 순서대로 ${parsed}개씩 다시 묶어요.`;
+        ? t("{0}개씩 묶여 있어요. 새 단어는 마지막 챕터부터 이어서 들어가요.", { 0: parsed })
+        : t("저장하면 덱 전체를 카드 순서대로 {0}개씩 다시 묶어요.", { 0: parsed });
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -71,7 +72,7 @@ export function ChapterSizeField({
         <div className="flex items-center gap-3">
           <Switch id={`${id}-on`} checked={on} onCheckedChange={onOnChange} />
           <Label htmlFor={`${id}-on`} className="font-bold">
-            챕터로 묶기
+            {t("챕터로 묶기")}
           </Label>
         </div>
         <div className="flex items-center gap-1.5">
@@ -83,11 +84,11 @@ export function ChapterSizeField({
             value={size}
             disabled={!on}
             aria-invalid={invalid || undefined}
-            aria-label="챕터 하나에 묶을 단어 수"
+            aria-label={t("챕터 하나에 묶을 단어 수")}
             onChange={(event) => onSizeChange(event.target.value.replace(/\D/g, "").slice(0, 3))}
             className="h-8 w-16 text-center"
           />
-          <span className="text-sm text-ink-muted">개씩</span>
+          <span className="text-sm text-ink-muted">{t("개씩")}</span>
         </div>
       </div>
       <p className={cn("text-xs", invalid ? "text-destructive" : "text-ink-muted")}>{hint}</p>
@@ -99,7 +100,7 @@ const CUSTOM = "__custom";
 const NO_FOLDER = "__none";
 const LANG_OPTIONS: SelectOption[] = [
   ...LANGUAGES.map((lang) => ({ value: lang.code, label: `${lang.label} (${lang.code})` })),
-  { value: CUSTOM, label: "기타 (코드 직접 입력)" },
+  { value: CUSTOM, label: t("기타 (코드 직접 입력)") },
 ];
 
 function isListed(code: string) {
@@ -128,10 +129,10 @@ function LanguageField({ id, label, value, onChange }: { id: string; label: stri
       />
       {custom && (
         <Input
-          aria-label={`${label} 코드`}
+          aria-label={t("{0} 코드", { 0: label })}
           value={value}
           maxLength={10}
-          placeholder="예: it"
+          placeholder={t("예: it")}
           onChange={(e) => onChange(e.target.value.trim().toLowerCase())}
           className="h-10 rounded-xl"
         />
@@ -205,24 +206,24 @@ export function DeckFormDialog({
           chapterNote = ` ${chapterResultMessage(nextChapterSize, chapters)}`;
         }
         await reload();
-        toast.success(`덱 정보를 저장했어요.${chapterNote}`);
+        toast.success(t("덱 정보를 저장했어요.{0}", { 0: chapterNote }));
         onSaved?.(null);
       } else {
         const created = await createDeck(input);
         await reload();
-        toast.success("덱을 만들었어요. 단어를 넣어 보세요.");
+        toast.success(t("덱을 만들었어요. 단어를 넣어 보세요."));
         onSaved?.(created);
       }
       onOpenChange(false);
     } catch (error) {
-      toast.error(toUserMessage(error, "덱을 저장하지 못했어요."));
+      toast.error(toUserMessage(error, t("덱을 저장하지 못했어요.")));
     } finally {
       setBusy(false);
     }
   }
 
   const folderOptions: SelectOption[] = [
-    { value: NO_FOLDER, label: "폴더 없음" },
+    { value: NO_FOLDER, label: t("폴더 없음") },
     ...folders.map((folder) => ({ value: folder.id, label: folder.name })),
   ];
 
@@ -231,10 +232,10 @@ export function DeckFormDialog({
       <DialogContent>
         <form key={formKey} onSubmit={handleSubmit} className="flex flex-col gap-4">
           <DialogHeader>
-            <DialogTitle>{deck ? "덱 정보 수정" : "새 덱 만들기"}</DialogTitle>
+            <DialogTitle>{deck ? t("덱 정보 수정") : t("새 덱 만들기")}</DialogTitle>
           </DialogHeader>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="deck-title">덱 이름</Label>
+            <Label htmlFor="deck-title">{t("덱 이름")}</Label>
             <Input
               id="deck-title"
               value={title}
@@ -242,17 +243,17 @@ export function DeckFormDialog({
               required
               autoFocus
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="예: 토익 900 필수 어휘 Day 1–10"
+              placeholder={t("예: 토익 900 필수 어휘 Day 1–10")}
               className="h-10 rounded-xl"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <LanguageField id="deck-lang-front" label="단어 언어" value={langFront} onChange={setLangFront} />
-            <LanguageField id="deck-lang-back" label="뜻 언어" value={langBack} onChange={setLangBack} />
+            <LanguageField id="deck-lang-front" label={t("단어 언어")} value={langFront} onChange={setLangFront} />
+            <LanguageField id="deck-lang-back" label={t("뜻 언어")} value={langBack} onChange={setLangBack} />
           </div>
           {deck && (
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="deck-folder">폴더</Label>
+              <Label htmlFor="deck-folder">{t("폴더")}</Label>
               <SimpleSelect id="deck-folder" value={folderId} options={folderOptions} onValueChange={setFolderId} />
             </div>
           )}
@@ -268,7 +269,7 @@ export function DeckFormDialog({
           )}
           <DialogFooter>
             <Button type="submit" disabled={busy || !valid}>
-              {busy ? "저장 중…" : deck ? "저장" : "만들기"}
+              {busy ? t("저장 중…") : deck ? t("저장") : t("만들기")}
             </Button>
           </DialogFooter>
         </form>

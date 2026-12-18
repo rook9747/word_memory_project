@@ -7,6 +7,7 @@ import { DanceThumb } from "@/components/avatar/dance-thumb";
 import { Pager } from "@/components/common/pager";
 import { COLLECTION_PAGE_SIZE } from "@/lib/constants";
 import type { Item } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 /** 도감 칸 하나: 그림 · 이름 · 등급. 아직 없는 것은 흑백이지만 눌러서 미리 볼 수 있다 */
 function CollectionCard({
@@ -45,8 +46,8 @@ function CollectionCard({
       )}
       <span className={cn("line-clamp-1 text-xs font-semibold", has ? "text-ink" : "text-ink-subtle")}>{item.name}</span>
       <RarityBadge rarity={item.rarity} />
-      {selected && <span className="sr-only">지금 쓰는 중</span>}
-      {!has && <span className="sr-only">아직 없음</span>}
+      {selected && <span className="sr-only">{t("지금 쓰는 중")}</span>}
+      {!has && <span className="sr-only">{t("아직 없음")}</span>}
     </button>
   );
 }

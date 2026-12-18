@@ -9,6 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { formatNumber } from "@/lib/format";
 import { ISSUE_LABELS, type ColumnMapping, type PreviewResult, type PreviewRow } from "@/lib/import/parse";
+import { t } from "@/lib/i18n";
 
 const NONE = "none";
 const PAGE = 300;
@@ -75,9 +76,9 @@ export function ImportPreview({
 
   const columnOptions: SelectOption[] = Array.from({ length: Math.max(columns, 2) }, (_, index) => {
     const sample = sampleRow?.[index]?.slice(0, 16);
-    return { value: String(index), label: `${index + 1}열${sample ? `: ${sample}` : ""}` };
+    return { value: String(index), label: t("{0}열{1}", { 0: index + 1, 1: sample ? `: ${sample}` : "" }) };
   });
-  const optionalOptions: SelectOption[] = [{ value: NONE, label: "없음" }, ...columnOptions];
+  const optionalOptions: SelectOption[] = [{ value: NONE, label: t("없음") }, ...columnOptions];
 
   const field = (key: keyof ColumnMapping, label: string, optional: boolean) => (
     <div className="flex min-w-0 flex-col gap-1.5">
@@ -103,27 +104,27 @@ export function ImportPreview({
   const shown = rows.slice(0, limit);
 
   const filters: { key: Filter; label: string; count?: number; visible: boolean }[] = [
-    { key: "all", label: "전체", visible: true },
+    { key: "all", label: t("전체"), visible: true },
     {
       key: "problems",
-      label: "오류·건너뜀",
+      label: t("오류·건너뜀"),
       count: preview.errorCount + preview.skippedCount,
       visible: preview.errorCount + preview.skippedCount > 0,
     },
-    { key: "update", label: "갱신", count: preview.updates.length, visible: preview.updates.length > 0 },
-    { key: "split", label: "예문이 분리된 카드", count: splitCount, visible: splitCount > 0 },
-    { key: "review", label: "확인 필요", count: reviewCount, visible: reviewCount > 0 },
+    { key: "update", label: t("갱신"), count: preview.updates.length, visible: preview.updates.length > 0 },
+    { key: "split", label: t("예문이 분리된 카드"), count: splitCount, visible: splitCount > 0 },
+    { key: "review", label: t("확인 필요"), count: reviewCount, visible: reviewCount > 0 },
   ];
 
   return (
     <section className="flex flex-col gap-4">
       {!fixedColumns && (
         <div className="flex flex-wrap items-end gap-3">
-          <div className="grid min-w-0 flex-1 grid-cols-2 gap-3 md:grid-cols-4">
-            {field("front", "단어 열", false)}
-            {field("back", "뜻 열", false)}
-            {field("example", "예문 열 (선택)", true)}
-            {field("note", "메모 열 (선택)", true)}
+          <div className="grid w-full min-w-0 grid-cols-2 gap-3 md:w-auto md:flex-1 md:grid-cols-4">
+            {field("front", t("단어 열"), false)}
+            {field("back", t("뜻 열"), false)}
+            {field("example", t("예문 열 (선택)"), true)}
+            {field("note", t("메모 열 (선택)"), true)}
           </div>
           <Button
             variant="outline"
@@ -131,7 +132,7 @@ export function ImportPreview({
             data-icon="inline-start"
           >
             <ArrowLeftRight />
-            단어↔뜻 바꾸기
+            {t("단어↔뜻 바꾸기")}
           </Button>
         </div>
       )}
@@ -139,21 +140,21 @@ export function ImportPreview({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
           <span className="rounded-full bg-primary-soft px-3 py-1 text-primary tabular-nums">
-            저장할 카드 {formatNumber(preview.valid.length)}장
+            {t("저장할 카드 {0}장", { 0: formatNumber(preview.valid.length) })}
           </span>
           {preview.updates.length > 0 && (
             <span className="rounded-full bg-xp-soft px-3 py-1 text-xp-ink tabular-nums">
-              갱신할 카드 {formatNumber(preview.updates.length)}장
+              {t("갱신할 카드 {0}장", { 0: formatNumber(preview.updates.length) })}
             </span>
           )}
           {preview.errorCount > 0 && (
             <span className="rounded-full bg-streak-soft px-3 py-1 text-coin-ink tabular-nums">
-              오류 {formatNumber(preview.errorCount)}줄
+              {t("오류 {0}줄", { 0: formatNumber(preview.errorCount) })}
             </span>
           )}
           {preview.skippedCount > 0 && (
             <span className="rounded-full bg-surface-subtle px-3 py-1 text-ink-muted tabular-nums">
-              이미 있어서 건너뜀 {formatNumber(preview.skippedCount)}줄
+              {t("이미 있어서 건너뜀 {0}줄", { 0: formatNumber(preview.skippedCount) })}
             </span>
           )}
           {notes.map((note) => (
@@ -170,7 +171,7 @@ export function ImportPreview({
                 checked={hasHeader}
                 onCheckedChange={(checked) => onHasHeaderChange(checked === true)}
               />
-              <Label htmlFor="has-header">첫 줄은 제목 줄</Label>
+              <Label htmlFor="has-header">{t("첫 줄은 제목 줄")}</Label>
             </div>
           )}
           {onUpdateExistingChange && (
@@ -180,13 +181,13 @@ export function ImportPreview({
                 checked={updateExisting}
                 onCheckedChange={(checked) => onUpdateExistingChange(checked === true)}
               />
-              <Label htmlFor="update-existing">이미 있는 단어는 뜻·예문·메모 갱신</Label>
+              <Label htmlFor="update-existing">{t("이미 있는 단어는 뜻·예문·메모 갱신")}</Label>
             </div>
           )}
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="미리보기 필터">
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("미리보기 필터")}>
         {filters
           .filter((item) => item.visible)
           .map((item) => (
@@ -210,12 +211,12 @@ export function ImportPreview({
         <table className="w-full min-w-[720px] text-left text-sm">
           <thead className="border-b border-border bg-surface-subtle text-xs font-bold text-ink-muted">
             <tr>
-              <th className="w-14 px-3 py-2.5">줄</th>
-              <th className="px-3 py-2.5">단어</th>
-              <th className="px-3 py-2.5">뜻</th>
-              <th className="px-3 py-2.5">예문</th>
-              <th className="px-3 py-2.5">메모</th>
-              <th className="w-32 px-3 py-2.5">상태</th>
+              <th className="w-14 px-3 py-2.5">{t("줄")}</th>
+              <th className="px-3 py-2.5">{t("단어")}</th>
+              <th className="px-3 py-2.5">{t("뜻")}</th>
+              <th className="px-3 py-2.5">{t("예문")}</th>
+              <th className="px-3 py-2.5">{t("메모")}</th>
+              <th className="w-32 px-3 py-2.5">{t("상태")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -238,27 +239,27 @@ export function ImportPreview({
                   <Cell value={row.note} previous={previous ? previous.note : undefined} className="text-xs text-ink-muted" />
                   <td className="px-3 py-2 align-top text-xs font-bold">
                     {row.status === "ok" ? (
-                      <span className="text-success-ink">저장</span>
+                      <span className="text-success-ink">{t("저장")}</span>
                     ) : row.status === "update" ? (
-                      <span className="text-xp-ink">갱신</span>
+                      <span className="text-xp-ink">{t("갱신")}</span>
                     ) : (
                       <span className={row.status === "error" ? "text-coin-ink" : "text-ink-muted"}>
                         {row.issues.map((issue) => ISSUE_LABELS[issue]).join(", ")}
                       </span>
                     )}
-                    {tag?.split && <span className="mt-0.5 block font-semibold text-ink-muted">예문 분리</span>}
-                    {tag?.review && <span className="mt-0.5 block text-coin-ink">확인 필요</span>}
+                    {tag?.split && <span className="mt-0.5 block font-semibold text-ink-muted">{t("예문 분리")}</span>}
+                    {tag?.review && <span className="mt-0.5 block text-coin-ink">{t("확인 필요")}</span>}
                   </td>
                 </tr>
               );
             })}
           </tbody>
         </table>
-        {rows.length === 0 && <p className="px-4 py-6 text-center text-sm text-ink-muted">표시할 줄이 없어요.</p>}
+        {rows.length === 0 && <p className="px-4 py-6 text-center text-sm text-ink-muted">{t("표시할 줄이 없어요.")}</p>}
       </div>
       {rows.length > limit && (
         <Button variant="secondary" className="self-center" onClick={() => setLimit((value) => value + PAGE)}>
-          {formatNumber(rows.length - limit)}줄 더 보기
+          {t("{0}줄 더 보기", { 0: formatNumber(rows.length - limit) })}
         </Button>
       )}
     </section>

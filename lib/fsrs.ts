@@ -11,6 +11,7 @@ import {
 } from "ts-fsrs";
 import { CARD_STATES, MASTERED_INTERVAL_DAYS } from "@/lib/constants";
 import type { CardStateRow } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 export { Rating };
 export type { Card, Grade };
@@ -143,12 +144,12 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
 export function formatInterval(ms: number): string {
-  if (ms < MINUTE) return "1분 미만";
-  if (ms < HOUR) return `${Math.round(ms / MINUTE)}분`;
-  if (ms < DAY) return `${Math.round(ms / HOUR)}시간`;
+  if (ms < MINUTE) return t("1분 미만");
+  if (ms < HOUR) return t("{0}분", { 0: Math.round(ms / MINUTE) });
+  if (ms < DAY) return t("{0}시간", { 0: Math.round(ms / HOUR) });
   const days = Math.round(ms / DAY);
-  if (days < 31) return `${days}일`;
-  if (days < 365) return `${Math.round(days / 30)}개월`;
+  if (days < 31) return t("{0}일", { 0: days });
+  if (days < 365) return t("{0}개월", { 0: Math.round(days / 30) });
   const years = days / 365;
-  return `${years >= 10 ? Math.round(years) : Math.round(years * 10) / 10}년`;
+  return t("{0}년", { 0: years >= 10 ? Math.round(years) : Math.round(years * 10) / 10 });
 }

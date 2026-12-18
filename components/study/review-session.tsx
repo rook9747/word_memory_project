@@ -29,6 +29,7 @@ import {
 } from "@/lib/fsrs";
 import { buildQueue, countToday, pickNext, type PendingCard } from "@/lib/queue";
 import type { CardRow, CardStateRow } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -212,12 +213,12 @@ export function ReviewSession({ deckId }: { deckId: string | null }) {
         goalCoins = result.goal_coins;
         goalXp = result.goal_xp;
       } catch (err) {
-        toast.error(toUserMessage(err, "저장하지 못했어요. 다시 눌러 주세요."));
+        toast.error(toUserMessage(err, t("저장하지 못했어요. 다시 눌러 주세요.")));
         setSubmitting(false);
         return;
       }
       if (goalCoins > 0 || goalXp > 0) {
-        toast.success(`일일 목표 달성! 코인 +${formatNumber(goalCoins)} · XP +${formatNumber(goalXp)}`);
+        toast.success(t("일일 목표 달성! 코인 +{0} · XP +{1}", { 0: formatNumber(goalCoins), 1: formatNumber(goalXp) }));
         void refreshProfile();
       } else {
         // 복습 중에 달성한 업적(누적 복습 · 하루 복습 등)을 바로 알린다
@@ -263,7 +264,7 @@ export function ReviewSession({ deckId }: { deckId: string | null }) {
       const next = await toggleStar(current.id);
       setStates((prev) => withStarred(prev, current.id, next));
     } catch (err) {
-      toast.error(toUserMessage(err, "별표를 바꾸지 못했어요."));
+      toast.error(toUserMessage(err, t("별표를 바꾸지 못했어요.")));
     } finally {
       setStarBusy(false);
     }
@@ -271,7 +272,7 @@ export function ReviewSession({ deckId }: { deckId: string | null }) {
 
   const scopeDeck = deckId ? decks.find((deck) => deck.id === deckId) : null;
   const closeHref = deckId ? `/decks/${deckId}` : "/";
-  const title = `FSRS 간격 반복학습 · ${deckId ? (scopeDeck?.title ?? "덱") : "전체 덱"}`;
+  const title = t("FSRS 간격 반복학습 · {0}", { 0: deckId ? (scopeDeck?.title ?? t("덱")) : t("전체 덱") });
 
   if (error) {
     return (
@@ -287,7 +288,7 @@ export function ReviewSession({ deckId }: { deckId: string | null }) {
     return (
       <div className="flex min-h-dvh flex-col bg-canvas">
         <StudyTopBar title={title} closeHref={closeHref} />
-        <LoadingState label="오늘의 복습 큐를 준비하는 중…" />
+        <LoadingState label={t("오늘의 복습 큐를 준비하는 중…")} />
       </div>
     );
   }
@@ -296,10 +297,10 @@ export function ReviewSession({ deckId }: { deckId: string | null }) {
       <div className="flex min-h-dvh flex-col bg-canvas">
         <StudyTopBar title={title} closeHref="/decks" />
         <StudyMessage
-          title="덱을 찾을 수 없어요"
+          title={t("덱을 찾을 수 없어요")}
           actions={
             <Link href="/decks" className={buttonVariants()}>
-              내 덱으로
+              {t("내 덱으로")}
             </Link>
           }
         />
@@ -316,22 +317,22 @@ export function ReviewSession({ deckId }: { deckId: string | null }) {
     if (session.reviewed > 0) {
       body = (
         <StudyMessage
-          title="오늘 복습을 마쳤어요"
+          title={t("오늘 복습을 마쳤어요")}
           description={[
-            `${formatNumber(session.reviewed)}장을 복습했어요.`,
-            streak > 0 ? `${formatNumber(streak)}일 연속 학습 중이에요.` : "",
-            later > 0 ? `학습 중인 카드 ${formatNumber(later)}장은 조금 뒤에 다시 나와요.` : "",
+            t("{0}장을 복습했어요.", { 0: formatNumber(session.reviewed) }),
+            streak > 0 ? t("{0}일 연속 학습 중이에요.", { 0: formatNumber(streak) }) : "",
+            later > 0 ? t("학습 중인 카드 {0}장은 조금 뒤에 다시 나와요.", { 0: formatNumber(later) }) : "",
           ]
             .filter(Boolean)
             .join(" ")}
           actions={
             <>
               <Link href="/" className={buttonVariants({ variant: "secondary" })}>
-                홈으로
+                {t("홈으로")}
               </Link>
               {deckId && (
                 <Link href={`/decks/${deckId}`} className={buttonVariants()}>
-                  덱으로
+                  {t("덱으로")}
                 </Link>
               )}
             </>
@@ -341,11 +342,11 @@ export function ReviewSession({ deckId }: { deckId: string | null }) {
     } else if (loaded.cardsById.size === 0) {
       body = (
         <StudyMessage
-          title="복습할 카드가 없어요"
-          description="덱에 단어를 먼저 넣어 주세요."
+          title={t("복습할 카드가 없어요")}
+          description={t("덱에 단어를 먼저 넣어 주세요.")}
           actions={
             <Link href={deckId ? `/decks/${deckId}/edit` : "/decks"} className={buttonVariants()}>
-              단어 넣기
+              {t("단어 넣기")}
             </Link>
           }
         />
@@ -354,20 +355,20 @@ export function ReviewSession({ deckId }: { deckId: string | null }) {
       const waitMs = loaded.nextDueMs !== null ? loaded.nextDueMs - loaded.loadedAtMs : null;
       body = (
         <StudyMessage
-          title="오늘 복습할 카드가 없어요"
+          title={t("오늘 복습할 카드가 없어요")}
           description={
             waitMs !== null && waitMs > 0
-              ? `다음 복습은 ${formatInterval(waitMs)} 뒤예요. 신규 카드 한도는 설정에서 바꿀 수 있어요.`
-              : "신규 카드 한도는 설정에서 바꿀 수 있어요."
+              ? t("다음 복습은 {0} 뒤예요. 신규 카드 한도는 설정에서 바꿀 수 있어요.", { 0: formatInterval(waitMs) })
+              : t("신규 카드 한도는 설정에서 바꿀 수 있어요.")
           }
           actions={
             <>
               <Link href="/settings" className={buttonVariants({ variant: "secondary" })}>
-                학습 설정
+                {t("학습 설정")}
               </Link>
               {deckId && (
                 <Link href={`/study/flashcards?deck=${deckId}`} className={buttonVariants()}>
-                  플래시카드로 보기
+                  {t("플래시카드로 보기")}
                 </Link>
               )}
             </>
@@ -394,7 +395,7 @@ export function ReviewSession({ deckId }: { deckId: string | null }) {
                   size="icon"
                   onClick={handleStar}
                   disabled={starBusy}
-                  aria-label={starred ? "별표 해제" : "별표"}
+                  aria-label={starred ? t("별표 해제") : t("별표")}
                   aria-pressed={starred}
                   className={cn(starred ? "text-coin" : "text-ink-muted")}
                 >
@@ -404,7 +405,7 @@ export function ReviewSession({ deckId }: { deckId: string | null }) {
                   variant="ghost"
                   size="icon"
                   onClick={() => setEditing(current)}
-                  aria-label="카드 수정"
+                  aria-label={t("카드 수정")}
                   className="text-ink-muted"
                 >
                   <Pencil className="size-5" />
@@ -424,7 +425,7 @@ export function ReviewSession({ deckId }: { deckId: string | null }) {
                 )}
               </div>
               {revealed && <ExampleBlock example={current.example} headword={current.front} />}
-              {revealed && current.note && <p className="text-xs break-words text-ink-subtle">메모: {current.note}</p>}
+              {revealed && current.note && <p className="text-xs break-words text-ink-subtle">{t("메모: {0}", { 0: current.note })}</p>}
             </div>
           </article>
         </div>
@@ -433,7 +434,7 @@ export function ReviewSession({ deckId }: { deckId: string | null }) {
           <div className="mx-auto w-full max-w-2xl">
             {!revealed || !previews ? (
               <Button size="lg" className="h-14 w-full text-base" onClick={reveal}>
-                정답 보기 <span className="hidden text-xs font-medium opacity-80 sm:inline">(스페이스)</span>
+                {t("정답 보기")}{" "}<span className="hidden text-xs font-medium opacity-80 sm:inline">{t("(스페이스)")}</span>
               </Button>
             ) : (
               <div className="grid grid-cols-4 gap-2">
@@ -470,7 +471,7 @@ export function ReviewSession({ deckId }: { deckId: string | null }) {
         closeHref={closeHref}
         right={
           remaining > 0 && (
-            <span className="pr-2 text-xs font-bold text-ink-muted tabular-nums">남은 카드 {formatNumber(remaining)}장</span>
+            <span className="pr-2 text-xs font-bold text-ink-muted tabular-nums">{t("남은 카드 {0}장", { 0: formatNumber(remaining) })}</span>
           )
         }
       />

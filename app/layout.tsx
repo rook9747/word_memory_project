@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono, Noto_Sans_KR, Plus_Jakarta_Sans } from "next/font/google";
+import { JetBrains_Mono, Noto_Sans_JP, Noto_Sans_KR, Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { LibraryProvider } from "@/contexts/LibraryContext";
@@ -18,6 +18,13 @@ const notoKr = Noto_Sans_KR({
   preload: false,
 });
 
+// 일본어 화면에서만 쓰여 그때만 내려받는다
+const notoJp = Noto_Sans_JP({
+  variable: "--font-noto-jp",
+  weight: ["400", "500", "600", "700", "800"],
+  preload: false,
+});
+
 const jetbrains = JetBrains_Mono({
   variable: "--font-jetbrains",
   subsets: ["latin"],
@@ -31,9 +38,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
+    // lang은 저장한 화면 언어에 맞춰 브라우저에서 바꾼다 (lib/i18n)
     <html
       lang="ko"
-      className={`${jakarta.variable} ${notoKr.variable} ${jetbrains.variable} h-full antialiased`}
+      suppressHydrationWarning
+      className={`${jakarta.variable} ${notoKr.variable} ${notoJp.variable} ${jetbrains.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-canvas text-ink">
         <AuthProvider>

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 // Match(짝맞추기 타임어택): 카드 고르기 · 타일 만들기 · 짝 판정
 
 export type MatchCard = { id: string; front: string; back: string };
@@ -57,5 +58,5 @@ export function isMatchPair(a: MatchTile, b: MatchTile): boolean {
 
 /** 걸린 시간 표시 (0.1초 단위) */
 export function formatMatchTime(ms: number): string {
-  return `${(Math.max(0, ms) / 1000).toFixed(1)}초`;
+  return t("{0}초", { 0: (Math.max(0, ms) / 1000).toFixed(1) });
 }

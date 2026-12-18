@@ -3,6 +3,7 @@
 import { Volume2, X } from "lucide-react";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
 
 /** 학습 화면 상단: 닫기 · 제목 · 남은 수 */
 export function StudyTopBar({
@@ -20,11 +21,11 @@ export function StudyTopBar({
   return (
     <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b border-border bg-surface px-2 sm:px-4">
       {onClose ? (
-        <Button variant="ghost" size="icon" aria-label="학습 끝내기" onClick={onClose}>
+        <Button variant="ghost" size="icon" aria-label={t("학습 끝내기")} onClick={onClose}>
           <X className="size-5" />
         </Button>
       ) : (
-        <Link href={closeHref} aria-label="학습 끝내기" className={buttonVariants({ variant: "ghost", size: "icon" })}>
+        <Link href={closeHref} aria-label={t("학습 끝내기")} className={buttonVariants({ variant: "ghost", size: "icon" })}>
           <X className="size-5" />
         </Link>
       )}
@@ -35,7 +36,7 @@ export function StudyTopBar({
 }
 
 /** 지원하지 않는 브라우저에서는 그리지 않는다 */
-export function TtsButton({ supported, onSpeak, label = "발음 듣기" }: { supported: boolean; onSpeak: () => void; label?: string }) {
+export function TtsButton({ supported, onSpeak, label = t("발음 듣기") }: { supported: boolean; onSpeak: () => void; label?: string }) {
   if (!supported) return null;
   return (
     <Button

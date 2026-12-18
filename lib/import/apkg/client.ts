@@ -7,13 +7,14 @@ import {
   type ApkgProgress,
   type WorkerResponse,
 } from "@/lib/import/apkg/types";
+import { t } from "@/lib/i18n";
 
 export const APKG_ERROR_MESSAGES: Record<ApkgErrorCode, string> = {
-  not_zip: "Anki 덱 파일(.apkg)이 아니에요. Anki에서 다시 내보내 주세요.",
-  no_collection: "파일 안에서 Anki 단어 데이터(컬렉션)를 찾지 못했어요.",
-  corrupt: "파일이 손상됐거나 읽을 수 없어요. Anki에서 다시 내보내 주세요.",
-  unsupported: "지원하지 않는 Anki 파일 형식이에요.",
-  too_large: `파일이 너무 커요(최대 ${APKG_MAX_BYTES / 1024 / 1024}MB). 미디어를 빼고 다시 내보내 주세요.`,
+  not_zip: t("Anki 덱 파일(.apkg)이 아니에요. Anki에서 다시 내보내 주세요."),
+  no_collection: t("파일 안에서 Anki 단어 데이터(컬렉션)를 찾지 못했어요."),
+  corrupt: t("파일이 손상됐거나 읽을 수 없어요. Anki에서 다시 내보내 주세요."),
+  unsupported: t("지원하지 않는 Anki 파일 형식이에요."),
+  too_large: t("파일이 너무 커요(최대 {0}MB). 미디어를 빼고 다시 내보내 주세요.", { 0: APKG_MAX_BYTES / 1024 / 1024 }),
 };
 
 export function isApkgFile(file: File): boolean {

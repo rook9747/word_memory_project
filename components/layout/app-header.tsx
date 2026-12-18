@@ -27,8 +27,9 @@ import { useAuth } from "@/contexts/AuthContext";
 import { HEADER_COMPACT_FROM } from "@/lib/constants";
 import { formatCompact } from "@/lib/format";
 import { tierOf } from "@/lib/rank";
+import { INTL_LOCALE, t } from "@/lib/i18n";
 
-const numberFormat = new Intl.NumberFormat("ko-KR");
+const numberFormat = new Intl.NumberFormat(INTL_LOCALE);
 
 /** 구글 계정의 이름. 게스트에 구글을 연결하면 user_metadata가 비어 있을 수 있어 identity 정보도 본다 */
 function googleInfo(user: User, keys: string[]): string | undefined {
@@ -48,8 +49,8 @@ export function AppHeader({ onMenuClick }: { onMenuClick: () => void }) {
   const isGuest = user?.is_anonymous ?? false;
   const googleUser = user && !user.is_anonymous ? user : null;
   const accountName = isGuest
-    ? "게스트"
-    : (googleUser && googleInfo(googleUser, ["full_name", "name"])) || profile?.nickname || "내 계정";
+    ? t("게스트")
+    : (googleUser && googleInfo(googleUser, ["full_name", "name"])) || profile?.nickname || t("내 계정");
   const xp = profile?.xp ?? 0;
   const { tier } = tierOf(xp);
   const { icon: TierIcon, tone: tierTone } = TIER_STYLES[tier.key];
@@ -61,7 +62,7 @@ export function AppHeader({ onMenuClick }: { onMenuClick: () => void }) {
   function handleSignOut() {
     setSigningOut(true);
     signOut().catch(() => {
-      toast.error("로그아웃하지 못했어요.");
+      toast.error(t("로그아웃하지 못했어요."));
       setSigningOut(false);
     });
   }
@@ -69,7 +70,7 @@ export function AppHeader({ onMenuClick }: { onMenuClick: () => void }) {
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-border bg-surface px-3 sm:gap-3 sm:px-6">
       <div className="flex min-w-0 items-center gap-1 sm:gap-4">
-        <Button variant="ghost" size="icon" onClick={onMenuClick} aria-label="메뉴" className="size-9 rounded-lg text-ink-muted sm:size-10">
+        <Button variant="ghost" size="icon" onClick={onMenuClick} aria-label={t("메뉴")} className="size-9 rounded-lg text-ink-muted sm:size-10">
           <Menu className="size-6" />
         </Button>
         <Logo />
@@ -80,34 +81,34 @@ export function AppHeader({ onMenuClick }: { onMenuClick: () => void }) {
       <div className="flex shrink-0 items-center gap-1 sm:gap-3">
         <div
           className="flex items-center gap-1.5 rounded-full bg-coin-soft px-2 py-1.5 text-xs font-bold text-coin-ink tabular-nums sm:px-3"
-          title="코인"
+          title={t("코인")}
         >
           <CircleDollarSign className="size-4 text-coin" aria-hidden />
           {/* 휴대폰에서는 큰 수를 줄여 상단 바가 겹치지 않게 */}
           <span className="sm:hidden">{formatCompact(profile?.coins ?? 0, HEADER_COMPACT_FROM)}</span>
           <span className="hidden sm:inline">{numberFormat.format(profile?.coins ?? 0)}</span>
-          <span className="sr-only">코인</span>
+          <span className="sr-only">{t("코인")}</span>
         </div>
         {/* 앞의 동그라미가 내 티어. 누르면 XP 랭크 */}
         <Link
           href="/rank"
           className="flex items-center gap-1.5 rounded-full bg-xp-soft py-1 pr-2.5 pl-1 text-xs font-bold text-xp-ink tabular-nums transition-opacity hover:opacity-80 sm:pr-3"
-          title={`${tier.label} 티어 · XP 랭크 보기`}
+          title={t("{0} 티어 · XP 랭크 보기", { 0: tier.label })}
         >
           <span className={cn("flex size-5 items-center justify-center rounded-full", tierTone)}>
             <TierIcon className="size-3" aria-hidden />
           </span>
           <span className="sm:hidden">{formatCompact(xp, HEADER_COMPACT_FROM)} XP</span>
           <span className="hidden sm:inline">{numberFormat.format(xp)} XP</span>
-          <span className="sr-only">, {tier.label} 티어</span>
+          <span className="sr-only">{t(", {0} 티어", { 0: tier.label })}</span>
         </Link>
         <Button onClick={() => setDeckDialogOpen(true)} className="hidden md:inline-flex" data-icon="inline-start">
           <Plus className="size-[18px]" />
-          덱 가져오기
+          {t("덱 가져오기")}
         </Button>
         {isGuest && (
           <Button variant="ghost" onClick={() => setLoginOpen(true)} className="px-1.5 md:px-3">
-            로그인
+            {t("로그인")}
           </Button>
         )}
         {/* 게스트와 같은 계정 메뉴. 버튼은 내 프로필 아이콘, 구글로 로그인하면 마우스를 올려도 열린다 */}
@@ -118,7 +119,7 @@ export function AppHeader({ onMenuClick }: { onMenuClick: () => void }) {
               <button
                 type="button"
                 className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-primary-soft text-primary"
-                aria-label="내 계정"
+                aria-label={t("내 계정")}
               />
             }
           >
@@ -135,18 +136,18 @@ export function AppHeader({ onMenuClick }: { onMenuClick: () => void }) {
             <DropdownMenuSeparator />
             <DropdownMenuItem render={<Link href="/settings" />}>
               <Settings />
-              학습 설정
+              {t("학습 설정")}
             </DropdownMenuItem>
             {isGuest && (
               <DropdownMenuItem onClick={() => setLoginOpen(true)}>
                 <LogIn />
-                로그인
+                {t("로그인")}
               </DropdownMenuItem>
             )}
             {googleUser && (
               <DropdownMenuItem disabled={signingOut} onClick={handleSignOut}>
                 <LogOut />
-                {signingOut ? "로그아웃 중…" : "로그아웃"}
+                {signingOut ? t("로그아웃 중…") : t("로그아웃")}
               </DropdownMenuItem>
             )}
           </DropdownMenuContent>

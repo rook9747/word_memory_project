@@ -27,6 +27,7 @@ import { Suspense, useState } from "react";
 import { FolderFormDialog } from "@/components/deck/folder-form-dialog";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLibrary } from "@/contexts/LibraryContext";
+import { t } from "@/lib/i18n";
 
 const itemBase = "flex items-center gap-3 rounded-xl px-3.5 text-sm transition-colors";
 
@@ -75,7 +76,7 @@ function NavItem({
       {!!badge && (
         <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-streak px-1.5 text-[11px] font-bold text-white tabular-nums">
           {badge}
-          <span className="sr-only">개 받을 수 있음</span>
+          <span className="sr-only">{t("개 받을 수 있음")}</span>
         </span>
       )}
     </Link>
@@ -94,37 +95,37 @@ function SidebarContent({ pathname, onNavigate }: { pathname: string | null; onN
   return (
     <div className="flex h-full flex-col justify-between gap-6">
       <div className="flex flex-col gap-6">
-        <nav className="flex flex-col gap-1" aria-label="주 메뉴">
-          <NavItem href="/" icon={Home} label="홈" active={isActive("/")} onNavigate={onNavigate} />
-          <NavItem href="/shop" icon={Store} label="상점" active={isActive("/shop")} onNavigate={onNavigate} />
-          <NavItem href="/me" icon={UserRound} label="내 프로필" active={isActive("/me")} onNavigate={onNavigate} />
+        <nav className="flex flex-col gap-1" aria-label={t("주 메뉴")}>
+          <NavItem href="/" icon={Home} label={t("홈")} active={isActive("/")} onNavigate={onNavigate} />
+          <NavItem href="/shop" icon={Store} label={t("상점")} active={isActive("/shop")} onNavigate={onNavigate} />
+          <NavItem href="/me" icon={UserRound} label={t("내 프로필")} active={isActive("/me")} onNavigate={onNavigate} />
           <NavItem
             href="/decks"
             icon={Layers}
-            label="내 덱"
+            label={t("내 덱")}
             active={isActive("/decks")}
             count={decks.length}
             onNavigate={onNavigate}
           />
-          <NavItem href="/share" icon={Share2} label="덱 공유" active={isActive("/share")} onNavigate={onNavigate} />
+          <NavItem href="/share" icon={Share2} label={t("덱 공유")} active={isActive("/share")} onNavigate={onNavigate} />
           <NavItem
             href="/achievements"
             icon={Award}
-            label="업적"
+            label={t("업적")}
             active={isActive("/achievements")}
             badge={claimableAchievements}
             onNavigate={onNavigate}
           />
-          <NavItem href="/rank" icon={Trophy} label="XP 랭크" active={isActive("/rank")} onNavigate={onNavigate} />
+          <NavItem href="/rank" icon={Trophy} label={t("XP 랭크")} active={isActive("/rank")} onNavigate={onNavigate} />
         </nav>
 
         <div className="border-t border-border pt-4">
-          <p className="mb-2 px-3.5 text-xs font-bold tracking-wider text-ink-subtle uppercase">학습 모드</p>
-          <nav className="flex flex-col gap-1" aria-label="학습 모드">
+          <p className="mb-2 px-3.5 text-xs font-bold tracking-wider text-ink-subtle uppercase">{t("학습 모드")}</p>
+          <nav className="flex flex-col gap-1" aria-label={t("학습 모드")}>
             <NavItem
               href="/study/review"
               icon={Brain}
-              label="FSRS 간격 반복학습"
+              label={t("FSRS 간격 반복학습")}
               compact
               iconClassName="text-primary"
               active={isActive("/study/review")}
@@ -133,7 +134,7 @@ function SidebarContent({ pathname, onNavigate }: { pathname: string | null; onN
             <NavItem
               href="/study/flashcards"
               icon={Repeat2}
-              label="플래시카드"
+              label={t("플래시카드")}
               compact
               active={isActive("/study/flashcards")}
               onNavigate={onNavigate}
@@ -141,7 +142,7 @@ function SidebarContent({ pathname, onNavigate }: { pathname: string | null; onN
             <NavItem
               href="/study/write"
               icon={PenLine}
-              label="쓰기 퀴즈"
+              label={t("쓰기 퀴즈")}
               compact
               active={isActive("/study/write")}
               onNavigate={onNavigate}
@@ -149,7 +150,7 @@ function SidebarContent({ pathname, onNavigate }: { pathname: string | null; onN
             <NavItem
               href="/study/spell"
               icon={AudioLines}
-              label="받아쓰기"
+              label={t("받아쓰기")}
               compact
               active={isActive("/study/spell")}
               onNavigate={onNavigate}
@@ -174,7 +175,7 @@ function SidebarContent({ pathname, onNavigate }: { pathname: string | null; onN
         </div>
 
         <div className="border-t border-border pt-4">
-          <p className="mb-2 px-3.5 text-xs font-bold tracking-wider text-ink-subtle uppercase">폴더</p>
+          <p className="mb-2 px-3.5 text-xs font-bold tracking-wider text-ink-subtle uppercase">{t("폴더")}</p>
           <div className="flex flex-col gap-1">
             {folders.map((folder) => (
               <NavItem
@@ -192,7 +193,7 @@ function SidebarContent({ pathname, onNavigate }: { pathname: string | null; onN
               className={cn(itemBase, "mt-1 py-2 font-semibold text-primary hover:bg-primary-soft")}
             >
               <FolderPlus className="size-[18px]" aria-hidden />
-              <span>새 폴더 만들기</span>
+              <span>{t("새 폴더 만들기")}</span>
             </button>
           </div>
         </div>
@@ -200,12 +201,12 @@ function SidebarContent({ pathname, onNavigate }: { pathname: string | null; onN
 
       <div className="flex flex-col gap-1">
         {isAdmin && (
-          <NavItem href="/admin" icon={ShieldCheck} label="관리자" active={isActive("/admin")} onNavigate={onNavigate} />
+          <NavItem href="/admin" icon={ShieldCheck} label={t("관리자")} active={isActive("/admin")} onNavigate={onNavigate} />
         )}
         <NavItem
           href="/settings"
           icon={Settings}
-          label={`학습 설정 (기억률 ${retention}%)`}
+          label={t("학습 설정 (기억률 {0}%)", { 0: retention })}
           active={isActive("/settings")}
           onNavigate={onNavigate}
         />

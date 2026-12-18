@@ -2,6 +2,7 @@
 import Papa from "papaparse";
 import { TEMPLATE_FILE_NAME, TEMPLATE_HEADER, TEMPLATE_ROWS } from "@/lib/constants";
 import { parseCsv } from "@/lib/import/parse";
+import { t } from "@/lib/i18n";
 
 export type ImportFileResult = { rows: string[][]; source: "csv" | "xlsx" };
 
@@ -24,6 +25,9 @@ async function readSheetFile(file: File): Promise<string[][]> {
   return rows.map((row) => row.map((cell) => String(cell ?? "").trim()));
 }
 
+/** 지원하지 않는 파일: 메시지를 그대로 보여 준다 */
+export class UnsupportedFileError extends Error {}
+
 export async function readImportFile(file: File): Promise<ImportFileResult> {
   const name = file.name.toLowerCase();
   if (name.endsWith(".xlsx") || name.endsWith(".xls")) {
@@ -32,7 +36,7 @@ export async function readImportFile(file: File): Promise<ImportFileResult> {
   if (name.endsWith(".csv") || name.endsWith(".tsv") || name.endsWith(".txt")) {
     return { rows: parseCsv(await readTextFile(file)), source: "csv" };
   }
-  throw new Error("CSV(.csv)·엑셀(.xlsx)·Anki(.apkg) 파일만 올릴 수 있어요.");
+  throw new UnsupportedFileError(t("CSV(.csv)·엑셀(.xlsx)·Anki(.apkg) 파일만 올릴 수 있어요."));
 }
 
 function triggerDownload(blob: Blob, fileName: string) {
@@ -61,6 +65,6 @@ export async function downloadXlsxTemplate() {
   const sheet = XLSX.utils.aoa_to_sheet(templateAoa());
   sheet["!cols"] = [{ wch: 16 }, { wch: 16 }, { wch: 36 }, { wch: 12 }];
   const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, sheet, "단어");
+  XLSX.utils.book_append_sheet(workbook, sheet, t("단어"));
   XLSX.writeFile(workbook, `${TEMPLATE_FILE_NAME}.xlsx`);
 }

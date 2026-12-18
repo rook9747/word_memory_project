@@ -1,18 +1,22 @@
 import { CircleAlert, LoaderCircle, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
 
-export function LoadingState({ label = "불러오는 중…" }: { label?: string }) {
+export function LoadingState({ label = t("불러오는 중…") }: { label?: string }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-20 text-ink-muted" role="status">
       <LoaderCircle className="size-6 animate-spin text-primary" aria-hidden />
-      <p className="text-sm font-medium">{label}</p>
+      {/* 서버는 늘 한국어로 그려서, 다른 언어일 때 첫 화면 글자가 달라도 경고하지 않게 */}
+      <p className="text-sm font-medium" suppressHydrationWarning>
+        {label}
+      </p>
     </div>
   );
 }
 
 export function ErrorState({
-  title = "불러오지 못했어요",
-  description = "인터넷 연결을 확인하고 다시 시도해 주세요.",
+  title = t("불러오지 못했어요"),
+  description = t("인터넷 연결을 확인하고 다시 시도해 주세요."),
   onRetry,
 }: {
   title?: string;
@@ -30,7 +34,7 @@ export function ErrorState({
       </div>
       {onRetry && (
         <Button variant="secondary" onClick={onRetry}>
-          다시 시도
+          {t("다시 시도")}
         </Button>
       )}
     </div>

@@ -25,6 +25,7 @@ import {
 import { publishDeck, toUserMessage, unpublishDeck } from "@/lib/data";
 import { formatNumber } from "@/lib/format";
 import type { Deck, DeckListing } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 type Busy = "save" | "remove" | null;
 
@@ -40,11 +41,11 @@ function parsePrice(value: string): number | null {
 
 /** 상점에 올릴 수 없는 이유 (publish_deck 함수와 같은 조건, 올릴 수 있으면 null) */
 function blockedReason(deck: Deck, cardCount: number): string | null {
-  if (deck.source === "clone") return "다른 사람에게서 받은 덱은 덱 공유에 올릴 수 없어요.";
-  const now = `지금 ${formatNumber(cardCount)}장`;
-  if (cardCount < DECK_LISTING_MIN_CARDS) return `카드가 ${DECK_LISTING_MIN_CARDS}장 이상이어야 올릴 수 있어요. (${now})`;
+  if (deck.source === "clone") return t("다른 사람에게서 받은 덱은 덱 공유에 올릴 수 없어요.");
+  const now = t("지금 {0}장", { 0: formatNumber(cardCount) });
+  if (cardCount < DECK_LISTING_MIN_CARDS) return t("카드가 {0}장 이상이어야 올릴 수 있어요. ({1})", { 0: DECK_LISTING_MIN_CARDS, 1: now });
   if (cardCount > DECK_LISTING_MAX_CARDS) {
-    return `카드가 ${formatNumber(DECK_LISTING_MAX_CARDS)}장 이하여야 올릴 수 있어요. (${now})`;
+    return t("카드가 {0}장 이하여야 올릴 수 있어요. ({1})", { 0: formatNumber(DECK_LISTING_MAX_CARDS), 1: now });
   }
   return null;
 }
@@ -76,10 +77,10 @@ function PublishForm({
   const blocked = blockedReason(deck, cardCount);
   const priceHint =
     parsedPrice === null
-      ? `0~${DECK_PRICE_MAX} 사이 숫자를 넣어 주세요.`
+      ? t("0~{0} 사이 숫자를 넣어 주세요.", { 0: DECK_PRICE_MAX })
       : parsedPrice === 0
-        ? "0이면 무료로 받아 갈 수 있어요."
-        : `팔릴 때마다 ${formatNumber(Math.floor((parsedPrice * DECK_SELLER_SHARE_PERCENT) / 100))}코인을 받아요. (가격의 ${DECK_SELLER_SHARE_PERCENT}%)`;
+        ? t("0이면 무료로 받아 갈 수 있어요.")
+        : t("팔릴 때마다 {0}코인을 받아요. (가격의 {1}%)", { 0: formatNumber(Math.floor((parsedPrice * DECK_SELLER_SHARE_PERCENT) / 100)), 1: DECK_SELLER_SHARE_PERCENT });
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -88,10 +89,10 @@ function PublishForm({
     try {
       const saved = await publishDeck(deck.id, parsedPrice, description);
       onChanged(deck.id, saved);
-      toast.success(editing ? "올린 덱 정보를 저장했어요." : "덱 공유에 올렸어요.");
+      toast.success(editing ? t("올린 덱 정보를 저장했어요.") : t("덱 공유에 올렸어요."));
       onClose();
     } catch (error) {
-      toast.error(toUserMessage(error, editing ? "올린 덱 정보를 저장하지 못했어요." : "덱 공유에 올리지 못했어요."));
+      toast.error(toUserMessage(error, editing ? t("올린 덱 정보를 저장하지 못했어요.") : t("덱 공유에 올리지 못했어요.")));
     } finally {
       setBusy(null);
     }
@@ -103,10 +104,10 @@ function PublishForm({
     try {
       await unpublishDeck(deck.id);
       onChanged(deck.id, null);
-      toast.success("덱 공유에서 내렸어요.");
+      toast.success(t("덱 공유에서 내렸어요."));
       onClose();
     } catch (error) {
-      toast.error(toUserMessage(error, "덱 공유에서 내리지 못했어요."));
+      toast.error(toUserMessage(error, t("덱 공유에서 내리지 못했어요.")));
     } finally {
       setBusy(null);
     }
@@ -115,16 +116,16 @@ function PublishForm({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <DialogHeader>
-        <DialogTitle>{editing ? "내가 올린 덱 수정" : "덱 공유에 올리기"}</DialogTitle>
+        <DialogTitle>{editing ? t("내가 올린 덱 수정") : t("덱 공유에 올리기")}</DialogTitle>
         <DialogDescription>
           {editing
-            ? `'${deck.title}' 덱을 덱 공유에 올려 두었어요.`
-            : `'${deck.title}' 덱을 덱 공유에 올려요. 받은 사람의 내 덱에 복사본이 생겨요.`}
+            ? t("'{0}' 덱을 덱 공유에 올려 두었어요.", { 0: deck.title })
+            : t("'{0}' 덱을 덱 공유에 올려요. 받은 사람의 내 덱에 복사본이 생겨요.", { 0: deck.title })}
         </DialogDescription>
       </DialogHeader>
       {blocked && <p className="text-sm font-semibold text-destructive">{blocked}</p>}
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="listing-price">가격 (코인)</Label>
+        <Label htmlFor="listing-price">{t("가격 (코인)")}</Label>
         <Input
           id="listing-price"
           inputMode="numeric"
@@ -139,7 +140,7 @@ function PublishForm({
       </div>
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between gap-2">
-          <Label htmlFor="listing-description">설명 (선택)</Label>
+          <Label htmlFor="listing-description">{t("설명 (선택)")}</Label>
           <span className="text-xs text-ink-subtle tabular-nums">
             {description.length} / {DECK_DESCRIPTION_MAX}
           </span>
@@ -150,18 +151,18 @@ function PublishForm({
           maxLength={DECK_DESCRIPTION_MAX}
           rows={3}
           onChange={(event) => setDescription(event.target.value)}
-          placeholder="예: 토익 빈출 단어 600개, 예문 포함"
+          placeholder={t("예: 토익 빈출 단어 600개, 예문 포함")}
           className="rounded-xl"
         />
       </div>
       <DialogFooter>
         {editing && (
           <Button type="button" variant="destructive" onClick={() => void handleRemove()} disabled={busy !== null}>
-            {busy === "remove" ? "내리는 중…" : "덱 공유에서 내리기"}
+            {busy === "remove" ? t("내리는 중…") : t("덱 공유에서 내리기")}
           </Button>
         )}
         <Button type="submit" disabled={busy !== null || parsedPrice === null || blocked !== null}>
-          {busy === "save" ? (editing ? "저장 중…" : "올리는 중…") : editing ? "저장" : "올리기"}
+          {busy === "save" ? (editing ? t("저장 중…") : t("올리는 중…")) : editing ? t("저장") : t("올리기")}
         </Button>
       </DialogFooter>
     </form>

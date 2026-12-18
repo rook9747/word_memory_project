@@ -255,3 +255,25 @@
     @apply font-sans;
   }
 }
+
+/* 한국어는 낱말 중간에서 줄이 바뀌지 않게 (일본어는 띄어쓰기가 없어 글자 단위 줄바꿈 그대로) */
+html:lang(ko) body {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* 일본어 화면은 일본어 글꼴을 먼저 쓰고, 지원하는 브라우저는 낱말(구) 단위로 줄을 바꾼다 */
+html:lang(ja) body {
+  font-family: var(--font-jakarta), var(--font-noto-jp), var(--font-noto-kr), sans-serif;
+  word-break: auto-phrase;
+}
+
+/* 휴대폰은 16px보다 작은 입력칸을 누르면 화면이 확대돼 글자가 밀려 보이므로 16px로 맞춘다 */
+@media (pointer: coarse) {
+  input[class~="text-sm"],
+  input[class~="text-xs"],
+  textarea[class~="text-sm"],
+  textarea[class~="text-xs"] {
+    font-size: 16px;
+  }
+}

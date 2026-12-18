@@ -10,6 +10,7 @@ import { useLibrary } from "@/contexts/LibraryContext";
 import { useStudyOverview } from "@/hooks/use-study-overview";
 import { MATCH_MIN_PAIRS, REVIEW_ALL_DECKS, STUDY_MODE_LABELS, TEST_CHOICES } from "@/lib/constants";
 import { deckLanguages, formatNumber } from "@/lib/format";
+import { t } from "@/lib/i18n";
 
 /** 덱 고르기 화면을 먼저 보여 주는 학습 모드 */
 export type DeckPickerMode = "review" | "flashcards" | "match" | "test";
@@ -27,7 +28,7 @@ type PickerOption = {
   icon?: boolean;
 };
 
-const NO_CARDS: Badge = { text: "카드 없음", className: "bg-surface-subtle text-ink-muted" };
+const NO_CARDS: Badge = { text: t("카드 없음"), className: "bg-surface-subtle text-ink-muted" };
 /** 시작에 필요한 카드 수: Match는 짝 2쌍, Test는 보기 4개를 만들 수 있어야 한다 */
 const MIN_CARDS: Record<Exclude<DeckPickerMode, "review">, number> = {
   flashcards: 1,
@@ -39,8 +40,8 @@ const MIN_CARDS: Record<Exclude<DeckPickerMode, "review">, number> = {
 function reviewBadge(cardCount: number, waiting: number): Badge {
   if (cardCount === 0) return NO_CARDS;
   return waiting > 0
-    ? { text: `학습할 카드 ${formatNumber(waiting)}장`, className: "bg-primary-soft text-primary" }
-    : { text: "오늘 완료", className: "bg-success-soft text-success-ink" };
+    ? { text: t("학습할 카드 {0}장", { 0: formatNumber(waiting) }), className: "bg-primary-soft text-primary" }
+    : { text: t("오늘 완료"), className: "bg-success-soft text-success-ink" };
 }
 
 function OptionRow({ option }: { option: PickerOption }) {
@@ -99,11 +100,11 @@ export function DeckPicker({ mode }: { mode: DeckPickerMode }) {
   } else if (decks.length === 0) {
     body = (
       <StudyMessage
-        title="덱이 없어요"
-        description="덱을 먼저 만들어 주세요."
+        title={t("덱이 없어요")}
+        description={t("덱을 먼저 만들어 주세요.")}
         actions={
           <Link href="/decks" className={buttonVariants()}>
-            내 덱으로
+            {t("내 덱으로")}
           </Link>
         }
       />
@@ -119,7 +120,7 @@ export function DeckPicker({ mode }: { mode: DeckPickerMode }) {
           key: deck.id,
           href: `/study/review?deck=${deck.id}`,
           title: deck.title,
-          subtitle: `${languages} · 총 ${formatNumber(cardCount)}단어`,
+          subtitle: t("{0} · 총 {1}단어", { 0: languages, 1: formatNumber(cardCount) }),
           badge: reviewBadge(cardCount, waiting),
           disabled: waiting === 0,
         };
@@ -130,12 +131,12 @@ export function DeckPicker({ mode }: { mode: DeckPickerMode }) {
         key: deck.id,
         href: `/study/${mode}?deck=${deck.id}`,
         title: deck.title,
-        subtitle: `${languages} · 총 ${formatNumber(cardCount)}단어${chapterCount > 0 ? ` · 챕터 ${formatNumber(chapterCount)}개` : ""}`,
+        subtitle: t("{0} · 총 {1}단어{2}", { 0: languages, 1: formatNumber(cardCount), 2: chapterCount > 0 ? t(" · 챕터 {0}개", { 0: formatNumber(chapterCount) }) : "" }),
         badge:
           cardCount === 0
             ? NO_CARDS
             : cardCount < minCards
-              ? { text: `카드 ${minCards}장부터`, className: "bg-surface-subtle text-ink-muted" }
+              ? { text: t("카드 {0}장부터", { 0: minCards }), className: "bg-surface-subtle text-ink-muted" }
               : null,
         disabled: cardCount < minCards,
       };
@@ -148,8 +149,8 @@ export function DeckPicker({ mode }: { mode: DeckPickerMode }) {
         {
           key: REVIEW_ALL_DECKS,
           href: `/study/review?deck=${REVIEW_ALL_DECKS}`,
-          title: "모든 덱 함께",
-          subtitle: `덱 ${formatNumber(decks.length)}개 · 총 ${formatNumber(totalCards)}단어`,
+          title: t("모든 덱 함께"),
+          subtitle: t("덱 {0}개 · 총 {1}단어", { 0: formatNumber(decks.length), 1: formatNumber(totalCards) }),
           badge: reviewBadge(totalCards, summary.total.total),
           disabled: summary.total.total === 0,
           icon: true,
@@ -160,7 +161,7 @@ export function DeckPicker({ mode }: { mode: DeckPickerMode }) {
 
     body = (
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 py-6 sm:gap-5 sm:px-6 sm:py-10">
-        <h2 className="text-lg font-extrabold text-ink">학습할 덱을 골라 주세요</h2>
+        <h2 className="text-lg font-extrabold text-ink">{t("학습할 덱을 골라 주세요")}</h2>
         <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
           {options.map((option) => (
             <OptionRow key={option.key} option={option} />

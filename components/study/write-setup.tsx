@@ -26,9 +26,10 @@ import {
 } from "@/lib/constants";
 import { formatNumber, languageLabel } from "@/lib/format";
 import { type ChapterCount, resolveScope } from "@/lib/write-quiz";
+import { t } from "@/lib/i18n";
 
 /** 유형별 문제 안내 */
-export const WRITE_PROMPTS: Record<WriteMode, string> = { write: "뜻을 보고 단어 입력", spell: "발음을 듣고 철자 입력" };
+export const WRITE_PROMPTS: Record<WriteMode, string> = { write: t("뜻을 보고 단어 입력"), spell: t("발음을 듣고 철자 입력") };
 
 /** 받아쓰기 가능 여부: 음성 목록 확인 중 · 가능 · 음성 읽기 미지원 · 덱 언어 음성 없음 */
 export type SpellStatus = "checking" | "ready" | "unsupported" | "no_voice";
@@ -39,9 +40,9 @@ const PRESET_COUNTS: readonly (number | null)[] = WRITE_QUESTION_COUNTS;
 const COUNT_OPTIONS = [
   ...PRESET_COUNTS.map((count) => ({
     value: count === null ? ALL_COUNT : String(count),
-    label: count === null ? "전체" : `${count}문제`,
+    label: count === null ? t("전체") : t("{0}문제", { 0: count }),
   })),
-  { value: CUSTOM_COUNT, label: "직접입력" },
+  { value: CUSTOM_COUNT, label: t("직접입력") },
 ];
 
 /** 문제 수: 정해진 개수 · 전체 · 직접입력 (직접입력을 고르면 숫자 칸이 열린다). 쓰기 설정과 Test 시작 화면이 같이 쓴다 */
@@ -61,7 +62,7 @@ export function QuestionCountField({
 
   return (
     <OptionButtons
-      label="문제 수"
+      label={t("문제 수")}
       options={COUNT_OPTIONS}
       value={customOpen ? CUSTOM_COUNT : count === null ? ALL_COUNT : String(count)}
       onChange={(value) => {
@@ -85,7 +86,7 @@ export function QuestionCountField({
             maxLength={3}
             value={draft ?? (count === null ? "" : String(count))}
             placeholder={`${WRITE_CUSTOM_COUNT_MIN}~${WRITE_CUSTOM_COUNT_MAX}`}
-            aria-label={`풀 문제 수 (${WRITE_CUSTOM_COUNT_MIN}~${WRITE_CUSTOM_COUNT_MAX})`}
+            aria-label={t("풀 문제 수 ({0}~{1})", { 0: WRITE_CUSTOM_COUNT_MIN, 1: WRITE_CUSTOM_COUNT_MAX })}
             onChange={(event) => {
               const text = event.target.value.replace(/\D/g, "").slice(0, 3);
               setDraft(text);
@@ -97,7 +98,7 @@ export function QuestionCountField({
             onBlur={() => setDraft(null)}
             className="h-8 w-20 rounded-full px-3 text-center text-base font-bold md:text-xs"
           />
-          <span className="text-xs font-bold text-ink-muted">문제</span>
+          <span className="text-xs font-bold text-ink-muted">{t("문제")}</span>
         </div>
       )}
     </OptionButtons>
@@ -136,7 +137,7 @@ export function ScopeField({
 
   return (
     <OptionButtons
-      label="범위"
+      label={t("범위")}
       options={scopes.map((item) => ({ value: item, label: WRITE_SCOPE_LABELS[item] }))}
       value={resolved.scope}
       onChange={(value) => onScopeChange(value as WriteScope)}
@@ -144,12 +145,12 @@ export function ScopeField({
       {resolved.scope === "chapter" && (
         <SimpleSelect
           id={`${idPrefix}-chapter`}
-          aria-label="챕터 고르기"
+          aria-label={t("챕터 고르기")}
           value={String(resolved.chapter)}
           onValueChange={(value) => onChapterChange(Number(value))}
           options={chapters.map((item) => ({
             value: String(item.chapter),
-            label: `${CHAPTER_LABEL} ${item.chapter} · ${formatNumber(item.count)}장`,
+            label: t("{0} {1} · {2}장", { 0: CHAPTER_LABEL, 1: item.chapter, 2: formatNumber(item.count) }),
           }))}
           className="h-8 w-auto min-w-40 rounded-full text-xs font-bold"
         />
@@ -178,7 +179,7 @@ export function WriteSettingsFields({
 }) {
   return (
     <div className="flex flex-col gap-5">
-      <SettingGroup label="범위">
+      <SettingGroup label={t("범위")}>
         <ScopeField
           idPrefix={idPrefix}
           scope={settings.scope}
@@ -188,12 +189,12 @@ export function WriteSettingsFields({
           onChapterChange={onChapterChange}
         />
       </SettingGroup>
-      <SettingGroup label="문제 수">
+      <SettingGroup label={t("문제 수")}>
         <QuestionCountField id={`${idPrefix}-count`} count={settings.count} onChange={(count) => onChange({ count })} />
       </SettingGroup>
-      <SettingGroup label="순서">
+      <SettingGroup label={t("순서")}>
         <OptionButtons
-          label="순서"
+          label={t("순서")}
           options={WRITE_ORDERS.map((order) => ({ value: order, label: WRITE_ORDER_LABELS[order] }))}
           value={settings.order}
           onChange={(value) => onChange({ order: value as WriteOrder })}
@@ -207,10 +208,10 @@ export function WriteSettingsFields({
             onCheckedChange={(checked) => onChange({ followTyping: checked })}
           />
           <Label htmlFor={`${idPrefix}-follow`} className="font-bold">
-            틀리면 따라 쓰기
+            {t("틀리면 따라 쓰기")}
           </Label>
         </div>
-        <p className="text-xs text-ink-muted">틀린 문제는 정답을 한 번 입력해야 다음 문제로 넘어가요.</p>
+        <p className="text-xs text-ink-muted">{t("틀린 문제는 정답을 한 번 입력해야 다음 문제로 넘어가요.")}</p>
       </div>
     </div>
   );
@@ -234,8 +235,7 @@ export function SpellUnavailableNotice({
       <div className="flex items-center gap-2.5">
         <VolumeX className="size-5 shrink-0 text-coin-ink" aria-hidden />
         <p className="text-xs font-bold text-coin-ink">
-          {status === "unsupported" ? "이 브라우저는 음성 읽기를 지원하지 않아요." : `이 기기에 ${language} 음성이 없어요.`}{" "}
-          받아쓰기 대신 쓰기로 연습해 주세요.
+          {t("{0} 받아쓰기 대신 쓰기로 연습해 주세요.", { 0: status === "unsupported" ? t("이 브라우저는 음성 읽기를 지원하지 않아요.") : t("이 기기에 {0} 음성이 없어요.", { 0: language }) })}
         </p>
       </div>
       {action}
@@ -294,11 +294,11 @@ export function WriteSetup({
     empty = (
       <EmptyState
         icon={Layers}
-        title="카드가 없어요"
-        description="단어를 먼저 넣어 주세요."
+        title={t("카드가 없어요")}
+        description={t("단어를 먼저 넣어 주세요.")}
         action={
           <Link href={`/decks/${deckId}/edit`} className={buttonVariants()}>
-            단어 넣기
+            {t("단어 넣기")}
           </Link>
         }
       />
@@ -307,11 +307,11 @@ export function WriteSetup({
     empty = (
       <EmptyState
         icon={Star}
-        title="별표한 카드가 없어요"
-        description="학습 중에 별표를 누르거나 범위를 '전체'로 바꿔 주세요."
+        title={t("별표한 카드가 없어요")}
+        description={t("학습 중에 별표를 누르거나 범위를 '전체'로 바꿔 주세요.")}
         action={
           <Button variant="secondary" onClick={() => onSettingsChange({ scope: "all" })}>
-            전체로 바꾸기
+            {t("전체로 바꾸기")}
           </Button>
         }
       />
@@ -327,11 +327,11 @@ export function WriteSetup({
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="write-deck" className="text-xs font-bold">
-            덱
+            {t("덱")}
           </Label>
           <SimpleSelect id="write-deck" value={deckId} onValueChange={onDeckChange} options={deckOptions} />
           <p className="text-xs text-ink-muted">
-            카드 {formatNumber(cardCount)}장 · 별표 {formatNumber(starredCount)}장
+            {t("카드 {0}장 · 별표 {1}장", { 0: formatNumber(cardCount), 1: formatNumber(starredCount) })}
           </p>
         </div>
         <WriteSettingsFields
@@ -351,7 +351,7 @@ export function WriteSetup({
           action={
             mode === "spell" && (
               <Button size="sm" variant="outline" onClick={onUseWrite}>
-                쓰기로 하기
+                {t("쓰기로 하기")}
               </Button>
             )
           }
@@ -365,7 +365,7 @@ export function WriteSetup({
           onClick={onStart}
           disabled={mode === "spell" && spellStatus !== "ready"}
         >
-          {mode === "spell" && spellStatus === "checking" ? "음성 확인 중…" : `${formatNumber(questionCount)}문제 시작`}
+          {mode === "spell" && spellStatus === "checking" ? t("음성 확인 중…") : t("{0}문제 시작", { 0: formatNumber(questionCount) })}
         </Button>
       )}
     </div>

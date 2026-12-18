@@ -28,6 +28,7 @@ import { formatNumber } from "@/lib/format";
 import { buildMatchTiles, formatMatchTime, isMatchPair, type MatchTile, pickMatchCards } from "@/lib/match";
 import type { CardRow, CardStateRow, Deck, MatchResult } from "@/lib/types";
 import { listChapters, pickQuestionIds, resolveScope } from "@/lib/write-quiz";
+import { t } from "@/lib/i18n";
 
 const MATCH_LABEL = STUDY_MODE_LABELS.match;
 const PENALTY_SECONDS = MATCH_PENALTY_MS / 1000;
@@ -85,10 +86,10 @@ export function MatchSession({ deckId }: { deckId: string }) {
     return (
       <MatchFrame title={MATCH_LABEL} closeHref="/decks">
         <StudyMessage
-          title="덱을 찾을 수 없어요"
+          title={t("덱을 찾을 수 없어요")}
           actions={
             <Link href="/decks" className={buttonVariants()}>
-              내 덱으로
+              {t("내 덱으로")}
             </Link>
           }
         />
@@ -103,9 +104,9 @@ function SaveMessage({ save, onRetry }: { save: Save; onRetry: () => void }) {
   if (save.state === "failed") {
     return (
       <div role="status" className="flex items-center gap-2 text-xs font-semibold text-ink-muted">
-        기록을 저장하지 못했어요
+        {t("기록을 저장하지 못했어요")}
         <Button size="xs" variant="outline" onClick={onRetry}>
-          다시 저장
+          {t("다시 저장")}
         </Button>
       </div>
     );
@@ -115,7 +116,7 @@ function SaveMessage({ save, onRetry }: { save: Save; onRetry: () => void }) {
     return (
       <p role="status" className="flex items-center gap-1.5 text-xs font-semibold text-ink-subtle">
         <LoaderCircle className="size-3.5 animate-spin" aria-hidden />
-        기록 저장 중…
+        {t("기록 저장 중…")}
       </p>
     );
   }
@@ -124,26 +125,26 @@ function SaveMessage({ save, onRetry }: { save: Save; onRetry: () => void }) {
       <div role="status" className="flex flex-col items-center gap-2">
         <div className="flex flex-wrap justify-center gap-2">
           <span className="flex items-center gap-1.5 rounded-full bg-coin-soft px-3 py-1.5 text-sm font-extrabold text-coin-ink tabular-nums">
-            <CircleDollarSign className="size-4 text-coin" aria-hidden />+{formatNumber(result.coins)} 코인
+            <CircleDollarSign className="size-4 text-coin" aria-hidden />{t("+{0} 코인", { 0: formatNumber(result.coins) })}
           </span>
           <span className="flex items-center gap-1.5 rounded-full bg-xp-soft px-3 py-1.5 text-sm font-extrabold text-xp-ink tabular-nums">
             <Zap className="size-4 fill-xp text-xp" aria-hidden />+{formatNumber(result.xp)} XP
           </span>
         </div>
-        <p className="text-xs font-semibold text-ink-muted">기록을 깨서 보상을 받았어요</p>
+        <p className="text-xs font-semibold text-ink-muted">{t("기록을 깨서 보상을 받았어요")}</p>
       </div>
     );
   }
   const messages: Record<NonNullable<MatchResult["skip_reason"]>, string> = {
-    practice: `카드가 ${MATCH_PAIRS}장보다 적어 기록 없이 연습했어요`,
-    too_fast: "너무 빨리 끝나 기록으로 치지 않았어요",
-    not_record: "기록을 저장했어요",
-    first_record: "첫 기록이에요. 다음에 이 기록을 깨면 보상을 받아요",
-    daily_cap: "오늘 받을 수 있는 기록 보상은 다 받았어요",
+    practice: t("카드가 {0}장보다 적어 기록 없이 연습했어요", { 0: MATCH_PAIRS }),
+    too_fast: t("너무 빨리 끝나 기록으로 치지 않았어요"),
+    not_record: t("기록을 저장했어요"),
+    first_record: t("첫 기록이에요. 다음에 이 기록을 깨면 보상을 받아요"),
+    daily_cap: t("오늘 받을 수 있는 기록 보상은 다 받았어요"),
   };
   return (
     <p role="status" className="text-xs font-semibold text-ink-muted">
-      {result.skip_reason ? messages[result.skip_reason] : "기록을 저장했어요"}
+      {result.skip_reason ? messages[result.skip_reason] : t("기록을 저장했어요")}
     </p>
   );
 }
@@ -236,7 +237,7 @@ function MatchGame({ deck, cards, states }: { deck: Deck; cards: CardRow[]; stat
       if (gameRef.current === done) setSave({ state: "saved", result });
     } catch (err) {
       if (gameRef.current === done) setSave({ state: "failed", result: null });
-      toast.error(toUserMessage(err, "기록을 저장하지 못했어요."));
+      toast.error(toUserMessage(err, t("기록을 저장하지 못했어요.")));
     }
   }
 
@@ -287,13 +288,13 @@ function MatchGame({ deck, cards, states }: { deck: Deck; cards: CardRow[]; stat
         <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 py-6 sm:gap-6 sm:px-6 sm:py-10">
           <section className="flex flex-col gap-6 rounded-2xl border border-border bg-surface p-5 sm:p-8">
             <div className="flex flex-col items-start gap-3">
-              <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-primary">단어와 뜻 짝맞추기</span>
+              <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-primary">{t("단어와 뜻 짝맞추기")}</span>
               <p className="text-sm text-pretty text-ink-muted">
-                단어 {MATCH_PAIRS}개와 뜻 {MATCH_PAIRS}개를 빨리 짝지어 보세요. 틀린 짝을 고르면 {PENALTY_SECONDS}초가 더해져요.
+                {t("단어 {0}개와 뜻 {1}개를 빨리 짝지어 보세요. 틀린 짝을 고르면 {2}초가 더해져요.", { 0: MATCH_PAIRS, 1: MATCH_PAIRS, 2: PENALTY_SECONDS })}
               </p>
             </div>
             <div className="flex flex-col gap-2">
-              <p className="text-xs font-bold text-ink">범위</p>
+              <p className="text-xs font-bold text-ink">{t("범위")}</p>
               <ScopeField
                 idPrefix="match-setup"
                 scope={scope}
@@ -303,8 +304,8 @@ function MatchGame({ deck, cards, states }: { deck: Deck; cards: CardRow[]; stat
                 onChapterChange={(chapter) => saveLastChapter(deck.id, chapter)}
               />
               <p className="text-xs text-ink-muted">
-                카드 {formatNumber(pool.length)}장
-                {practice && ` · 짝이 ${MATCH_PAIRS}쌍보다 적어 기록 없이 연습해요`}
+                {t("카드 {0}장", { 0: formatNumber(pool.length) })}
+                {practice && t(" · 짝이 {0}쌍보다 적어 기록 없이 연습해요", { 0: MATCH_PAIRS })}
               </p>
             </div>
           </section>
@@ -312,16 +313,16 @@ function MatchGame({ deck, cards, states }: { deck: Deck; cards: CardRow[]; stat
           {playablePairs < MATCH_MIN_PAIRS ? (
             <EmptyState
               icon={Layers}
-              title="짝을 만들 카드가 모자라요"
-              description={`범위 안에 카드가 ${MATCH_MIN_PAIRS}장 이상 있어야 시작할 수 있어요.`}
+              title={t("짝을 만들 카드가 모자라요")}
+              description={t("범위 안에 카드가 {0}장 이상 있어야 시작할 수 있어요.", { 0: MATCH_MIN_PAIRS })}
               action={
                 poolScope !== "all" ? (
                   <Button variant="secondary" onClick={() => setScope("all")}>
-                    전체로 바꾸기
+                    {t("전체로 바꾸기")}
                   </Button>
                 ) : (
                   <Link href={`/decks/${deck.id}/edit`} className={buttonVariants()}>
-                    단어 넣기
+                    {t("단어 넣기")}
                   </Link>
                 )
               }
@@ -332,7 +333,7 @@ function MatchGame({ deck, cards, states }: { deck: Deck; cards: CardRow[]; stat
               className="h-12 w-full rounded-xl text-sm font-extrabold"
               onClick={(event) => start(event.timeStamp)}
             >
-              {formatNumber(playablePairs)}쌍 시작
+              {t("{0}쌍 시작", { 0: formatNumber(playablePairs) })}
             </Button>
           )}
         </div>
@@ -383,8 +384,8 @@ function MatchGame({ deck, cards, states }: { deck: Deck; cards: CardRow[]; stat
         </main>
         <p className="sr-only" aria-live="polite">
           {game.wrong.length > 0
-            ? `틀린 짝이에요. ${PENALTY_SECONDS}초가 더해져요`
-            : `${game.pairs}쌍 중 ${game.matched.length}쌍을 맞혔어요`}
+            ? t("틀린 짝이에요. {0}초가 더해져요", { 0: PENALTY_SECONDS })
+            : t("{0}쌍 중 {1}쌍을 맞혔어요", { 0: game.pairs, 1: game.matched.length })}
         </p>
       </MatchFrame>
     );
@@ -399,28 +400,28 @@ function MatchGame({ deck, cards, states }: { deck: Deck; cards: CardRow[]; stat
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 py-6 sm:gap-6 sm:px-6 sm:py-10">
         <section className="flex flex-col items-center gap-5 rounded-2xl border border-border bg-surface p-6 text-center sm:p-8">
           <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-primary">
-            {MATCH_LABEL} 결과{finished.chapter !== null && ` · ${CHAPTER_LABEL} ${finished.chapter}`}
+            {t("{0} 결과", { 0: MATCH_LABEL })}{finished.chapter !== null && ` · ${CHAPTER_LABEL} ${finished.chapter}`}
           </span>
           <div className="flex flex-col items-center gap-2">
             {result?.is_record && (
               <span className="flex items-center gap-1 rounded-full bg-success-soft px-3 py-1 text-xs font-extrabold text-success-ink">
-                <Trophy className="size-3.5" aria-hidden />새 기록
+                <Trophy className="size-3.5" aria-hidden />{t("새 기록")}
               </span>
             )}
             <p className="text-5xl font-extrabold text-ink tabular-nums">{formatMatchTime(finalMs)}</p>
-            <p className="text-sm font-bold text-ink-muted">걸린 시간</p>
+            <p className="text-sm font-bold text-ink-muted">{t("걸린 시간")}</p>
           </div>
           <dl className="grid w-full grid-cols-2 gap-2">
             <div className="rounded-xl bg-canvas px-2 py-3">
-              <dt className="text-[11px] font-bold text-ink-subtle">내 최고 기록</dt>
+              <dt className="text-[11px] font-bold text-ink-subtle">{t("내 최고 기록")}</dt>
               <dd className="mt-0.5 text-sm font-extrabold text-ink tabular-nums">
                 {result?.best_ms != null ? formatMatchTime(result.best_ms) : "-"}
               </dd>
             </div>
             <div className="rounded-xl bg-canvas px-2 py-3">
-              <dt className="text-[11px] font-bold text-ink-subtle">틀린 짝</dt>
+              <dt className="text-[11px] font-bold text-ink-subtle">{t("틀린 짝")}</dt>
               <dd className="mt-0.5 text-sm font-extrabold text-ink tabular-nums">
-                {formatNumber(finished.mistakes)}번{finished.mistakes > 0 && ` (+${formatNumber(finished.mistakes * PENALTY_SECONDS)}초)`}
+                {t("{0}번", { 0: formatNumber(finished.mistakes) })}{finished.mistakes > 0 && t(" (+{0}초)", { 0: formatNumber(finished.mistakes * PENALTY_SECONDS) })}
               </dd>
             </div>
           </dl>
@@ -436,14 +437,14 @@ function MatchGame({ deck, cards, states }: { deck: Deck; cards: CardRow[]; stat
             className="col-span-2"
           >
             <Repeat />
-            다시 하기
+            {t("다시 하기")}
           </Button>
           <Button size="lg" variant="secondary" onClick={() => setGame(null)} disabled={saving} data-icon="inline-start">
             <SlidersHorizontal />
-            범위 바꾸기
+            {t("범위 바꾸기")}
           </Button>
           <Link href={closeHref} className={buttonVariants({ variant: "outline", size: "lg" })}>
-            덱으로
+            {t("덱으로")}
           </Link>
         </div>
       </div>

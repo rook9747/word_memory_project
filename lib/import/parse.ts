@@ -1,13 +1,14 @@
 import Papa from "papaparse";
+import { t } from "@/lib/i18n";
 
 export type Delimiter = "\t" | " - " | ",";
 
 /** 감지 우선순위: 탭 → " - " → 쉼표 (뜻 안에 쉼표가 흔해서 쉼표를 마지막에 본다) */
 export const DELIMITERS: readonly Delimiter[] = ["\t", " - ", ","];
 export const DELIMITER_LABELS: Record<Delimiter, string> = {
-  "\t": "탭",
-  " - ": "' - ' (하이픈)",
-  ",": "쉼표",
+  "\t": t("탭"),
+  " - ": t("' - ' (하이픈)"),
+  ",": t("쉼표"),
 };
 
 export type ColumnMapping = {
@@ -19,11 +20,11 @@ export type ColumnMapping = {
 
 export type RowIssue = "empty_front" | "empty_back" | "too_long" | "duplicate_in_file" | "duplicate_existing";
 export const ISSUE_LABELS: Record<RowIssue, string> = {
-  empty_front: "빈 단어",
-  empty_back: "빈 뜻",
-  too_long: "너무 긴 내용",
-  duplicate_in_file: "중복 단어",
-  duplicate_existing: "이미 있는 단어",
+  empty_front: t("빈 단어"),
+  empty_back: t("빈 뜻"),
+  too_long: t("너무 긴 내용"),
+  duplicate_in_file: t("중복 단어"),
+  duplicate_existing: t("이미 있는 단어"),
 };
 
 export type PreviewRow = {
@@ -54,10 +55,10 @@ export type PreviewResult = {
 const LIMITS = { front: 500, back: 2000, example: 2000, note: 2000 } as const;
 
 const HEADER_ALIASES: Record<keyof ColumnMapping, readonly string[]> = {
-  front: ["단어", "word", "front", "term", "영단어", "표제어"],
-  back: ["뜻", "meaning", "back", "definition", "의미", "해석"],
-  example: ["예문", "example", "sentence", "example sentence"],
-  note: ["메모", "note", "notes", "memo", "비고"],
+  front: ["단어", "word", "front", "term", "영단어", "표제어", "単語"],
+  back: ["뜻", "meaning", "back", "definition", "의미", "해석", "意味"],
+  example: ["예문", "example", "sentence", "example sentence", "例文"],
+  note: ["메모", "note", "notes", "memo", "비고", "メモ"],
 };
 
 function splitLines(text: string): string[] {
@@ -104,6 +105,33 @@ export function parseText(text: string, delimiter: Delimiter): string[][] {
   }
   const result = Papa.parse<string[]>(clean, { delimiter, skipEmptyLines: "greedy" });
   return result.data.map((row) => row.map((cell) => (cell ?? "").trim()));
+}
+
+/**
+ * AI 답에서 표만 남긴다: 코드 블록(```)이 있으면 그 안만, 제목 줄 앞의 설명 줄과
+ * 이어서 받은 답에 다시 나온 제목 줄은 뺀다.
+ */
+export function cleanAiAnswer(text: string): string {
+  const lines = splitLines(stripBom(text));
+  const fenced: string[] = [];
+  let inside = false;
+  let hasFence = false;
+  for (const line of lines) {
+    if (line.trim().startsWith("```")) {
+      hasFence = true;
+      inside = !inside;
+      continue;
+    }
+    if (inside) fenced.push(line);
+  }
+  const body = (hasFence ? fenced : lines).filter((line) => line.trim() !== "");
+  const isHeader = (line: string) => {
+    const first = line.split(/[,\t]/)[0].trim().replace(/^"|"$/g, "").toLowerCase();
+    return HEADER_ALIASES.front.includes(first);
+  };
+  const headerAt = body.findIndex(isHeader);
+  const table = headerAt > 0 ? body.slice(headerAt) : body;
+  return table.filter((line, index) => index === 0 || !isHeader(line)).join("\n");
 }
 
 /** 파일(CSV) 내용을 행·열로. 구분자는 Papa Parse가 자동으로 고른다. */

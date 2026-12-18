@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { useAuth } from "@/contexts/AuthContext";
 import { loadDecks, loadFolders } from "@/lib/data";
 import type { Deck, Folder } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 type LibraryContextValue = {
   folders: Folder[];
@@ -101,6 +102,6 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
 
 export function useLibrary(): LibraryContextValue {
   const context = useContext(LibraryContext);
-  if (!context) throw new Error("useLibrary는 LibraryProvider 안에서만 쓸 수 있어요.");
+  if (!context) throw new Error(t("useLibrary는 LibraryProvider 안에서만 쓸 수 있어요."));
   return context;
 }

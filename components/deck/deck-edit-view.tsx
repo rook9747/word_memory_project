@@ -3,22 +3,22 @@
 import { PageBreadcrumb } from "@/components/layout/page-breadcrumb";
 import { DeckSwitcher } from "@/components/deck/deck-switcher";
 import { BREADCRUMB_LABELS } from "@/lib/constants";
-import { Download, Layers, Sparkles } from "lucide-react";
+import { Download, Layers } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useParams, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { EmptyState, ErrorState, LoadingState } from "@/components/common/page-state";
-import { AiPromptDialog } from "@/components/import/ai-prompt-dialog";
-import { ImportPanel } from "@/components/import/import-panel";
+import { IMPORT_TABS, ImportPanel } from "@/components/import/import-panel";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useDeckData } from "@/hooks/use-deck-data";
 import { downloadXlsxTemplate } from "@/lib/import/files";
+import { t } from "@/lib/i18n";
 
 export function DeckEditView() {
   const { id } = useParams<{ id: string }>();
   const { deck, cards, loading, error, notFound, reload } = useDeckData(id);
-  const [helpOpen, setHelpOpen] = useState(false);
+  // ?tab=ai 처럼 고른 탭으로 연다. 없으면 빈 덱은 'AI로 만들기', 카드가 있으면 '파일 올리기'
+  const tabParam = useSearchParams().get("tab");
 
   if (loading) return <LoadingState />;
   if (error) return <ErrorState onRetry={reload} />;
@@ -26,11 +26,11 @@ export function DeckEditView() {
     return (
       <EmptyState
         icon={Layers}
-        title="덱을 찾을 수 없어요"
-        description="삭제됐거나 내 덱이 아니에요."
+        title={t("덱을 찾을 수 없어요")}
+        description={t("삭제됐거나 내 덱이 아니에요.")}
         action={
           <Link href="/decks" className={buttonVariants({ variant: "secondary" })}>
-            내 덱으로
+            {t("내 덱으로")}
           </Link>
         }
       />
@@ -48,26 +48,26 @@ export function DeckEditView() {
         action={<DeckSwitcher currentId={deck.id} />}
       />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold tracking-tight text-ink">단어 추가·가져오기</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t("단어 추가·가져오기")}</h1>
         <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             size="sm"
-            onClick={() => void downloadXlsxTemplate().catch(() => toast.error("템플릿을 만들지 못했어요."))}
+            onClick={() => void downloadXlsxTemplate().catch(() => toast.error(t("템플릿을 만들지 못했어요.")))}
             data-icon="inline-start"
           >
             <Download />
-            템플릿 다운로드
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => setHelpOpen(true)} data-icon="inline-start">
-            <Sparkles />
-            단어덱 만들기 프롬프트
+            {t("템플릿 다운로드")}
           </Button>
         </div>
       </div>
 
-      <ImportPanel deck={deck} cards={cards} onImported={reload} />
-      <AiPromptDialog deck={deck} open={helpOpen} onOpenChange={setHelpOpen} />
+      <ImportPanel
+        deck={deck}
+        cards={cards}
+        initialTab={IMPORT_TABS.find((tab) => tab === tabParam) ?? (cards.length === 0 ? "ai" : "file")}
+        onImported={reload}
+      />
     </>
   );
 }

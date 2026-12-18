@@ -40,6 +40,7 @@ import type {
   TestResult,
   TodayLog,
 } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 type DbError = { message: string; code?: string } | null;
 
@@ -57,40 +58,40 @@ function check(error: DbError) {
 
 // DB 함수(open_box · save_avatar · publish_deck · buy_deck)가 던지는 예외 문구 → 화면 문구
 const DB_ERROR_MESSAGES: Record<string, string> = {
-  "not enough coins": "코인이 부족해요.",
-  "not enough mileage": "확정 상자 마일리지가 부족해요.",
-  "mileage not allowed": "이 상자는 마일리지로 열 수 없어요.",
-  "box empty": "이 상자에서 더 나올 아이템이 없어요.",
-  "box unavailable": "지금은 뽑을 수 없어요.",
-  "item not owned": "가지고 있지 않은 아이템이에요.",
-  "character required": "캐릭터가 있어야 열 수 있어요.",
-  "deck not found": "덱을 찾을 수 없어요.",
-  "cloned deck": "다른 사람에게서 받은 덱은 상점에 올릴 수 없어요.",
-  "too few cards": `카드가 ${DECK_LISTING_MIN_CARDS}장 이상이어야 올릴 수 있어요.`,
-  "too many cards": `카드가 ${formatNumber(DECK_LISTING_MAX_CARDS)}장 이하여야 올릴 수 있어요.`,
-  "invalid price": `가격은 0~${DECK_PRICE_MAX}코인으로 정해 주세요.`,
-  "description too long": `설명은 ${DECK_DESCRIPTION_MAX}자까지 쓸 수 있어요.`,
-  "listing not found": "이 덱은 지금 팔지 않아요.",
-  "own deck": "내가 올린 덱은 살 수 없어요.",
-  "already owned": "이미 내 덱에 있어요.",
-  "deck unavailable": "지금은 받을 수 없는 덱이에요.",
+  "not enough coins": t("코인이 부족해요."),
+  "not enough mileage": t("확정 상자 마일리지가 부족해요."),
+  "mileage not allowed": t("이 상자는 마일리지로 열 수 없어요."),
+  "box empty": t("이 상자에서 더 나올 아이템이 없어요."),
+  "box unavailable": t("지금은 뽑을 수 없어요."),
+  "item not owned": t("가지고 있지 않은 아이템이에요."),
+  "character required": t("캐릭터가 있어야 열 수 있어요."),
+  "deck not found": t("덱을 찾을 수 없어요."),
+  "cloned deck": t("다른 사람에게서 받은 덱은 상점에 올릴 수 없어요."),
+  "too few cards": t("카드가 {0}장 이상이어야 올릴 수 있어요.", { 0: DECK_LISTING_MIN_CARDS }),
+  "too many cards": t("카드가 {0}장 이하여야 올릴 수 있어요.", { 0: formatNumber(DECK_LISTING_MAX_CARDS) }),
+  "invalid price": t("가격은 0~{0}코인으로 정해 주세요.", { 0: DECK_PRICE_MAX }),
+  "description too long": t("설명은 {0}자까지 쓸 수 있어요.", { 0: DECK_DESCRIPTION_MAX }),
+  "listing not found": t("이 덱은 지금 팔지 않아요."),
+  "own deck": t("내가 올린 덱은 살 수 없어요."),
+  "already owned": t("이미 내 덱에 있어요."),
+  "deck unavailable": t("지금은 받을 수 없는 덱이에요."),
   // updateNickname이 겹침 오류(23505)를 바꿔 던진다
-  "nickname taken": "이미 쓰는 닉네임이에요.",
+  "nickname taken": t("이미 쓰는 닉네임이에요."),
   // 관리자 지급 (admin_grant)
-  "insufficient balance": "가진 코인 · XP보다 많이 회수할 수 없어요.",
-  "user not found": "사용자를 찾을 수 없어요.",
-  "empty grant": "코인이나 XP를 입력해 주세요.",
-  "grant too large": "한 번에 10만까지 지급할 수 있어요.",
-  "invalid memo": "사유를 입력해 주세요.",
-  "too many users": "한 번에 500명까지 지급할 수 있어요.",
-  "report not found": "제보를 찾을 수 없어요.",
+  "insufficient balance": t("가진 코인 · XP보다 많이 회수할 수 없어요."),
+  "user not found": t("사용자를 찾을 수 없어요."),
+  "empty grant": t("코인이나 XP를 입력해 주세요."),
+  "grant too large": t("한 번에 10만까지 지급할 수 있어요."),
+  "invalid memo": t("사유를 입력해 주세요."),
+  "too many users": t("한 번에 500명까지 지급할 수 있어요."),
+  "report not found": t("제보를 찾을 수 없어요."),
 };
 
 /** 사용자에게 보여줄 오류 문구 */
-export function toUserMessage(error: unknown, fallback = "잠시 후 다시 시도해 주세요."): string {
+export function toUserMessage(error: unknown, fallback = t("잠시 후 다시 시도해 주세요.")): string {
   if (error instanceof DataError && DB_ERROR_MESSAGES[error.message]) return DB_ERROR_MESSAGES[error.message];
-  if (error instanceof DataError && error.code === "23505") return "이미 있는 단어예요.";
-  if (error instanceof Error && /fetch|network/i.test(error.message)) return "인터넷 연결을 확인해 주세요.";
+  if (error instanceof DataError && error.code === "23505") return t("이미 있는 단어예요.");
+  if (error instanceof Error && /fetch|network/i.test(error.message)) return t("인터넷 연결을 확인해 주세요.");
   return fallback;
 }
 
@@ -473,9 +474,10 @@ export async function loadAvatarCatalog(): Promise<AvatarCatalog> {
   check(items.error);
   check(boxes.error);
   check(owned.error);
+  // 이름은 DB에 한국어로 있어 화면 언어로 바꿔 둔다
   return {
-    items: (items.data ?? []) as Item[],
-    boxes: (boxes.data ?? []) as Box[],
+    items: ((items.data ?? []) as Item[]).map((item) => ({ ...item, name: t(item.name) })),
+    boxes: ((boxes.data ?? []) as Box[]).map((box) => ({ ...box, name: t(box.name) })),
     owned: new Set((owned.data ?? []).map((row) => row.item_id as string)),
   };
 }
@@ -487,7 +489,8 @@ export async function loadAvatarCatalog(): Promise<AvatarCatalog> {
 export async function openBox(boxKey: string, useMileage = false): Promise<OpenBoxResult> {
   const { data, error } = await supabase().rpc("open_box", { p_box_key: boxKey, p_use_mileage: useMileage });
   check(error);
-  return data as OpenBoxResult;
+  const result = data as OpenBoxResult;
+  return { ...result, name: t(result.name) };
 }
 
 /** 꾸미기 저장: 보낸 칸만 바꾼다. 가진 아이템인지는 DB 함수가 확인한다 */

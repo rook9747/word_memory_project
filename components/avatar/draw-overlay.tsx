@@ -18,6 +18,7 @@ import { formatNumber } from "@/lib/format";
 import type { RevealPhase } from "@/lib/reveal-timeline";
 import { playSound, unlockSounds } from "@/lib/sound-effects";
 import type { Box, OpenBoxResult } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 /** 캐릭터 뽑기 진행 상태. draw는 버튼에서만 부른다 (효과에서 부르면 개발 모드에서 두 번 뽑힐 수 있다) */
 export function useCharacterDraw(onDrawn: (result: OpenBoxResult) => void) {
@@ -46,7 +47,7 @@ export function useCharacterDraw(onDrawn: (result: OpenBoxResult) => void) {
       setResult(drawn);
       setRound((value) => value + 1);
     } catch (error) {
-      toast.error(toUserMessage(error, "상자를 열지 못했어요."));
+      toast.error(toUserMessage(error, t("상자를 열지 못했어요.")));
       setOpen(false);
       return;
     } finally {
@@ -68,25 +69,25 @@ export type CharacterDraw = ReturnType<typeof useCharacterDraw>;
 // 뽑은 종류별 결과 문구
 const RESULT_TEXTS: Record<ItemSlot, { gained: string; current: string; use: string; done: string; failed: string }> = {
   character: {
-    gained: "새 캐릭터 획득!",
-    current: "대표 캐릭터예요",
-    use: "대표로 쓰기",
-    done: "대표 캐릭터로 정했어요.",
-    failed: "대표 캐릭터를 바꾸지 못했어요.",
+    gained: t("새 캐릭터 획득!"),
+    current: t("대표 캐릭터예요"),
+    use: t("대표로 쓰기"),
+    done: t("대표 캐릭터로 정했어요."),
+    failed: t("대표 캐릭터를 바꾸지 못했어요."),
   },
   background: {
-    gained: "새 배경 획득!",
-    current: "지금 쓰는 배경이에요",
-    use: "바로 쓰기",
-    done: "배경을 바꿨어요.",
-    failed: "배경을 바꾸지 못했어요.",
+    gained: t("새 배경 획득!"),
+    current: t("지금 쓰는 배경이에요"),
+    use: t("바로 쓰기"),
+    done: t("배경을 바꿨어요."),
+    failed: t("배경을 바꾸지 못했어요."),
   },
   dance: {
-    gained: "새 춤 획득!",
-    current: "지금 추는 춤이에요",
-    use: "바로 쓰기",
-    done: "춤을 바꿨어요.",
-    failed: "춤을 바꾸지 못했어요.",
+    gained: t("새 춤 획득!"),
+    current: t("지금 추는 춤이에요"),
+    use: t("바로 쓰기"),
+    done: t("춤을 바꿨어요."),
+    failed: t("춤을 바꾸지 못했어요."),
   },
 };
 
@@ -147,7 +148,7 @@ export function DrawOverlay({ state, remaining }: { state: CharacterDraw; remain
         className="inset-0 flex h-dvh max-w-none translate-x-0 translate-y-0 flex-col items-center overflow-x-hidden overflow-y-auto rounded-none bg-primary-soft p-6 ring-0 sm:max-w-none"
         onClick={() => result && !revealed && setSkippedRound(round)}
       >
-        <DialogTitle className="sr-only">보물상자 뽑기</DialogTitle>
+        <DialogTitle className="sr-only">{t("보물상자 뽑기")}</DialogTitle>
         {/* 조명 연출 중 어둡게 · 전설 가장자리 번쩍임: 내용보다 먼저 둬야 내용이 그 위에 그려진다 */}
         {light && (
           <div
@@ -169,7 +170,7 @@ export function DrawOverlay({ state, remaining }: { state: CharacterDraw; remain
         <div className="relative my-auto flex w-full max-w-sm flex-col items-center gap-4">
           <div
             role="img"
-            aria-label={revealed && result ? result.name : "뽑는 중"}
+            aria-label={revealed && result ? result.name : t("뽑는 중")}
             className="relative aspect-square w-full max-w-[min(100%,52dvh)]"
           >
             {/* 캐릭터가 튀어나오면 뒤에서 천천히 도는 빛살 (결과 화면에서는 옅게). 무대(캔버스)보다 먼저 둬 뒤에 그린다 */}
@@ -233,7 +234,7 @@ export function DrawOverlay({ state, remaining }: { state: CharacterDraw; remain
                 <div className="grid w-full grid-cols-2 gap-2">
                   {!isCurrent && (
                     <Button variant="outline" size="lg" disabled={saving} onClick={handleUse}>
-                      {saving ? "바꾸는 중…" : text.use}
+                      {saving ? t("바꾸는 중…") : text.use}
                     </Button>
                   )}
                   <Button
@@ -244,20 +245,20 @@ export function DrawOverlay({ state, remaining }: { state: CharacterDraw; remain
                     onClick={() => void draw(box)}
                   >
                     <Gift data-icon="inline-start" aria-hidden />
-                    {remaining === 0 ? "모두 모았어요" : `한 번 더 · ${formatNumber(box.price)}코인`}
+                    {remaining === 0 ? t("모두 모았어요") : t("한 번 더 · {0}코인", { 0: formatNumber(box.price) })}
                   </Button>
                   <Button size="lg" className="col-span-2" disabled={saving} onClick={close}>
-                    확인
+                    {t("확인")}
                   </Button>
                 </div>
                 {remaining > 0 && shortage > 0 && (
                   <p className="text-xs font-semibold text-ink-muted tabular-nums">
-                    한 번 더 뽑으려면 {formatNumber(shortage)}코인 더 필요해요
+                    {t("한 번 더 뽑으려면 {0}코인 더 필요해요", { 0: formatNumber(shortage) })}
                   </p>
                 )}
               </div>
             ) : (
-              drawing && <p className="text-sm font-semibold text-ink-muted">뽑는 중…</p>
+              drawing && <p className="text-sm font-semibold text-ink-muted">{t("뽑는 중…")}</p>
             )}
           </div>
         </div>

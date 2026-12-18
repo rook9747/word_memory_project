@@ -1,10 +1,11 @@
 "use client";
 
 import { cn } from "cn";
-import { ClipboardPaste, FileSpreadsheet, PenLine, Upload } from "lucide-react";
+import { ClipboardPaste, FileSpreadsheet, PenLine, Sparkles, Upload } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { SimpleSelect } from "@/components/common/simple-select";
+import { AiMaker } from "@/components/import/ai-maker";
 import { ChapterSizeField, chapterResultMessage, parseChapterSize } from "@/components/deck/deck-form-dialog";
 import { ApkgProgressView } from "@/components/import/apkg-progress";
 import { ApkgSetup } from "@/components/import/apkg-setup";
@@ -20,10 +21,11 @@ import { formatNumber } from "@/lib/format";
 import { APKG_ERROR_MESSAGES, isApkgFile, parseApkgFile } from "@/lib/import/apkg/client";
 import { APKG_GUIDE, APKG_ROW_MAPPING, apkgNotes, buildApkgRows, defaultSelection } from "@/lib/import/apkg/rows";
 import { ApkgError, type ApkgParsed, type ApkgProgress, type ApkgSelection } from "@/lib/import/apkg/types";
-import { readImportFile } from "@/lib/import/files";
+import { readImportFile, UnsupportedFileError } from "@/lib/import/files";
 import { takePendingImport } from "@/lib/import/pending";
 import {
   buildPreview,
+  cleanAiAnswer,
   columnCount,
   defaultMapping,
   DELIMITER_LABELS,
@@ -36,8 +38,10 @@ import {
   type Delimiter,
 } from "@/lib/import/parse";
 import type { CardRow, Deck } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
-type Tab = "paste" | "file" | "manual";
+export type ImportTab = "ai" | "paste" | "file" | "manual";
+export const IMPORT_TABS: readonly ImportTab[] = ["ai", "paste", "file", "manual"];
 type LoadedFile = { name: string; rows: string[][]; source: "csv" | "xlsx" };
 type LoadedApkg = { name: string; parsed: ApkgParsed };
 
@@ -46,15 +50,20 @@ const AUTO = "auto";
 export function ImportPanel({
   deck,
   cards,
+  initialTab,
   onImported,
 }: {
   deck: Deck;
   cards: CardRow[];
+  initialTab: ImportTab;
   onImported: () => Promise<void>;
 }) {
-  const [tab, setTab] = useState<Tab>("file");
+  const [tab, setTab] = useState<ImportTab>(initialTab);
   const [pasteText, setPasteText] = useState("");
+  const [aiText, setAiText] = useState("");
   const deferredText = useDeferredValue(pasteText);
+  const deferredAiText = useDeferredValue(aiText);
+  const aiTable = useMemo(() => cleanAiAnswer(deferredAiText), [deferredAiText]);
   const [delimiterChoice, setDelimiterChoice] = useState<typeof AUTO | Delimiter>(AUTO);
   const [file, setFile] = useState<LoadedFile | null>(null);
   const [apkg, setApkg] = useState<LoadedApkg | null>(null);
@@ -66,6 +75,8 @@ export function ImportPanel({
   const [mappingOverride, setMappingOverride] = useState<ColumnMapping | null>(null);
   const [saving, setSaving] = useState<{ done: number; total: number } | null>(null);
   const savedRef = useRef(0);
+  // 휴대폰 파일 선택 창은 .apkg 같은 확장자를 몰라 파일을 못 고르게 막기도 해서, 터치 기기에서는 종류 제한 없이 열고 읽을 때 확인한다
+  const [touchDevice] = useState(() => typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const existingFronts = useMemo(() => new Set(cards.map((card) => normalizeFront(card.front))), [cards]);
@@ -90,6 +101,7 @@ export function ImportPanel({
   const nextPosition = useMemo(() => cards.reduce((max, card) => Math.max(max, card.position), -1) + 1, [cards]);
 
   const detected = useMemo(() => detectDelimiter(deferredText), [deferredText]);
+  const aiDelimiter = useMemo(() => detectDelimiter(aiTable), [aiTable]);
   const delimiter = delimiterChoice === AUTO ? detected : delimiterChoice;
 
   const apkgRows = useMemo(
@@ -100,9 +112,10 @@ export function ImportPanel({
 
   const rawRows = useMemo(() => {
     if (tab === "paste") return deferredText.trim() ? parseText(deferredText, delimiter) : [];
+    if (tab === "ai") return aiTable ? parseText(aiTable, aiDelimiter) : [];
     if (tab === "file") return apkgRows ? apkgRows.rows : (file?.rows ?? []);
     return [];
-  }, [tab, deferredText, delimiter, file, apkgRows]);
+  }, [tab, deferredText, delimiter, aiTable, aiDelimiter, file, apkgRows]);
 
   const headerMapping = useMemo(() => (isApkg ? null : detectHeader(rawRows[0])), [rawRows, isApkg]);
   const hasHeader = isApkg ? false : (headerOverride ?? headerMapping !== null);
@@ -128,7 +141,7 @@ export function ImportPanel({
     if (pendingCheckedRef.current) return;
     pendingCheckedRef.current = true;
     const dropped = takePendingImport(deck.id);
-    // 탭은 처음 값이 '파일'이라 따로 바꾸지 않는다
+    // 덱 화면에서 끌어 놓으면 ?tab=file 로 열려 탭은 이미 '파일 올리기'
     if (dropped) void handleFile(dropped);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deck.id]);
@@ -143,7 +156,7 @@ export function ImportPanel({
     try {
       const parsed = await parseApkgFile(selected, (progress) => setApkgProgress({ name: selected.name, progress }));
       if (parsed.notes.length === 0) {
-        toast.error("파일에 가져올 노트가 없어요.");
+        toast.error(t("파일에 가져올 노트가 없어요."));
         return;
       }
       setApkg({ name: selected.name, parsed });
@@ -152,7 +165,7 @@ export function ImportPanel({
       resetMapping();
     } catch (error) {
       // 오류가 나도 지금까지의 입력은 그대로 둔다
-      toast.error(error instanceof ApkgError ? APKG_ERROR_MESSAGES[error.code] : "파일을 읽지 못했어요.");
+      toast.error(error instanceof ApkgError ? APKG_ERROR_MESSAGES[error.code] : t("파일을 읽지 못했어요."));
     } finally {
       setApkgProgress(null);
     }
@@ -169,7 +182,7 @@ export function ImportPanel({
     try {
       const result = await readImportFile(selected);
       if (result.rows.length === 0) {
-        toast.error("파일에서 내용을 찾지 못했어요.");
+        toast.error(t("파일에서 내용을 찾지 못했어요."));
         return;
       }
       setFile({ name: selected.name, ...result });
@@ -177,7 +190,7 @@ export function ImportPanel({
       setApkgSelection(null);
       resetMapping();
     } catch (error) {
-      toast.error(error instanceof Error && error.message.includes("파일") ? error.message : "파일을 읽지 못했어요.");
+      toast.error(error instanceof UnsupportedFileError ? error.message : t("파일을 읽지 못했어요."));
     } finally {
       setFileBusy(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -209,7 +222,7 @@ export function ImportPanel({
         (done) => report(valid.length + done),
       );
       if (cards.length === 0 && deck.source === "manual") {
-        const source = tab === "paste" ? "paste" : isApkg ? "apkg" : (file?.source ?? "csv");
+        const source = tab === "paste" || tab === "ai" ? "paste" : isApkg ? "apkg" : (file?.source ?? "csv");
         await updateDeck(deck.id, { source }).catch(() => undefined);
       }
       // 챕터 설정을 바꿨으면 새 단어까지 넣은 뒤 덱 전체를 다시 묶는다 (그대로면 DB가 새 단어만 이어서 묶음)
@@ -218,17 +231,18 @@ export function ImportPanel({
         try {
           chapterNote = chapterResultMessage(nextChapterSize, await setDeckChapters(deck.id, nextChapterSize));
         } catch (error) {
-          toast.error(toUserMessage(error, "챕터로 묶지 못했어요. 덱 정보에서 다시 묶어 주세요."));
+          toast.error(toUserMessage(error, t("챕터로 묶지 못했어요. 덱 정보에서 다시 묶어 주세요.")));
         }
       }
       const skipped = preview.skippedCount + result.skipped;
       toast.success(
         updateExisting
-          ? `추가 ${formatNumber(result.inserted)}장, 갱신 ${formatNumber(updated)}장, 건너뜀 ${formatNumber(skipped)}장`
-          : `${formatNumber(result.inserted)}장을 추가했어요.${skipped > 0 ? ` 이미 있는 단어 ${formatNumber(skipped)}장은 건너뛰었어요.` : ""}`,
+          ? t("추가 {0}장, 갱신 {1}장, 건너뜀 {2}장", { 0: formatNumber(result.inserted), 1: formatNumber(updated), 2: formatNumber(skipped) })
+          : t("{0}장을 추가했어요.{1}", { 0: formatNumber(result.inserted), 1: skipped > 0 ? t(" 이미 있는 단어 {0}장은 건너뛰었어요.", { 0: formatNumber(skipped) }) : "" }),
       );
       if (chapterNote) toast.success(chapterNote);
       setPasteText("");
+      setAiText("");
       setFile(null);
       setApkg(null);
       setApkgSelection(null);
@@ -238,7 +252,7 @@ export function ImportPanel({
     } catch (error) {
       // 저장된 만큼은 '이미 있는 단어'로 건너뛰므로 다시 눌러도 안전하다
       toast.error(
-        `${formatNumber(savedRef.current)} / ${formatNumber(total)}장까지 저장했어요. ${toUserMessage(error, "다시 저장하면 나머지를 이어서 저장해요.")}`,
+        t("{0} / {1}장까지 저장했어요. {2}", { 0: formatNumber(savedRef.current), 1: formatNumber(total), 2: toUserMessage(error, t("다시 저장하면 나머지를 이어서 저장해요.")) }),
       );
       await onImported();
     } finally {
@@ -247,47 +261,56 @@ export function ImportPanel({
   }
 
   const delimiterOptions = [
-    { value: AUTO, label: `자동 (감지: ${DELIMITER_LABELS[detected]})` },
+    { value: AUTO, label: t("자동 (감지: {0})", { 0: DELIMITER_LABELS[detected] }) },
     ...DELIMITERS.map((value) => ({ value, label: DELIMITER_LABELS[value] })),
   ];
 
   const loadedName = apkg?.name ?? file?.name ?? null;
-  const loadedCount = apkg ? `노트 ${formatNumber(apkg.parsed.notes.length)}개` : file ? `${formatNumber(file.rows.length)}줄` : "";
+  const loadedCount = apkg ? t("노트 {0}개", { 0: formatNumber(apkg.parsed.notes.length) }) : file ? t("{0}줄", { 0: formatNumber(file.rows.length) }) : "";
 
   return (
     <div className="flex flex-col gap-5">
       <Tabs
         value={tab}
         onValueChange={(value) => {
-          setTab(value as Tab);
+          setTab(value as ImportTab);
           resetMapping();
         }}
       >
-        <TabsList className="h-10! w-full sm:w-fit">
-          <TabsTrigger value="file" className="px-3">
+        {/* 휴대폰에서는 탭 4개를 2줄로 나눠 잘리지 않게 한다 */}
+        <TabsList className="grid! h-auto! w-full grid-cols-2 gap-1 sm:flex! sm:h-10! sm:w-fit">
+          <TabsTrigger value="ai" className="h-9 px-3">
+            <Sparkles aria-hidden />
+            {t("AI로 만들기")}
+          </TabsTrigger>
+          <TabsTrigger value="file" className="h-9 px-3">
             <FileSpreadsheet aria-hidden />
-            CSV·엑셀·apkg 파일
+            {t("파일 올리기")}
           </TabsTrigger>
-          <TabsTrigger value="paste" className="px-3">
+          <TabsTrigger value="paste" className="h-9 px-3">
             <ClipboardPaste aria-hidden />
-            붙여넣기
+            {t("붙여넣기")}
           </TabsTrigger>
-          <TabsTrigger value="manual" className="px-3">
-            <PenLine aria-hidden />한 장씩 입력
+          <TabsTrigger value="manual" className="h-9 px-3">
+            <PenLine aria-hidden />{t("한 장씩 입력")}
           </TabsTrigger>
         </TabsList>
 
+        <TabsContent value="ai" className="pt-2">
+          <AiMaker deck={deck} text={aiText} onTextChange={setAiText} />
+        </TabsContent>
+
         <TabsContent value="paste" className="flex flex-col gap-3 pt-2">
           <Textarea
-            aria-label="붙여넣을 단어 목록"
+            aria-label={t("붙여넣을 단어 목록")}
             value={pasteText}
             onChange={(e) => setPasteText(e.target.value)}
-            placeholder={"apple\t사과\nborrow\t빌리다\n\n엑셀·구글 시트에서 단어·뜻 열을 복사해 붙여넣으세요.\n탭·쉼표·' - ' 구분자를 자동으로 알아봐요."}
+            placeholder={t("apple\t사과\nborrow\t빌리다\n\n엑셀·구글 시트에서 단어·뜻 열을 복사해 붙여넣으세요.\n탭·쉼표·' - ' 구분자를 자동으로 알아봐요.")}
             className="min-h-48 rounded-xl bg-surface font-mono text-sm"
           />
           <div className="flex items-center gap-2">
             <Label htmlFor="delimiter" className="shrink-0">
-              구분자
+              {t("구분자")}
             </Label>
             <SimpleSelect
               id="delimiter"
@@ -321,15 +344,15 @@ export function ImportPanel({
           >
             <Upload className="size-6 text-primary" aria-hidden />
             <span className="text-sm font-bold text-ink">
-              {fileBusy ? "읽는 중…" : (loadedName ?? "CSV·엑셀(.xlsx)·Anki(.apkg) 파일을 끌어 놓거나 눌러서 고르세요")}
+              {fileBusy ? t("읽는 중…") : (loadedName ?? t("CSV·엑셀(.xlsx)·Anki(.apkg) 파일을 끌어 놓거나 눌러서 고르세요"))}
             </span>
             {loadedName && (
-              <span className="text-xs text-ink-muted">{loadedCount} · 다른 파일을 고르려면 다시 누르세요</span>
+              <span className="text-xs text-ink-muted">{t("{0} · 다른 파일을 고르려면 다시 누르세요", { 0: loadedCount })}</span>
             )}
             <input
               ref={fileInputRef}
               type="file"
-              accept={IMPORT_FILE_ACCEPT}
+              accept={touchDevice ? undefined : IMPORT_FILE_ACCEPT}
               className="sr-only"
               disabled={apkgProgress !== null}
               onChange={(event) => void handleFile(event.target.files?.[0])}
@@ -383,7 +406,7 @@ export function ImportPanel({
           />
           {tooMany && (
             <p className="text-sm font-semibold text-destructive">
-              한 번에 최대 {formatNumber(maxRows)}줄까지 가져올 수 있어요. 나눠서 가져와 주세요.
+              {t("한 번에 최대 {0}줄까지 가져올 수 있어요. 나눠서 가져와 주세요.", { 0: formatNumber(maxRows) })}
             </p>
           )}
           <div className="rounded-2xl border border-border bg-surface p-4">
@@ -397,7 +420,7 @@ export function ImportPanel({
             />
           </div>
           <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-3 border-t border-border bg-canvas/95 px-4 py-3 sm:mx-0 sm:rounded-2xl sm:border sm:bg-surface">
-            <span className="mr-auto text-xs text-ink-muted">오류 줄은 저장하지 않아요.</span>
+            <span className="mr-auto text-xs text-ink-muted">{t("오류 줄은 저장하지 않아요.")}</span>
             <Button
               size="lg"
               onClick={handleSave}
@@ -406,10 +429,10 @@ export function ImportPanel({
               }
             >
               {saving
-                ? `저장 중… ${formatNumber(saving.done)} / ${formatNumber(saving.total)}`
+                ? t("저장 중… {0} / {1}", { 0: formatNumber(saving.done), 1: formatNumber(saving.total) })
                 : preview.updates.length > 0
-                  ? `${formatNumber(preview.valid.length)}장 추가 · ${formatNumber(preview.updates.length)}장 갱신`
-                  : `${formatNumber(preview.valid.length)}장 저장`}
+                  ? t("{0}장 추가 · {1}장 갱신", { 0: formatNumber(preview.valid.length), 1: formatNumber(preview.updates.length) })
+                  : t("{0}장 저장", { 0: formatNumber(preview.valid.length) })}
             </Button>
           </div>
         </>

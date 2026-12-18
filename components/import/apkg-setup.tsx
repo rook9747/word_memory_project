@@ -20,6 +20,7 @@ import {
   usedNotetypeIds,
 } from "@/lib/import/apkg/rows";
 import type { ApkgParsed, ApkgSelection, FieldRole } from "@/lib/import/apkg/types";
+import { t } from "@/lib/i18n";
 
 const ROLE_OPTIONS: SelectOption[] = (Object.keys(FIELD_ROLE_LABELS) as FieldRole[]).map((role) => ({
   value: role,
@@ -43,19 +44,19 @@ function SampleCards({ rows }: { rows: ApkgRows }) {
     <div className="flex flex-col gap-2.5 rounded-xl border border-border bg-canvas p-4">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-bold text-ink">
-          예시 카드 확인{" "}
+          {t("예시 카드 확인")}
           <span className="font-semibold text-ink-muted tabular-nums">
             {formatNumber(position + 1)} / {formatNumber(candidates.length)}
           </span>
         </p>
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon-sm" aria-label="이전 예시" disabled={position === 0} onClick={() => setAt(position - 1)}>
+          <Button variant="ghost" size="icon-sm" aria-label={t("이전 예시")} disabled={position === 0} onClick={() => setAt(position - 1)}>
             <ChevronLeft />
           </Button>
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="다음 예시"
+            aria-label={t("다음 예시")}
             disabled={position === candidates.length - 1}
             onClick={() => setAt(position + 1)}
           >
@@ -65,7 +66,7 @@ function SampleCards({ rows }: { rows: ApkgRows }) {
       </div>
       <p className="text-lg font-extrabold break-words text-ink">{front}</p>
       {rows.reviewFlags[index] && (
-        <p className="text-xs font-bold text-coin-ink">확인 필요: 뜻을 찾지 못해 원래 내용을 그대로 뜻에 둬요</p>
+        <p className="text-xs font-bold text-coin-ink">{t("확인 필요: 뜻을 찾지 못해 원래 내용을 그대로 뜻에 둬요")}</p>
       )}
       <div className="w-fit max-w-full rounded-lg border border-primary/15 bg-primary-soft px-3 py-1.5">
         <p className="text-sm font-bold break-words whitespace-pre-line text-primary">{back}</p>
@@ -123,7 +124,7 @@ export function ApkgSetup({
     <div className="flex flex-col gap-4">
       <section className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5">
         <div className="flex items-center justify-between gap-3">
-          <h3 className="text-sm font-extrabold text-ink">가져올 덱</h3>
+          <h3 className="text-sm font-extrabold text-ink">{t("가져올 덱")}</h3>
           <Button
             variant="ghost"
             size="sm"
@@ -131,7 +132,7 @@ export function ApkgSetup({
               onChange({ ...selection, deckIds: allSelected ? new Set() : new Set(parsed.decks.map((deck) => deck.id)) })
             }
           >
-            {allSelected ? "모두 해제" : "모두 선택"}
+            {allSelected ? t("모두 해제") : t("모두 선택")}
           </Button>
         </div>
         <ul className="flex flex-col gap-2">
@@ -150,7 +151,7 @@ export function ApkgSetup({
                 {deck.label}
               </Label>
               <span className="shrink-0 rounded-full bg-surface-subtle px-2 py-0.5 text-xs font-bold text-ink-muted tabular-nums">
-                {formatNumber(deck.noteCount)}개
+                {t("{0}개", { 0: formatNumber(deck.noteCount) })}
               </span>
             </li>
           ))}
@@ -160,16 +161,16 @@ export function ApkgSetup({
       {notetypes.map((type) => (
         <section key={type.id} className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5">
           <h3 className="text-sm font-extrabold text-ink">
-            필드 매핑 · {type.name}{" "}
-            <span className="font-semibold text-ink-muted">({formatNumber(type.noteCount)}개)</span>
+            {t("필드 매핑 · {0}", { 0: type.name })}
+            <span className="font-semibold text-ink-muted">{t("({0}개)", { 0: formatNumber(type.noteCount) })}</span>
           </h3>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[480px] text-left text-sm">
               <thead className="text-xs font-bold text-ink-muted">
                 <tr>
-                  <th className="py-2 pr-3">Anki 필드</th>
-                  <th className="py-2 pr-3">예시 (가장 긴 값 포함)</th>
-                  <th className="w-40 py-2">가져올 곳</th>
+                  <th className="py-2 pr-3">{t("Anki 필드")}</th>
+                  <th className="py-2 pr-3">{t("예시 (가장 긴 값 포함)")}</th>
+                  <th className="w-40 py-2">{t("가져올 곳")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -191,7 +192,7 @@ export function ApkgSetup({
                     </td>
                     <td className="py-2">
                       <SimpleSelect
-                        aria-label={`${field} 가져올 곳`}
+                        aria-label={t("{0} 가져올 곳", { 0: field })}
                         value={selection.mappings[type.id]?.[index] ?? "none"}
                         options={ROLE_OPTIONS}
                         onValueChange={(value) => setRole(type.id, index, value as FieldRole)}
@@ -214,16 +215,15 @@ export function ApkgSetup({
               onCheckedChange={(checked) => onChange({ ...selection, splitExamples: checked })}
             />
             <Label htmlFor="apkg-split" className="font-bold">
-              뜻 안의 예문 분리
+              {t("뜻 안의 예문 분리")}
             </Label>
           </div>
           <p className="text-xs text-ink-muted">
-            뜻 필드에 섞인 예문 문장과 번역을 예문 칸으로 옮겨요. 예문이 섞인 노트가 있으면 자동으로 켜져요.
+            {t("뜻 필드에 섞인 예문 문장과 번역을 예문 칸으로 옮겨요. 예문이 섞인 노트가 있으면 자동으로 켜져요.")}
             {selection.splitExamples && rows && (
               <>
-                {" "}
-                지금: 예문 분리 {formatNumber(splitCount)}장 · 확인 필요 {formatNumber(reviewCount)}장
-                {selection.skipReview && reviewCount > 0 && "(제외)"}
+                {t("지금: 예문 분리 {0}장 · 확인 필요 {1}장", { 0: formatNumber(splitCount), 1: formatNumber(reviewCount) })}
+                {selection.skipReview && reviewCount > 0 && t("(제외)")}
               </>
             )}
           </p>
@@ -237,51 +237,49 @@ export function ApkgSetup({
               onCheckedChange={(checked) => onChange({ ...selection, skipReview: checked })}
             />
             <Label htmlFor="apkg-skip-review" className="font-bold">
-              확인 필요 카드 빼고 가져오기 ({formatNumber(reviewCount)}장)
+              {t("확인 필요 카드 빼고 가져오기 ({0}장)", { 0: formatNumber(reviewCount) })}
             </Label>
           </div>
         )}
 
         {selection.splitExamples && rows && (
           <div className="flex flex-col gap-2">
-            <p className="text-xs font-bold text-ink">뜻 위치</p>
+            <p className="text-xs font-bold text-ink">{t("뜻 위치")}</p>
             <OptionButtons
-              label="뜻 위치"
+              label={t("뜻 위치")}
               options={MEANING_POSITIONS.map((position) => ({
                 value: position,
                 label:
                   position === "auto"
-                    ? `${MEANING_POSITION_LABELS.auto} (감지: ${MEANING_POSITION_LABELS[rows.meaningSide]})`
+                    ? t("{0} (감지: {1})", { 0: MEANING_POSITION_LABELS.auto, 1: MEANING_POSITION_LABELS[rows.meaningSide] })
                     : MEANING_POSITION_LABELS[position],
               }))}
               value={selection.meaningPosition}
               onChange={(value) => onChange({ ...selection, meaningPosition: value as MeaningPosition })}
             />
             <p className="text-xs text-ink-muted">
-              덱 전체를 보고 뜻이 예문 아래·위 중 어디에 있는지 정해요. 아래 예시 카드가 맞지 않으면 직접 고르세요(고른 쪽에서
-              뜻을 못 찾은 카드는 확인 필요로 남아요).
+              {t("덱 전체를 보고 뜻이 예문 아래·위 중 어디에 있는지 정해요. 아래 예시 카드가 맞지 않으면 직접 고르세요(고른 쪽에서 뜻을 못 찾은 카드는 확인 필요로 남아요).")}
             </p>
           </div>
         )}
 
         {canPickExamples(langs) && (
           <div className="flex flex-col gap-2">
-            <p className="text-xs font-bold text-ink">카드당 예문</p>
+            <p className="text-xs font-bold text-ink">{t("카드당 예문")}</p>
             <OptionButtons
-              label="카드당 예문"
+              label={t("카드당 예문")}
               options={APKG_EXAMPLE_LIMITS.map((limit) => ({
                 value: limit === null ? "all" : String(limit),
-                label: limit === null ? "전체" : `${limit}개`,
+                label: limit === null ? t("전체") : t("{0}개", { 0: limit }),
               }))}
               value={selection.maxExamples === null ? "all" : String(selection.maxExamples)}
               onChange={(value) => onChange({ ...selection, maxExamples: value === "all" ? null : Number(value) })}
             />
             <p className="text-xs text-ink-muted">
-              번역이 있고 단어가 들어간 사전식 예문부터 남기고, 번역이 먼저 적힌 대사형 예문은 뒤로 미뤄요.
+              {t("번역이 있고 단어가 들어간 사전식 예문부터 남기고, 번역이 먼저 적힌 대사형 예문은 뒤로 미뤄요.")}
               {rows && rows.examplePairs.before > 0 && (
                 <>
-                  {" "}
-                  예문 {formatNumber(rows.examplePairs.before)}쌍 → {formatNumber(rows.examplePairs.after)}쌍
+                  {t("예문 {0}쌍 → {1}쌍", { 0: formatNumber(rows.examplePairs.before), 1: formatNumber(rows.examplePairs.after) })}
                 </>
               )}
             </p>
@@ -297,7 +295,7 @@ export function ApkgSetup({
           checked={selection.tagsToNote}
           onCheckedChange={(checked) => onChange({ ...selection, tagsToNote: checked === true })}
         />
-        <Label htmlFor="apkg-tags">태그를 메모에 붙이기</Label>
+        <Label htmlFor="apkg-tags">{t("태그를 메모에 붙이기")}</Label>
       </div>
     </div>
   );

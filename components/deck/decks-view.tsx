@@ -24,7 +24,6 @@ import {
   Ellipsis,
   FolderOpen,
   FolderPlus,
-  Layers,
   LoaderCircle,
   Pencil,
   Plus,
@@ -39,6 +38,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/common/page-s
 import { DeckCard } from "@/components/deck/deck-card";
 import { DeckFormDialog } from "@/components/deck/deck-form-dialog";
 import { DeckPublishDialog } from "@/components/deck/deck-publish-dialog";
+import { DeckSourceGuide } from "@/components/deck/deck-source-guide";
 import { FolderFormDialog } from "@/components/deck/folder-form-dialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -52,6 +52,7 @@ import { useLibrary } from "@/contexts/LibraryContext";
 import { useStudyOverview } from "@/hooks/use-study-overview";
 import { deleteDeck, deleteFolder, loadMyListings, reorderDecks, toUserMessage, updateDeck } from "@/lib/data";
 import type { Deck, DeckListing, Folder } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 const NO_FOLDER = "none";
 
@@ -74,14 +75,14 @@ function FilterChip({ href, active, children }: { href: string; active: boolean;
 
 // 키보드로 덱 순서를 바꿀 때 화면 읽기 프로그램이 읽어 주는 안내
 const DND_INSTRUCTIONS = {
-  draggable: "스페이스바나 엔터로 덱을 들고, 방향키로 옮긴 뒤 다시 눌러 내려놓아요. Esc를 누르면 취소돼요.",
+  draggable: t("스페이스바나 엔터로 덱을 들고, 방향키로 옮긴 뒤 다시 눌러 내려놓아요. Esc를 누르면 취소돼요."),
 };
 
 /** 순서 바꾸기 중인 덱 카드: 카드 전체를 끌어서 옮긴다 (안의 링크·메뉴는 막는다) */
 function SortableDeck({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id,
-    attributes: { roleDescription: "순서를 바꿀 수 있는 덱" },
+    attributes: { roleDescription: t("순서를 바꿀 수 있는 덱") },
   });
   return (
     <div
@@ -89,7 +90,7 @@ function SortableDeck({ id, title, children }: { id: string; title: string; chil
       style={{ transform: CSS.Transform.toString(transform), transition }}
       {...attributes}
       {...listeners}
-      aria-label={`${title} 덱`}
+      aria-label={t("{0} 덱", { 0: title })}
       className={cn(
         "cursor-grab rounded-2xl outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50",
         isDragging && "relative z-10 cursor-grabbing opacity-80",
@@ -182,10 +183,10 @@ export function DecksView() {
       await updateDeck(deck.id, { folder_id: folderId });
       await reload();
       toast.success(
-        folderId ? `'${deck.title}' 덱을 '${name ?? "새"}' 폴더에 넣었어요.` : `'${deck.title}' 덱을 폴더에서 뺐어요.`,
+        folderId ? t("'{0}' 덱을 '{1}' 폴더에 넣었어요.", { 0: deck.title, 1: name ?? t("새") }) : t("'{0}' 덱을 폴더에서 뺐어요.", { 0: deck.title }),
       );
     } catch (err) {
-      toast.error(toUserMessage(err, "폴더를 바꾸지 못했어요."));
+      toast.error(toUserMessage(err, t("폴더를 바꾸지 못했어요.")));
     }
   }
 
@@ -210,25 +211,25 @@ export function DecksView() {
       await reorderDecks(nextIds);
       setDeckOrder(nextIds);
       setOrderIds(null);
-      toast.success("덱 순서를 저장했어요.");
+      toast.success(t("덱 순서를 저장했어요."));
     } catch (err) {
-      toast.error(toUserMessage(err, "덱 순서를 저장하지 못했어요."));
+      toast.error(toUserMessage(err, t("덱 순서를 저장하지 못했어요.")));
     } finally {
       setSavingOrder(false);
     }
   }
 
-  const titleOf = (id: UniqueIdentifier) => deckById.get(String(id))?.title ?? "덱";
+  const titleOf = (id: UniqueIdentifier) => deckById.get(String(id))?.title ?? t("덱");
   const placeOf = (id: UniqueIdentifier) => visibleDecks.findIndex((deck) => deck.id === String(id)) + 1;
   const announcements: Announcements = {
-    onDragStart: ({ active }) => `'${titleOf(active.id)}' 덱을 들었어요. 지금 ${placeOf(active.id)}번째예요.`,
+    onDragStart: ({ active }) => t("'{0}' 덱을 들었어요. 지금 {1}번째예요.", { 0: titleOf(active.id), 1: placeOf(active.id) }),
     onDragOver: ({ active, over }) =>
-      over ? `'${titleOf(active.id)}' 덱을 ${placeOf(over.id)}번째 자리로 옮기는 중이에요.` : undefined,
+      over ? t("'{0}' 덱을 {1}번째 자리로 옮기는 중이에요.", { 0: titleOf(active.id), 1: placeOf(over.id) }) : undefined,
     onDragEnd: ({ active, over }) =>
       over
-        ? `'${titleOf(active.id)}' 덱을 ${placeOf(over.id)}번째에 놓았어요.`
-        : `'${titleOf(active.id)}' 덱을 내려놓았어요.`,
-    onDragCancel: ({ active }) => `'${titleOf(active.id)}' 덱 옮기기를 취소했어요.`,
+        ? t("'{0}' 덱을 {1}번째에 놓았어요.", { 0: titleOf(active.id), 1: placeOf(over.id) })
+        : t("'{0}' 덱을 내려놓았어요.", { 0: titleOf(active.id) }),
+    onDragCancel: ({ active }) => t("'{0}' 덱 옮기기를 취소했어요.", { 0: titleOf(active.id) }),
   };
 
   const renderDeckCard = (deck: Deck, reordering: boolean) => (
@@ -252,12 +253,12 @@ export function DecksView() {
     <>
       <PageBreadcrumb items={[{ label: BREADCRUMB_LABELS.decks }]} action={<DeckSwitcher />} />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold tracking-tight text-ink">내 단어 덱</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t("내 단어 덱")}</h1>
         <div className="flex items-center gap-2">
           {orderIds ? (
             <Button onClick={() => void finishReorder()} disabled={savingOrder} data-icon="inline-start">
               {savingOrder ? <LoaderCircle className="animate-spin" /> : <Check />}
-              {savingOrder ? "저장 중…" : "완료"}
+              {savingOrder ? t("저장 중…") : t("완료")}
             </Button>
           ) : (
             <>
@@ -268,7 +269,7 @@ export function DecksView() {
                   data-icon="inline-start"
                 >
                   <ArrowUpDown />
-                  순서 바꾸기
+                  {t("순서 바꾸기")}
                 </Button>
               )}
               <Button
@@ -276,10 +277,10 @@ export function DecksView() {
                 onClick={() => setFolderDialog({ open: true, folder: null })}
                 data-icon="inline-start"
               >
-                <FolderPlus />새 폴더
+                <FolderPlus />{t("새 폴더")}
               </Button>
               <Button onClick={() => setDeckDialog({ open: true, deck: null })} data-icon="inline-start">
-                <Plus />새 덱
+                <Plus />{t("새 덱")}
               </Button>
             </>
           )}
@@ -287,21 +288,12 @@ export function DecksView() {
       </div>
 
       {decks.length === 0 ? (
-        <EmptyState
-          icon={Layers}
-          title="아직 덱이 없어요"
-          description="새 덱을 만들고 엑셀·구글 시트의 단어와 뜻을 붙여넣어 보세요."
-          action={
-            <Button onClick={() => setDeckDialog({ open: true, deck: null })} data-icon="inline-start">
-              <Plus />새 덱 만들기
-            </Button>
-          }
-        />
+        <DeckSourceGuide onCreateDeck={() => setDeckDialog({ open: true, deck: null })} />
       ) : (
         <section className="flex flex-col gap-4">
           <div className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1">
             <FilterChip href="/decks" active={!folderParam}>
-              전체
+              {t("전체")}
             </FilterChip>
             {folders.map((folder) => (
               <FilterChip key={folder.id} href={`/decks?folder=${folder.id}`} active={folderParam === folder.id}>
@@ -309,7 +301,7 @@ export function DecksView() {
               </FilterChip>
             ))}
             <FilterChip href={`/decks?folder=${NO_FOLDER}`} active={folderParam === NO_FOLDER}>
-              폴더 없음
+              {t("폴더 없음")}
             </FilterChip>
           </div>
 
@@ -319,18 +311,18 @@ export function DecksView() {
               <h2 className="text-lg font-extrabold text-ink">{activeFolder.name}</h2>
               <DropdownMenu>
                 <DropdownMenuTrigger
-                  render={<Button variant="ghost" size="icon-sm" aria-label="폴더 메뉴" className="text-ink-muted" />}
+                  render={<Button variant="ghost" size="icon-sm" aria-label={t("폴더 메뉴")} className="text-ink-muted" />}
                 >
                   <Ellipsis />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" className="w-40">
                   <DropdownMenuItem onClick={() => setFolderDialog({ open: true, folder: activeFolder })}>
                     <Pencil />
-                    이름 바꾸기
+                    {t("이름 바꾸기")}
                   </DropdownMenuItem>
                   <DropdownMenuItem variant="destructive" onClick={() => setFolderToDelete(activeFolder)}>
                     <Trash2 />
-                    폴더 삭제
+                    {t("폴더 삭제")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -340,8 +332,8 @@ export function DecksView() {
           {visibleDecks.length === 0 ? (
             <EmptyState
               icon={FolderOpen}
-              title="이 폴더에 덱이 없어요"
-              description="덱 메뉴의 '폴더에 넣기'로 덱을 이 폴더에 넣을 수 있어요."
+              title={t("이 폴더에 덱이 없어요")}
+              description={t("덱 메뉴의 '폴더에 넣기'로 덱을 이 폴더에 넣을 수 있어요.")}
             />
           ) : orderIds ? (
             <DndContext
@@ -403,16 +395,16 @@ export function DecksView() {
       <ConfirmDialog
         open={deckToDelete !== null}
         onOpenChange={(open) => !open && setDeckToDelete(null)}
-        title="덱을 삭제할까요?"
-        description={`'${deckToDelete?.title ?? ""}'의 카드와 학습 일정이 모두 지워지고 되돌릴 수 없어요. 복습 기록 수치(스트릭 등)는 남아요.`}
+        title={t("덱을 삭제할까요?")}
+        description={t("'{0}'의 카드와 학습 일정이 모두 지워지고 되돌릴 수 없어요. 복습 기록 수치(스트릭 등)는 남아요.", { 0: deckToDelete?.title ?? "" })}
         onConfirm={async () => {
           if (!deckToDelete) return;
           try {
             await deleteDeck(deckToDelete.id);
             await Promise.all([reload(), overview.reload()]);
-            toast.success("덱을 삭제했어요.");
+            toast.success(t("덱을 삭제했어요."));
           } catch (err) {
-            toast.error(toUserMessage(err, "덱을 삭제하지 못했어요."));
+            toast.error(toUserMessage(err, t("덱을 삭제하지 못했어요.")));
             throw err;
           }
         }}
@@ -420,17 +412,17 @@ export function DecksView() {
       <ConfirmDialog
         open={folderToDelete !== null}
         onOpenChange={(open) => !open && setFolderToDelete(null)}
-        title="폴더를 삭제할까요?"
-        description={`'${folderToDelete?.name ?? ""}' 폴더만 지워지고, 안의 덱은 '폴더 없음'으로 옮겨져요.`}
+        title={t("폴더를 삭제할까요?")}
+        description={t("'{0}' 폴더만 지워지고, 안의 덱은 '폴더 없음'으로 옮겨져요.", { 0: folderToDelete?.name ?? "" })}
         onConfirm={async () => {
           if (!folderToDelete) return;
           try {
             await deleteFolder(folderToDelete.id);
             await reload();
-            toast.success("폴더를 삭제했어요.");
+            toast.success(t("폴더를 삭제했어요."));
             router.push("/decks");
           } catch (err) {
-            toast.error(toUserMessage(err, "폴더를 삭제하지 못했어요."));
+            toast.error(toUserMessage(err, t("폴더를 삭제하지 못했어요.")));
             throw err;
           }
         }}

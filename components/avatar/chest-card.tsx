@@ -14,12 +14,13 @@ import {
 import type { AvatarCatalog } from "@/lib/data";
 import { formatNumber } from "@/lib/format";
 import type { Box } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 const formatOdds = (percent: number) => `${Number(percent.toFixed(1))}%`;
 const EMPTY_TEXT: Record<ItemSlot, string> = {
-  character: "더 나올 캐릭터가 없어요",
-  background: "더 나올 배경이 없어요",
-  dance: "더 나올 춤이 없어요",
+  character: t("더 나올 캐릭터가 없어요"),
+  background: t("더 나올 배경이 없어요"),
+  dance: t("더 나올 춤이 없어요"),
 };
 
 // 단계별 카드 모양 (상점 시안): 기본 · 파란 테두리 · 어두운 최고급
@@ -148,18 +149,18 @@ export function ChestCard({
           <Icon data-icon="inline-start" className={cn("size-5", style.icon, drawing && "animate-spin")} aria-hidden />
           <span className="tabular-nums">
             {drawing
-              ? "뽑는 중…"
+              ? t("뽑는 중…")
               : empty
-                ? "모두 모았어요"
+                ? t("모두 모았어요")
                 : free
-                  ? "무료로 뽑기"
-                  : `${formatNumber(box.price)} 코인 뽑기`}
+                  ? t("무료로 뽑기")
+                  : t("{0} 코인 뽑기", { 0: formatNumber(box.price) })}
           </span>
         </Button>
         {/* 카드 아래 여백에 띄워, 이 줄이 있든 없든 카드 셋의 상자 · 버튼 위치가 같게 */}
         {!empty && (needsCharacter || shortage > 0) && (
           <p className={cn("absolute inset-x-0 top-full mt-1.5 text-center text-xs font-semibold tabular-nums", style.muted)}>
-            {needsCharacter ? "캐릭터가 있어야 열 수 있어요" : `${formatNumber(shortage)}코인 더 필요해요`}
+            {needsCharacter ? t("캐릭터가 있어야 열 수 있어요") : t("{0}코인 더 필요해요", { 0: formatNumber(shortage) })}
           </p>
         )}
       </div>

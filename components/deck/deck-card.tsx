@@ -21,6 +21,7 @@ import type { DeckOverview } from "@/hooks/use-study-overview";
 import { CHAPTER_LABEL } from "@/lib/constants";
 import { deckLanguages, formatNumber } from "@/lib/format";
 import type { Deck, Folder } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 const NO_FOLDER = "__none";
 
@@ -74,23 +75,23 @@ export function DeckCard({
             ) : (
               <DropdownMenu>
                 <DropdownMenuTrigger
-                  render={<Button variant="ghost" size="icon-sm" aria-label={`${deck.title} 메뉴`} className="text-ink-muted" />}
+                  render={<Button variant="ghost" size="icon-sm" aria-label={t("{0} 메뉴", { 0: deck.title })} className="text-ink-muted" />}
                 >
                   <Ellipsis />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-44">
                   <DropdownMenuItem onClick={onEdit}>
-                    <Pencil />덱 정보 수정
+                    <Pencil />{t("덱 정보 수정")}
                   </DropdownMenuItem>
                   <DropdownMenuItem render={<Link href={`/decks/${deck.id}/edit`} />}>
                     <FilePlus2 />
-                    단어 추가·가져오기
+                    {t("단어 추가·가져오기")}
                   </DropdownMenuItem>
                   <DropdownMenuSub>
                     {/* 마우스 올리기로 여는 방식은 마우스 클릭을 무시해서, 클릭·터치 모두 클릭으로 열리게 한다 */}
                     <DropdownMenuSubTrigger openOnHover={false}>
                       <FolderInput />
-                      폴더에 넣기
+                      {t("폴더에 넣기")}
                     </DropdownMenuSubTrigger>
                     <DropdownMenuSubContent className="w-48">
                       <DropdownMenuRadioGroup
@@ -98,7 +99,7 @@ export function DeckCard({
                         onValueChange={(value) => onMoveToFolder(value === NO_FOLDER ? null : String(value))}
                       >
                         <DropdownMenuRadioItem value={NO_FOLDER} closeOnClick>
-                          폴더 없음
+                          {t("폴더 없음")}
                         </DropdownMenuRadioItem>
                         {folders.map((folder) => (
                           <DropdownMenuRadioItem key={folder.id} value={folder.id} closeOnClick>
@@ -108,17 +109,17 @@ export function DeckCard({
                       </DropdownMenuRadioGroup>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem onClick={onNewFolder}>
-                        <FolderPlus />새 폴더 만들기
+                        <FolderPlus />{t("새 폴더 만들기")}
                       </DropdownMenuItem>
                     </DropdownMenuSubContent>
                   </DropdownMenuSub>
                   <DropdownMenuItem onClick={onPublish}>
                     <Store />
-                    {listed ? "내가 올린 덱 수정" : "덱 공유에 올리기"}
+                    {listed ? t("내가 올린 덱 수정") : t("덱 공유에 올리기")}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem variant="destructive" onClick={onDelete}>
-                    <Trash2 />덱 삭제
+                    <Trash2 />{t("덱 삭제")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -131,19 +132,19 @@ export function DeckCard({
           </Link>
         </h3>
         <p className="text-xs text-ink-muted">
-          총 {formatNumber(cardCount)}단어
-          {chapterCount > 0 && ` · 챕터 ${formatNumber(chapterCount)}개`}
+          {t("총 {0}단어", { 0: formatNumber(cardCount) })}
+          {chapterCount > 0 && t(" · 챕터 {0}개", { 0: formatNumber(chapterCount) })}
           {folderName && ` · ${folderName}`}
         </p>
       </div>
       <div className="flex items-center justify-end gap-2">
         {shownChapter !== null && (
           <span className="mr-auto text-xs font-bold text-ink-muted">
-            마지막 챕터 · {CHAPTER_LABEL} {shownChapter}
+            {t("마지막 챕터 · {0} {1}", { 0: CHAPTER_LABEL, 1: shownChapter })}
           </span>
         )}
         <Link href={`/decks/${deck.id}`} className="text-xs font-bold text-primary hover:underline">
-          학습하기 →
+          {t("학습하기 →")}
         </Link>
       </div>
     </article>
