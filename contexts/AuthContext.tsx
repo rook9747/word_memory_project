@@ -5,10 +5,20 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { toast } from "sonner";
 import { notifyAchievements } from "@/components/achievements/achievement-toast";
 import { LOGIN_ACHIEVEMENTS_STORAGE_KEY } from "@/lib/constants";
-import { checkIsAdmin, loadAchievements, loadProfile } from "@/lib/data";
+import { checkIsAdmin, loadAchievements, loadProfile, updateSettings } from "@/lib/data";
 import { createClient } from "@/lib/supabase/client";
 import type { Achievement, Profile } from "@/lib/types";
-import { t } from "@/lib/i18n";
+import { changeLocale, getLocale, getSavedLocale, type Locale, t } from "@/lib/i18n";
+
+/** 계정에 저장한 화면 언어가 이 기기와 다르면 그 언어로 새로 불러온다. 계정에 없으면 이 기기에서 고른 언어를 계정에 올린다 */
+function syncLocale(userId: string, accountLocale: Locale | null) {
+  if (accountLocale) {
+    if (accountLocale !== getLocale()) changeLocale(accountLocale);
+    return;
+  }
+  const saved = getSavedLocale();
+  if (saved) void updateSettings(userId, { locale: saved }).catch(() => {});
+}
 
 type AuthContextValue = {
   user: User | null;
@@ -71,6 +81,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // 지난번에 받을 수 있던 업적 (null = 아직 기준 없음 → 처음 셀 때는 알리지 않는다)
   const claimableKeysRef = useRef<Set<string> | null>(null);
   const userIdRef = useRef<string | null>(null);
+  const localeSyncedRef = useRef<string | null>(null);
   // 개발 모드에서 effect가 두 번 돌아도 익명 계정을 한 번만 만들도록
   const anonymousRef = useRef<Promise<void> | null>(null);
 
@@ -98,6 +109,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const [nextProfile, admin] = await Promise.all([loadProfile(userId), checkIsAdmin().catch(() => false)]);
       setProfile(nextProfile);
       setIsAdmin(admin);
+      // 언어 맞추기는 로그인한 계정마다 처음 한 번만 (학습 중 다른 기기에서 바꿔도 새로고침되지 않게)
+      if (nextProfile && localeSyncedRef.current !== userId) {
+        localeSyncedRef.current = userId;
+        syncLocale(userId, nextProfile.locale);
+      }
     } catch {
       setProfileError(true);
     }

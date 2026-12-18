@@ -11,15 +11,35 @@ const LOCALE_STORAGE_KEY = "vocaquest-locale";
 
 const DICTIONARIES: Partial<Record<Locale, Readonly<Record<string, string>>>> = { ja: JA };
 
-/** 이 브라우저에 저장한 언어. 서버(첫 '불러오는 중' 화면)는 늘 기본 언어로 그린다 */
-function readLocale(): Locale {
-  if (typeof window === "undefined") return DEFAULT_LOCALE;
+export function isLocale(value: unknown): value is Locale {
+  return LOCALES.some((item) => item.code === value);
+}
+
+/** 브라우저 언어 목록(선호 순)에서 처음 나오는 지원 언어. 없으면 기본 언어 (예: ["ja-JP", "en"] → ja) */
+export function localeFromLanguages(languages: readonly string[]): Locale {
+  for (const tag of languages) {
+    const code = tag.toLowerCase().split("-")[0];
+    if (isLocale(code)) return code;
+  }
+  return DEFAULT_LOCALE;
+}
+
+/** 이 브라우저에서 직접 고른 언어 (고른 적 없으면 null) */
+export function getSavedLocale(): Locale | null {
+  if (typeof window === "undefined") return null;
   try {
     const saved = window.localStorage.getItem(LOCALE_STORAGE_KEY);
-    return LOCALES.find((item) => item.code === saved)?.code ?? DEFAULT_LOCALE;
+    return isLocale(saved) ? saved : null;
   } catch {
-    return DEFAULT_LOCALE;
+    return null;
   }
+}
+
+/** 고른 언어 → 없으면 브라우저 언어. 서버(첫 '불러오는 중' 화면)는 늘 기본 언어로 그린다 */
+function readLocale(): Locale {
+  if (typeof window === "undefined") return DEFAULT_LOCALE;
+  const languages = navigator.languages?.length ? navigator.languages : [navigator.language];
+  return getSavedLocale() ?? localeFromLanguages(languages);
 }
 
 const current: Locale = readLocale();

@@ -118,7 +118,10 @@ export async function loadProfile(userId: string): Promise<Profile | null> {
 }
 
 export type SettingsPatch = Partial<
-  Pick<Profile, "desired_retention" | "daily_new_limit" | "daily_review_limit" | "learning_steps" | "tts_voice" | "tts_autoplay">
+  Pick<
+    Profile,
+    "desired_retention" | "daily_new_limit" | "daily_review_limit" | "learning_steps" | "tts_voice" | "tts_autoplay" | "locale"
+  >
 >;
 
 export async function updateSettings(userId: string, patch: SettingsPatch) {

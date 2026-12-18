@@ -1,4 +1,5 @@
 import type { BoxTier, DeckSource, ItemRarity, ItemSlot, ProfileIconKey, StudyMode } from "@/lib/constants";
+import type { Locale } from "@/lib/i18n";
 
 export type Profile = {
   id: string;
@@ -22,6 +23,8 @@ export type Profile = {
   box_mileage: number;
   /** 2D 프로필 아이콘 */
   icon: ProfileIconKey;
+  /** 화면 언어 (null = 고른 적 없음, 기기의 브라우저 언어를 따름) */
+  locale: Locale | null;
   created_at: string;
 };
 

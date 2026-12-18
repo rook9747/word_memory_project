@@ -17,7 +17,7 @@ import { BREADCRUMB_LABELS, DAILY_LIMIT_MAX, RETENTION_RANGE, SOUND_VOLUME_RANGE
 import { toUserMessage, updateSettings } from "@/lib/data";
 import { parseSteps } from "@/lib/fsrs";
 import type { Profile } from "@/lib/types";
-import { changeLocale, getLocale, LOCALES, t } from "@/lib/i18n";
+import { changeLocale, getLocale, isLocale, LOCALES, t } from "@/lib/i18n";
 
 const AUTO_VOICE = "__auto";
 
@@ -50,21 +50,36 @@ function Field({ label, htmlFor, help, error, children }: {
   );
 }
 
-/** 화면 언어: 이 브라우저에 저장하고 새로고침해서 모든 문구를 바꾼다 */
-function LanguageField() {
+/** 화면 언어: 계정과 이 브라우저에 저장하고 새로고침해서 모든 문구를 바꾼다 */
+function LanguageField({ profileId }: { profileId: string }) {
   const current = getLocale();
+  const [busy, setBusy] = useState(false);
+
+  async function choose(value: string) {
+    if (busy || !isLocale(value) || value === current) return;
+    setBusy(true);
+    try {
+      await updateSettings(profileId, { locale: value });
+      changeLocale(value);
+    } catch (error) {
+      toast.error(toUserMessage(error, t("언어를 저장하지 못했어요.")));
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="rounded-2xl border border-border bg-surface">
-      <Field label={`${t("화면 언어")} · Language`} help={t("메뉴와 안내 문구의 언어예요. 바꾸면 화면을 새로 불러와요.")}>
+      <Field
+        label={`${t("화면 언어")} · Language`}
+        help={t("메뉴와 안내 문구의 언어예요. 계정에 저장돼 다른 기기에서도 같은 언어로 보여요.")}
+      >
         <OptionButtons
           label={t("화면 언어")}
-          options={LOCALES.map((item) => ({ value: item.code, label: item.label }))}
+          options={LOCALES.map((item) => ({ value: item.code, label: item.label, disabled: busy }))}
           value={current}
-          onChange={(value) => {
-            const next = LOCALES.find((item) => item.code === value)?.code;
-            if (next && next !== current) changeLocale(next);
-          }}
+          onChange={(value) => void choose(value)}
         />
+        {busy && <p className="text-xs font-semibold text-ink-muted">{t("저장 중…")}</p>}
       </Field>
     </div>
   );
@@ -241,7 +256,7 @@ export function SettingsForm() {
     <>
       <PageBreadcrumb items={[{ label: BREADCRUMB_LABELS.settings }]} />
       <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t("학습 설정")}</h1>
-      <LanguageField />
+      <LanguageField profileId={profile.id} />
       <SettingsFields key={profile.id} profile={profile} />
     </>
   );
