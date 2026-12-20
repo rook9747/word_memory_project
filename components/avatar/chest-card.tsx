@@ -47,11 +47,11 @@ const TIER_STYLES: Record<
   },
   premium: {
     card: "border border-legendary-card bg-legendary-bg text-on-primary",
-    badge: "rounded-full bg-coin px-3 py-0.5 text-xs font-extrabold text-ink",
-    muted: "text-xp-soft",
+    badge: "rounded-full bg-coin px-3 py-0.5 text-xs font-extrabold text-on-coin",
+    muted: "text-legendary-muted",
     stage: "border-on-primary/10 bg-legendary-card",
-    button: "bg-coin text-ink hover:bg-coin/90",
-    icon: "text-coin-ink",
+    button: "bg-coin text-on-coin hover:bg-coin/90",
+    icon: "text-coin-ink dark:text-on-coin",
   },
 };
 

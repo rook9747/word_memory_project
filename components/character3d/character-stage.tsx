@@ -2,7 +2,8 @@
 
 import { ContactShadows } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
-import { Suspense, useState, type ReactNode } from "react";
+import { Suspense, useMemo, type ReactNode } from "react";
+import { useIsDark } from "@/hooks/use-theme";
 
 // 높이 단위는 캐릭터 키(1). 받침대 윗면(바닥)을 원점 아래에 둔다:
 // ContactShadows는 원점에 놓인 판을 그림자 카메라(바닥)로 찍어 흐리므로, 바닥이 원점보다 위면 그림자가 지워진다
@@ -25,7 +26,10 @@ export function tokenColor(name: string, fallback: string) {
  * paused면 그리기를 멈추고 마지막 장면을 그대로 둔다(화면 밖 · 다른 창이 위에 열려 있을 때)
  */
 export function CharacterStage({ children, paused = false }: { children: ReactNode; paused?: boolean }) {
-  const [pedestalColor] = useState(() => tokenColor("--surface", FALLBACK_PEDESTAL));
+  const dark = useIsDark();
+  // 테마가 바뀌면 받침대 색을 다시 읽는다
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const pedestalColor = useMemo(() => tokenColor("--pedestal", FALLBACK_PEDESTAL), [dark]);
   return (
     // 색이 텍스처 그대로 보이도록 톤 매핑을 끈다(flat). 카메라는 따로 돌리지 않으면 원점을 본다
     <Canvas flat dpr={[1, 2]} frameloop={paused ? "never" : "always"} camera={{ position: CAMERA_POSITION, fov: CAMERA_FOV }}>

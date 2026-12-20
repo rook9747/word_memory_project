@@ -43,7 +43,7 @@ export function DeckShopToolbar({
               className={cn(
                 "rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors",
                 tab === item.key
-                  ? "border-ink bg-ink text-on-primary"
+                  ? "border-ink bg-ink text-surface"
                   : "border-border bg-surface text-ink-muted hover:text-ink",
               )}
             >

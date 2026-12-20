@@ -39,6 +39,8 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  /* 글자로 쓰는 primary는 다크에서 더 밝은 값 (버튼 바탕은 흰 글자가 읽히게 진한 값 그대로) */
+  --text-color-primary: var(--primary-text);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -57,6 +59,7 @@
   --color-coin: var(--coin);
   --color-coin-soft: var(--coin-soft);
   --color-coin-ink: var(--coin-ink);
+  --color-on-coin: var(--on-coin);
   --color-xp: var(--xp);
   --color-xp-soft: var(--xp-soft);
   --color-xp-ink: var(--xp-ink);
@@ -68,6 +71,8 @@
   --color-success-ink: var(--success-ink);
   --color-legendary-bg: var(--legendary-bg);
   --color-legendary-card: var(--legendary-card);
+  --color-legendary-muted: var(--legendary-muted);
+  --color-silver: var(--silver);
   --color-streak: var(--streak);
   --color-streak-soft: var(--streak-soft);
   --color-error: var(--error);
@@ -175,6 +180,7 @@
 }
 
 :root {
+  color-scheme: light;
   --canvas: #f6f7fb;
   --surface: #ffffff;
   --surface-subtle: #edeff7;
@@ -182,6 +188,7 @@
   --primary: #3b4fe4;
   --primary-hover: #2e3fd1;
   --primary-soft: #eef0ff;
+  --primary-text: var(--primary);
   --on-primary: #ffffff;
   --ink: #1a1d29;
   --ink-muted: #4a5168;
@@ -190,6 +197,8 @@
   --coin: #f59e0b;
   --coin-soft: #fef3c7;
   --coin-ink: #92400e;
+  /* 코인 색 바탕 위 글자 (테마와 무관) */
+  --on-coin: #1a1d29;
   --xp: #0ea5e9;
   --xp-soft: #e0f2fe;
   --xp-ink: #075985;
@@ -203,6 +212,11 @@
   /* 상점 최고급 보물상자 카드 (시안 shopdes) */
   --legendary-bg: #1e2540;
   --legendary-card: #283154;
+  --legendary-muted: #e0f2fe;
+  /* 시상대 2등 (어두운 무대 위라 테마와 무관) */
+  --silver: #edeff7;
+  /* 3D 받침대 */
+  --pedestal: #ffffff;
   --streak: #f97316;
   --streak-soft: #ffedd5;
   /* 쓰기·받아쓰기 시안(wiki/stitch_fsrs)의 오답 색 */
@@ -242,6 +256,36 @@
   --sidebar-accent-foreground: var(--primary);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--primary);
+}
+
+/* 다크 모드: 위의 shadcn 매핑은 var()라 여기서는 시안 토큰만 바꾼다. 적지 않은 색은 라이트와 같다 */
+.dark {
+  color-scheme: dark;
+  --canvas: #0f1117;
+  --surface: #181b25;
+  --surface-subtle: #232735;
+  --surface-hover: #2d3244;
+  --primary: #5163f0;
+  --primary-hover: #4355e0;
+  --primary-soft: #222a52;
+  --primary-text: #9aa7ff;
+  --ink: #eceef6;
+  --ink-muted: #b4bbcf;
+  --ink-subtle: #98a0b8;
+  --border: #2f3547;
+  --coin-soft: #3b2a0c;
+  --coin-ink: #fcd34d;
+  --xp-soft: #0c2f45;
+  --xp-ink: #7dd3fc;
+  --epic-soft: #2e2352;
+  --epic-ink: #c4b5fd;
+  --success-soft: #0b3529;
+  --success-ink: #6ee7b7;
+  --streak-soft: #40210f;
+  --error: #f87171;
+  --error-soft: #451a1d;
+  --error-ink: #fca5a5;
+  --pedestal: #3a4263;
 }
 
 @layer base {

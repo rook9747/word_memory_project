@@ -15,7 +15,7 @@ import { t } from "@/lib/i18n";
 /** 받침대 · 칸 테두리 색은 실제 순위로 (XP가 같아 1위가 둘이면 둘 다 금) */
 const MEDALS = [
   { block: "bg-coin", ring: "ring-coin" },
-  { block: "bg-surface-subtle", ring: "ring-surface-subtle" },
+  { block: "bg-silver", ring: "ring-silver" },
   { block: "bg-streak", ring: "ring-streak" },
 ] as const;
 /** 자리(순위표 순서 0 · 1 · 2)별 받침대 높이: 가운데 1등 자리가 가장 높다 */

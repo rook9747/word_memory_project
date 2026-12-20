@@ -47,7 +47,7 @@ function ShopBar({
               className={cn(
                 "rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors",
                 category === slot
-                  ? "border-ink bg-ink text-on-primary"
+                  ? "border-ink bg-ink text-surface"
                   : "border-border bg-surface text-ink-muted hover:text-ink",
               )}
             >

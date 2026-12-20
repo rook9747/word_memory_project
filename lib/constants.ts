@@ -308,6 +308,19 @@ export const REVEAL_BY_RARITY: Record<
   epic: { apex: 0.48, spins: 1, glow: "--epic", hold: 1.2, spotlights: 2, sparks: 70, edge: false, fanfare: false },
   legendary: { apex: 0.5, spins: 2, glow: "--coin", hold: 1.8, spotlights: 3, sparks: 110, edge: true, fanfare: true },
 };
+/** 화면 테마. system = 기기 설정을 따름 */
+export const THEMES = ["system", "light", "dark"] as const;
+export type Theme = (typeof THEMES)[number];
+export const DEFAULT_THEME: Theme = "system";
+export const THEME_LABELS: Record<Theme, string> = {
+  system: t("기기 설정"),
+  light: t("라이트"),
+  dark: t("다크"),
+};
+/** 화면 테마를 기기에 기억하는 localStorage 키 */
+export const THEME_STORAGE_KEY = "vocaquest:theme";
+/** 다크일 때 html에 붙는 클래스 (globals.css .dark) */
+export const THEME_DARK_CLASS = "dark";
 /** 효과음 켜기 · 끄기를 기기에 기억하는 localStorage 키 (처음에는 켜짐) */
 export const SOUND_EFFECTS_STORAGE_KEY = "vocaquest:sound-effects";
 /** 구글 로그인으로 페이지를 떠나기 직전 '받을 수 있던 업적' (돌아와서 새로 달성한 업적만 알리려고) */

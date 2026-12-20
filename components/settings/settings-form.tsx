@@ -12,8 +12,9 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/contexts/AuthContext";
 import { saveSoundEffects, saveSoundVolume, useSoundEffects, useSoundVolume } from "@/hooks/use-sound-effects";
+import { saveTheme, useTheme } from "@/hooks/use-theme";
 import { useTts } from "@/hooks/use-tts";
-import { BREADCRUMB_LABELS, DAILY_LIMIT_MAX, RETENTION_RANGE, SOUND_VOLUME_RANGE } from "@/lib/constants";
+import { BREADCRUMB_LABELS, DAILY_LIMIT_MAX, RETENTION_RANGE, SOUND_VOLUME_RANGE, THEME_LABELS, THEMES } from "@/lib/constants";
 import { toUserMessage, updateSettings } from "@/lib/data";
 import { parseSteps } from "@/lib/fsrs";
 import type { Profile } from "@/lib/types";
@@ -80,6 +81,29 @@ function LanguageField({ profileId }: { profileId: string }) {
           onChange={(value) => void choose(value)}
         />
         {busy && <p className="text-xs font-semibold text-ink-muted">{t("저장 중…")}</p>}
+      </Field>
+    </div>
+  );
+}
+
+/** 화면 테마: 누르면 바로 바뀌고 이 기기에만 저장한다 */
+function ThemeField() {
+  const theme = useTheme();
+  return (
+    <div className="rounded-2xl border border-border bg-surface">
+      <Field
+        label={t("화면 테마")}
+        help={t("화면 색이에요. '기기 설정'은 휴대폰·컴퓨터의 다크 모드를 따라가요. 이 기기에만 저장돼요.")}
+      >
+        <OptionButtons
+          label={t("화면 테마")}
+          options={THEMES.map((value) => ({ value, label: THEME_LABELS[value] }))}
+          value={theme}
+          onChange={(value) => {
+            const next = THEMES.find((item) => item === value);
+            if (next) saveTheme(next);
+          }}
+        />
       </Field>
     </div>
   );
@@ -257,6 +281,7 @@ export function SettingsForm() {
       <PageBreadcrumb items={[{ label: BREADCRUMB_LABELS.settings }]} />
       <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t("학습 설정")}</h1>
       <LanguageField profileId={profile.id} />
+      <ThemeField />
       <SettingsFields key={profile.id} profile={profile} />
     </>
   );
